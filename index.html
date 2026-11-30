@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"501b0dddbb2a",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"cb3a62399b90",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -580,7 +580,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
 <div class="idlewarn" id="idlewarn" role="alert" hidden></div>
 <!-- If the app ever fails to start, this shows the reason on screen (phones have no console to look at). -->
 <div id="booterr" hidden style="margin:12px;padding:12px 14px;border:2px solid #CF4F26;border-radius:4px;background:#fff;color:#1F2A33;font:15px/1.4 system-ui,sans-serif;position:relative;z-index:60"></div>
-<script>window.addEventListener('error',function(e){var b=document.getElementById('booterr');if(!b)return;b.hidden=false;b.textContent='The app hit a problem while opening: '+(e&&e.message||e)+'. Take a screenshot of this message and send it to Tyler.';});</script>
+<script>window.addEventListener('error',function(e){var b=document.getElementById('booterr');if(!b)return;if(e&&!e.error&&/^Script error\.?$/.test(e.message||''))return;/* a script the browser or another site put in the page (Brave, in-app browsers): not the app's own, which always says what went wrong */b.hidden=false;b.textContent='The app hit a problem while opening: '+(e&&e.message||e)+'. Take a screenshot of this message and send it to Tyler.';});</script>
 <div class="wrap">
   <div class="topband">
   <div class="top">
@@ -910,7 +910,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.3',APP_UPDATED='Nov 30, 2026';
+const APP_VERSION='2.3.1',APP_UPDATED='Nov 30, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
