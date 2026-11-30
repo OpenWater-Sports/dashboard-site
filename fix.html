@@ -167,7 +167,7 @@ const LOGO_L='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANcAAACQCAYAAACbIP5h
 
 <div id="fixdata" hidden data-f=""></div>
 <script>
-(function(){var t=new URLSearchParams(location.search).get("fix")||"";document.getElementById("fixdata").dataset.f=JSON.stringify(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{22}$/.test(t)?{load:t}:{bad:true})})();
+(function(){var t=new URLSearchParams(location.hash.replace(/^#/,"")).get("fix")||new URLSearchParams(location.search).get("fix")||"";document.getElementById("fixdata").dataset.f=JSON.stringify(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{22}$/.test(t)?{load:t}:{bad:true})})();
 </script>
 
 <script>
