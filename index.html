@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"c523ae3f7129",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"bbb2ed2e5f89",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -189,6 +189,19 @@ button,input,textarea{font:inherit;color:inherit}
 .sec .count{font-size:14px;color:var(--muted)}
 .sec .go{grid-row:span 2;font-size:22px;color:var(--muted)}
 .sec.wait{cursor:default;border-style:dashed}
+/* The sections screen (2.6.1): the month at a glance, sections grouped by lake */
+#monthline{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;color:var(--ink)}
+#monthline .mhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+#monthline .mhead b{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;line-height:1}
+#monthline .mhead span{font-size:14.5px;font-weight:600}
+#monthline .msub{font-size:13.5px;color:var(--muted);line-height:1.4}#monthline .msub.warn{color:var(--warn);font-weight:600}
+#monthline .msub a{color:var(--ink);font-weight:600}
+#monthline .bar.full i,.sec.full .bar i{background:var(--ok)}
+.lakehead{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 2px -2px}
+.sections .sec{border-radius:14px;padding:12px 14px}
+.sections .sec .code{border-radius:10px}
+.sec .sdone{margin-left:8px;font-size:12px;font-weight:700;color:var(--ok);border:1px solid var(--ok);border-radius:10px;padding:1px 8px;vertical-align:2px}
+.sec .vchip{display:inline-block;margin-left:8px;font-size:12.5px;font-weight:600;color:var(--tag-ink);background:var(--tag);border-radius:10px;padding:0 8px}
 .sec.wait .code{opacity:.5}
 .sec.wait .count{color:var(--warn)}
 .sec.wait .go{visibility:hidden}
@@ -650,10 +663,13 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
 /* passcode keypad */
 .pin{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 0 10px}
 .pinlogo img{height:96px;width:auto;display:block;margin:0 auto 8px}
-/* The logo's short entrance when the app opens (2.6): the mark fades in, the sun rises behind the waves, the name wipes in */
-.pinlogo{position:relative;display:block}
-.logoanim{position:absolute;left:50%;top:0;height:96px;transform:translateX(-50%);pointer-events:none}
-.logoanim canvas{position:absolute;left:0;top:0;height:96px;width:auto}
+/* The logo's entrance after the passcode (2.6): it covers the moment the start screen takes to load. The mark fades in,
+   the sun rises behind the waves, the name wipes in. Always on the light background, like the app's header. */
+#splash{position:fixed;inset:0;z-index:70;background:#E6EBEF;display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash img{height:150px;width:auto;display:block}
+.logoanim{position:relative;height:150px}
+.logoanim canvas{position:absolute;left:0;top:0;height:150px;width:auto}
 .logoanim canvas:first-child{position:relative;display:block}
 .logoanim .la-sun{animation:lasun 1.1s cubic-bezier(.2,.7,.2,1) both}
 .logoanim .la-mark{animation:lafade .5s ease-out both}
@@ -891,7 +907,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
       <pre class="out" id="sendout" hidden></pre>
     </div>
     <div id="sectionsbox" hidden>
-      <div class="muted" id="monthline"></div>
+      <div id="monthline"></div>
       <div class="presence" id="homewho" hidden></div>
       <div class="h2">Walk a section</div>
       <div class="sections" id="sections"></div>
@@ -995,6 +1011,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
   </div>
 </div>
 
+<div id="splash" aria-hidden="true" hidden></div>
 <div class="footer" id="footer" hidden>
   <div class="saving" id="saving"></div>
   <div class="in">
@@ -1035,7 +1052,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.6',APP_UPDATED='Dec 1, 2026';
+const APP_VERSION='2.6.1',APP_UPDATED='Dec 1, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1044,30 +1061,40 @@ const LOGO_M=typeof LOGO_L!=='undefined'?LOGO_L:'',LOGO_F=typeof LOGO_FULL!=='un
 document.querySelectorAll('img.logo-mark').forEach(i=>{if(LOGO_M)i.src=LOGO_M;else i.hidden=true});
 document.querySelectorAll('img.logo-full').forEach(i=>{if(LOGO_F)i.src=LOGO_F;else i.hidden=true});
 /*
- * The logo's entrance on the passcode screen, once each time the app opens. The logo is one flat picture, so it's split
- * into three layers here: the orange sun (by colour), the rest of the mark, and the name under it (below the empty row
- * between them). Skipped when the phone asks for less motion; if anything goes wrong the plain logo simply shows.
+ * The logo's entrance, played over the whole screen right after the passcode is accepted, so it covers the moment the
+ * start screen takes to load. The logo is one flat picture, so it's split into three layers here: the orange sun (by
+ * colour), the rest of the mark, and the name under it (below the empty row between them). It stays up at least
+ * SPLASH_MIN (the animation's length), goes as soon as the start screen has loaded, and never stays past SPLASH_MAX.
+ * When the phone asks for less motion the logo shows still. If anything goes wrong there's simply no splash.
  */
-let LOGO_PLAYED=false;
-function logoIntro(){
-  if(LOGO_PLAYED)return;LOGO_PLAYED=true;
+const SPLASH_MIN=1500,SPLASH_MAX=4000;
+function logoLayers(img){
+  const w=img.naturalWidth,h=img.naturalHeight,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  const src=mk(),sx=src.getContext('2d');sx.drawImage(img,0,0);const px=sx.getImageData(0,0,w,h).data;
+  // the empty row between the mark and the name: the last fully clear row in the middle of the picture
+  let cut=0;for(let y=Math.floor(h*.75);y>Math.floor(h*.4);y--){let clear=true;for(let x=0;x<w;x++)if(px[(y*w+x)*4+3]>8){clear=false;break}if(clear){cut=y;break}}
+  if(!cut)return null;
+  const layers=[mk(),mk(),mk()],out=layers.map(c=>c.getContext('2d').createImageData(w,h));
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,r=px[i],g=px[i+1],b=px[i+2];
+    const k=y>=cut?2:(r>170&&g>80&&b<130&&r-b>90?0:1);   // 0 the sun (orange), 1 the rest of the mark, 2 the name
+    out[k].data[i]=r;out[k].data[i+1]=g;out[k].data[i+2]=b;out[k].data[i+3]=px[i+3]}
+  layers.forEach((c,k)=>{c.getContext('2d').putImageData(out[k],0,0);c.className=['la-sun','la-mark','la-text'][k]});
+  const box=document.createElement('div');box.className='logoanim';layers.forEach(c=>box.appendChild(c));
+  return box;
+}
+/** Shows the splash and takes it away once `ready` (the start screen's loading) settles, within the two time limits. */
+function splash(ready){
   try{
-    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-    const img=document.querySelector('.pinlogo img.logo-full');if(!img||img.hidden||!img.naturalWidth)return;
-    const w=img.naturalWidth,h=img.naturalHeight,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-    const src=mk(),sx=src.getContext('2d');sx.drawImage(img,0,0);const px=sx.getImageData(0,0,w,h).data;
-    // the empty row between the mark and the name: the last fully clear row in the middle of the picture
-    let cut=0;for(let y=Math.floor(h*.75);y>Math.floor(h*.4);y--){let clear=true;for(let x=0;x<w;x++)if(px[(y*w+x)*4+3]>8){clear=false;break}if(clear){cut=y;break}}
-    if(!cut)return;
-    const layers=[mk(),mk(),mk()],out=layers.map(c=>c.getContext('2d').createImageData(w,h));
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,r=px[i],g=px[i+1],b=px[i+2];
-      const k=y>=cut?2:(r>170&&g>80&&b<130&&r-b>90?0:1);   // 0 the sun (orange), 1 the rest of the mark, 2 the name
-      out[k].data[i]=r;out[k].data[i+1]=g;out[k].data[i+2]=b;out[k].data[i+3]=px[i+3]}
-    layers.forEach((c,k)=>{c.getContext('2d').putImageData(out[k],0,0);c.className=['la-sun','la-mark','la-text'][k]});
-    const box=document.createElement('div');box.className='logoanim';box.setAttribute('aria-hidden','true');layers.forEach(c=>box.appendChild(c));
-    img.style.visibility='hidden';img.parentNode.appendChild(box);
-    setTimeout(()=>{img.style.visibility='';box.remove()},1700);
-  }catch(e){const img=document.querySelector('.pinlogo img.logo-full');if(img)img.style.visibility='';const b=document.querySelector('.logoanim');if(b)b.remove()}
+    const img=document.querySelector('.pinlogo img.logo-full'),el=$('#splash');if(!el||!img||img.hidden||!img.naturalWidth)return;
+    const still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let art=still?null:logoLayers(img);
+    if(!art){art=document.createElement('img');art.src=img.src;art.alt=''}
+    el.innerHTML='';el.appendChild(art);el.classList.remove('out');el.hidden=false;
+    const t0=Date.now();let gone=false;
+    const hide=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>{el.hidden=true;el.innerHTML=''},380)};
+    Promise.resolve(ready).catch(()=>{}).then(()=>setTimeout(hide,Math.max(0,SPLASH_MIN-(Date.now()-t0))));
+    setTimeout(hide,SPLASH_MAX);
+  }catch(e){const el=$('#splash');if(el)el.hidden=true}
 }
 // Per-phone settings
 const SET=Object.assign({name:'',lake:'all',order:'up',def:'Y',codes:'num',theme:'light',cam:'app',desk:'no'},store.get('ow-settings',{}));
@@ -1105,12 +1132,20 @@ function renderHome(){
   if(HOME.sections.length){
     $('#sectionsbox').hidden=false;
     const w=HOME.waiting||{},wl=Object.keys(w),mo=HOME.month.split(' ')[0];
-    $('#monthline').textContent=`${HOME.month} inventory for ${HOME.reports.filter(n=>!wl.some(l=>w[l]===n)).join(' and ')}.${wl.map(l=>` Lake ${l} is waiting for its ${mo} report.`).join('')}${HOME.lastSent?` Last sent to the report ${HOME.lastSent}.`:''}`;
-    $('#sections').innerHTML=HOME.sections.map((s,i)=>{if(SET.lake!=='all'&&s.lake!==SET.lake)return '';const pct=s.total?Math.round(100*s.done/s.total):0;
-      if(s.waiting)return `<button class="sec wait" data-i="${i}"><span class="code">${s.lake[0]}${s.type[0]}</span><span class="name">${esc(s.lake)} ${esc(s.type)}</span><span class="go">›</span>
+    // The month at a glance: how far along the walk is, when it last reached the reports, and the report files as links.
+    const shown=HOME.sections.filter(s=>SET.lake==='all'||s.lake===SET.lake),act=shown.filter(s=>!s.waiting);
+    const tot=act.reduce((a,s)=>a+s.total,0),done=act.reduce((a,s)=>a+s.done,0),left=tot-done,links=HOME.reportLinks||{};
+    $('#monthline').innerHTML=`<div class="mhead"><b>${esc(HOME.month)}</b><span>${tot?(left?`${done} of ${tot} stalls done · ${left} to go`:`All ${tot} stalls done`):''}</span></div>
+      <div class="bar${tot&&!left?' full':''}"><i style="width:${tot?100*done/tot:0}%"></i></div>
+      <div class="msub">${HOME.lastSent?`Last copied to the reports ${esc(fmtAt(HOME.lastSent))}`:'Nothing copied to the reports yet this month'}${Object.keys(links).filter(l=>!w[l]).map(l=>` · <a href="${esc(links[l].url)}" target="_blank" rel="noopener" title="${esc(links[l].name)}">Lake ${esc(l)} report</a>`).join('')}</div>
+      ${wl.map(l=>`<div class="msub warn">Lake ${esc(l)} is waiting for its ${esc(mo)} report.</div>`).join('')}`;
+    let lake='';
+    $('#sections').innerHTML=HOME.sections.map((s,i)=>{if(SET.lake!=='all'&&s.lake!==SET.lake)return '';const pct=s.total?100*s.done/s.total:0,full=s.total>0&&s.done>=s.total;
+      const head=s.lake!==lake?`<div class="lakehead">Lake ${esc(s.lake)}</div>`:'';lake=s.lake;
+      if(s.waiting)return `${head}<button class="sec wait" data-i="${i}"><span class="code">${s.lake[0]}${s.type[0]}</span><span class="name">${esc(s.type)} stalls</span><span class="go">›</span>
       <span class="count">Waiting for the ${esc(mo)} report</span><span class="bar"><i style="width:0%"></i></span></button>`;
-      return `<button class="sec" data-i="${i}"><span class="code">${s.lake[0]}${s.type[0]}</span><span class="name">${esc(s.lake)} ${esc(s.type)}</span><span class="go">›</span>
-      <span class="count">${s.done} of ${s.total} done${s.flagged?`, ${s.flagged} with violations`:''}</span><span class="bar"><i style="width:${pct}%"></i></span>${whoHere(s)}</button>`}).join('');
+      return `${head}<button class="sec${full?' full':''}" data-i="${i}"><span class="code">${s.lake[0]}${s.type[0]}</span><span class="name">${esc(s.type)} stalls${full?'<span class="sdone">Done</span>':''}</span><span class="go">›</span>
+      <span class="count">${full?`All ${s.total} checked`:`${s.done} of ${s.total} · ${s.total-s.done} to go`}${s.flagged?`<span class="vchip">${s.flagged} with violations</span>`:''}</span><span class="bar"><i style="width:${pct}%"></i></span>${whoHere(s)}</button>`}).join('');
   }
 }
 /**
@@ -2074,8 +2109,7 @@ const PIN_LEN=4;let pin='',pinBusy=false;
 let DEVPASS=store.get('ow-devpass','');
 const withDev=p=>p+(DEVPASS?'~'+DEVPASS:'');
 function showLogin(){PASS='';   // back at the keypad: nothing more is sent with a passcode the server just refused
-  pin='';pinBusy=false;renderPin();$('#loginmsg').textContent='';$('.pin').classList.remove('busy');show('login');
-  const li=document.querySelector('.pinlogo img.logo-full');if(li){if(li.complete&&li.naturalWidth)logoIntro();else li.addEventListener('load',logoIntro,{once:true})}}
+  pin='';pinBusy=false;renderPin();$('#loginmsg').textContent='';$('.pin').classList.remove('busy');show('login')}
 function renderPin(){document.querySelectorAll('#pindots i').forEach((d,i)=>d.classList.toggle('on',i<pin.length))}
 function pinKey(d){
   if(pinBusy)return;
@@ -2090,7 +2124,7 @@ async function checkPin(){
     if(r.device&&r.device!==DEVPASS){DEVPASS=r.device;store.set('ow-devpass',DEVPASS)}
     PASS=withDev(pin);TEAM=r.team||[];
     $('.pin').classList.remove('busy');pinBusy=false;
-    if(validName(SET.name))startScreen();else showSignin();
+    if(validName(SET.name))splash(startScreen());else showSignin();
   }catch(e){
     const m=err(e);pin='';renderPin();$('.pin').classList.remove('busy');pinBusy=false;
     const dots=$('#pindots');dots.classList.remove('shake');void dots.offsetWidth;dots.classList.add('shake');
