@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"ae51a83062e6",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"ba3699818e4e",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -187,6 +187,10 @@ button,input,textarea{font:inherit;color:inherit}
 .sec .name{font-weight:600;font-size:17px}
 .sec .count{font-size:14px;color:var(--muted)}
 .sec .go{grid-row:span 2;font-size:22px;color:var(--muted)}
+.sec.wait{cursor:default;border-style:dashed}
+.sec.wait .code{opacity:.5}
+.sec.wait .count{color:var(--warn)}
+.sec.wait .go{visibility:hidden}
 .bar{height:6px;border-radius:3px;background:var(--well);overflow:hidden;grid-column:2}
 .bar i{display:block;height:100%;background:var(--teal)}
 .out{white-space:pre-wrap;font-size:13.5px;background:var(--well);border:1px solid var(--line);border-radius:4px;padding:10px;max-height:340px;overflow:auto;margin:10px 0 0}
@@ -338,6 +342,16 @@ body.codenames .codes .lbl{display:inline}
 .cam .last:not([src]){visibility:hidden}
 .cam .btn{background:#111e2a;color:#e1e8ee;border-color:#24364a;min-width:76px}
 .cam .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .15s}
+/* Phone held sideways: the buttons move to the right edge (like the phone's own camera) and the whole photo shows.
+   Before, the picture was a thin strip above the bottom bar, cropped so it showed much less than the photo that was saved. */
+@media (orientation:landscape) and (max-height:540px){
+.cam{flex-direction:row;padding-left:env(safe-area-inset-left)}
+.cam video{width:auto;min-width:0;height:100%;object-fit:contain}
+.cam .ctop{left:env(safe-area-inset-left);right:calc(108px + env(safe-area-inset-right));padding:10px 14px 18px}
+.cam .cbot{flex:none;flex-direction:column-reverse;box-sizing:border-box;width:calc(108px + env(safe-area-inset-right));padding:12px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) 12px}
+.cam .cbot .btn{min-width:0;width:100%;padding-left:4px;padding-right:4px}
+}
+
 /* start screen: the three parts of the job */
 .mods{display:grid;gap:10px}
 .mod{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:4px;padding:13px 16px 14px;cursor:pointer;color:var(--ink);font:inherit}
@@ -937,7 +951,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.4.3',APP_UPDATED='Nov 30, 2026';
+const APP_VERSION='2.4.6',APP_UPDATED='Nov 30, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -981,12 +995,21 @@ function renderHome(){
   renderPending();
   if(HOME.sections.length){
     $('#sectionsbox').hidden=false;
-    $('#monthline').textContent=`${HOME.month} inventory for ${HOME.reports.join(' and ')}.${HOME.lastSent?` Last sent to the report ${HOME.lastSent}.`:''}`;
+    const w=HOME.waiting||{},wl=Object.keys(w),mo=HOME.month.split(' ')[0];
+    $('#monthline').textContent=`${HOME.month} inventory for ${HOME.reports.filter(n=>!wl.some(l=>w[l]===n)).join(' and ')}.${wl.map(l=>` Lake ${l} is waiting for its ${mo} report.`).join('')}${HOME.lastSent?` Last sent to the report ${HOME.lastSent}.`:''}`;
     $('#sections').innerHTML=HOME.sections.map((s,i)=>{if(SET.lake!=='all'&&s.lake!==SET.lake)return '';const pct=s.total?Math.round(100*s.done/s.total):0;
+      if(s.waiting)return `<button class="sec wait" data-i="${i}"><span class="code">${s.lake[0]}${s.type[0]}</span><span class="name">${esc(s.lake)} ${esc(s.type)}</span><span class="go">›</span>
+      <span class="count">Waiting for the ${esc(mo)} report</span><span class="bar"><i style="width:0%"></i></span></button>`;
       return `<button class="sec" data-i="${i}"><span class="code">${s.lake[0]}${s.type[0]}</span><span class="name">${esc(s.lake)} ${esc(s.type)}</span><span class="go">›</span>
       <span class="count">${s.done} of ${s.total} done${s.flagged?`, ${s.flagged} with violations`:''}</span><span class="bar"><i style="width:${pct}%"></i></span>${whoHere(s)}</button>`}).join('');
   }
 }
+/**
+ * One lake's new report can reach Drive before the other's. The app is then on the new month, and the lake still on
+ * last month's report is "waiting": its sections can't be opened until its own report is in Drive.
+ */
+function waitMsg(l,short){const m=String(HOME&&HOME.month||'').split(' '),a=`Lake ${l}’s ${m[0]} report isn’t in Drive yet, so its stalls can’t be checked.`;
+  return short?a:`${a} They open here by themselves once it’s added. It needs this exact name: ${l}_Occupancy_Report_${m[0].slice(0,3)}_${m[1]||''}.xlsx`}
 
 /** "Repeat: flagged last month (October: codes 1, 8)" or "Repeat: flagged the last 3 months (October: code 1)". */
 function repeatText(rp){const c=`${rp.month}: code${String(rp.prev).includes(',')?'s':''} ${String(rp.prev).replace(/,/g,', ')}`;return rp.n>1?`Repeat: flagged the last ${rp.n} months (${c})`:`Repeat: flagged last month (${c})`}
@@ -1303,7 +1326,9 @@ $('#homebtn').addEventListener('click',()=>{
   if(!OB.db&&queue.length&&!confirm('Some items are still saving. Leave anyway? They keep saving while the app stays open.'))return;
   loadHome();
 });
-$('#sections').addEventListener('click',e=>{const b=e.target.closest('.sec');if(b)openSection(HOME.sections[+b.dataset.i])});
+$('#sections').addEventListener('click',e=>{const b=e.target.closest('.sec');if(!b)return;const s=HOME.sections[+b.dataset.i];
+  if(s.waiting){const m=$('#homemsg');m.textContent=waitMsg(s.lake);m.scrollIntoView({block:'nearest'});return}
+  $('#homemsg').textContent='';openSection(s)});
 
 window.addEventListener('beforeunload',e=>{if(!OB.db&&queue.length){e.preventDefault();e.returnValue=''}});
 window.addEventListener('online',()=>{queue.forEach(j=>{if(j.state!=='failed')j.wait=0});pump()});
@@ -1489,10 +1514,12 @@ function renderMods(){
   const plural=(n,a,b)=>n+' '+(n===1?a:b);
   const LAKES=['Draper','Hefner'];
   if(HOME&&HOME.sections){
-    const secs=HOME.sections,tot=secs.reduce((a,x)=>a+x.total,0),done=secs.reduce((a,x)=>a+x.done,0);
+    const secs=HOME.sections,act=secs.filter(x=>!x.waiting),tot=act.reduce((a,x)=>a+x.total,0),done=act.reduce((a,x)=>a+x.done,0);   // a lake waiting for its report isn't counted
     $('#mod-inv').innerHTML=tot?`${esc(HOME.month)}: <b>${done} of ${tot}</b> stalls checked.${HOME.pending?` ${plural(HOME.pending,'stall is','stalls are')} still going into the report.`:''}`:'Walk the stalls and record what’s there.';
     $('#mod-invlakes').innerHTML=LAKES.map(l=>{
       const x=secs.filter(y=>y.lake===l),t=x.reduce((a,y)=>a+y.total,0);if(!t)return '';
+      if(x.some(y=>y.waiting))return `<span class="lb"><span class="lb-name">${l}</span><span class="bar"><i style="width:0%"></i></span><span class="lb-pct"></span>
+        <span class="lb-sub">Waiting for the ${esc(HOME.month.split(' ')[0])} report</span></span>`;
       const d=x.reduce((a,y)=>a+y.done,0),f=x.reduce((a,y)=>a+y.flagged,0),pct=Math.round(100*d/t);
       return `<span class="lb${d>=t?' full':''}"><span class="lb-name">${l}</span><span class="bar"><i style="width:${100*d/t}%"></i></span><span class="lb-pct">${pct}%</span>
         <span class="lb-sub">${d} of ${t} checked${d>=t?', done':`, ${t-d} to go`}${f?` · ${f} with violations`:''}${HOME.repeats&&HOME.repeats[l]?` (${HOME.repeats[l]} repeat)`:''}</span></span>`}).join('');
@@ -1887,7 +1914,13 @@ $('#teamlist').addEventListener('click',e=>{const b=e.target.closest('button[dat
 
 /* ---------- passcode keypad ---------- */
 const PIN_LEN=4;let pin='',pinBusy=false;
-function showLogin(){pin='';pinBusy=false;renderPin();$('#loginmsg').textContent='';$('.pin').classList.remove('busy');show('login')}
+/* This device's pass from the server (appCheck gives it after the right passcode; kept on the device). It rides along with the
+   passcode on every call and shows the device has signed in before, so someone else's wrong guesses can't lock it out. It isn't
+   a way in by itself: the passcode is still typed and checked every time. */
+let DEVPASS=store.get('ow-devpass','');
+const withDev=p=>p+(DEVPASS?'~'+DEVPASS:'');
+function showLogin(){PASS='';   // back at the keypad: nothing more is sent with a passcode the server just refused
+  pin='';pinBusy=false;renderPin();$('#loginmsg').textContent='';$('.pin').classList.remove('busy');show('login')}
 function renderPin(){document.querySelectorAll('#pindots i').forEach((d,i)=>d.classList.toggle('on',i<pin.length))}
 function pinKey(d){
   if(pinBusy)return;
@@ -1898,13 +1931,15 @@ function pinKey(d){
 async function checkPin(){
   pinBusy=true;$('.pin').classList.add('busy');
   try{
-    const r=await call('appCheck',pin);PASS=pin;TEAM=r.team||[];
+    const r=await call('appCheck',withDev(pin),DEV);
+    if(r.device&&r.device!==DEVPASS){DEVPASS=r.device;store.set('ow-devpass',DEVPASS)}
+    PASS=withDev(pin);TEAM=r.team||[];
     $('.pin').classList.remove('busy');pinBusy=false;
     if(validName(SET.name))startScreen();else showSignin();
   }catch(e){
     const m=err(e);pin='';renderPin();$('.pin').classList.remove('busy');pinBusy=false;
     const dots=$('#pindots');dots.classList.remove('shake');void dots.offsetWidth;dots.classList.add('shake');
-    $('#loginmsg').textContent=/LOCKED/.test(m)?'Too many wrong tries. Wait 15 minutes, then try again.':/PASSCODE/.test(m)?'Wrong passcode. Try again.':'Couldn’t check the passcode. Check your signal and try again.';
+    $('#loginmsg').textContent=/LOCKED_DAY/.test(m)?'Too many wrong tries today from devices that haven’t used the app before. Sign in on one that has, or ask Tyler to unlock it.':/LOCKED/.test(m)?'Too many wrong tries. Wait 15 minutes, then try again.':/PASSCODE/.test(m)?'Wrong passcode. Try again.':'Couldn’t check the passcode. Check your signal and try again.';
   }
 }
 $('#pinpad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pinKey(b.id==='pindel'?'del':b.dataset.d)});
@@ -2480,6 +2515,7 @@ let HB_RET=null;
 async function hbOpenStall(key){
   const sec=(HOME&&HOME.sections||[]).find(s=>(s.lake[0]+s.type[0]).toUpperCase()===key.slice(0,2).toUpperCase());
   if(!sec){hbToast('That stall’s section isn’t in this month’s inventory.');return}
+  if(sec.waiting){hbToast(waitMsg(sec.lake,true));return}
   const t=H.open,name=(t&&t.info&&t.info[0]&&t.info[0].name)||(t&&t.name)||'the renter';
   HB_RET={lake:H.lake,id:H.openId,show:H.show,y:window.scrollY,body:$('#hb-body')&&H.tpl?$('#hb-body').value:null,note:$('#hb-note')?$('#hb-note').value:'',tpl:H.tpl,cc:H.cc.slice(),after:H.after,edited:H.edited,name};
   await openSection(sec);
