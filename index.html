@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"df9c760d8b2e",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"aee111c4256f",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -145,6 +145,7 @@ window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakV
 </script>
 <base target="_top">
 <meta charset="utf-8">
+<meta name="format-detection" content="telephone=no">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -684,6 +685,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
       <div class="set">New stalls start as<div class="seg mini two" id="s-default"><button data-v="Y">Boat</button><button data-v="">Nothing picked</button></div></div>
       <div class="set">Code buttons<div class="seg mini two" id="s-codes"><button data-v="num">Numbers</button><button data-v="names">With names</button></div></div>
       <div class="set">Photos<div class="seg mini two" id="s-cam"><button data-v="app">In-app camera</button><button data-v="phone">Phone camera</button></div></div>
+      <div class="set">Calling back from this device<div class="seg mini two" id="s-desk"><button data-v="no">Off (personal)</button><button data-v="yes">On (front-desk phone)</button></div></div>
       <p class="sethint">The in-app camera sends photos straight to Drive and saves nothing on the phone.</p>
       <div class="set">Summary emails<div class="seg mini two" id="s-summary"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
       <p class="sethint">After each batch of drafts or emails, save a summary draft in that lake’s Gmail. This one applies to everyone, not just this phone.</p>
@@ -951,7 +953,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.5',APP_UPDATED='Nov 30, 2026';
+const APP_VERSION='2.5.1',APP_UPDATED='Nov 30, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -960,7 +962,7 @@ const LOGO_M=typeof LOGO_L!=='undefined'?LOGO_L:'',LOGO_F=typeof LOGO_FULL!=='un
 document.querySelectorAll('img.logo-mark').forEach(i=>{if(LOGO_M)i.src=LOGO_M;else i.hidden=true});
 document.querySelectorAll('img.logo-full').forEach(i=>{if(LOGO_F)i.src=LOGO_F;else i.hidden=true});
 // Per-phone settings
-const SET=Object.assign({name:'',lake:'all',order:'up',def:'Y',codes:'num',theme:'light',cam:'app'},store.get('ow-settings',{}));
+const SET=Object.assign({name:'',lake:'all',order:'up',def:'Y',codes:'num',theme:'light',cam:'app',desk:'no'},store.get('ow-settings',{}));
 function saveSet(){store.set('ow-settings',SET);applySet()}
 function applySet(){
   if(SET.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=SET.theme;
@@ -1613,7 +1615,7 @@ $('#mstats').addEventListener('click',e=>{
   if(e.target.id==='gofollow'){H.show='remind';openHub()}
 });
 /* ---------- start screen ---------- */
-const SETS=[['#s-lake','lake'],['#s-order','order'],['#s-default','def'],['#s-codes','codes'],['#s-theme','theme'],['#s-cam','cam']];
+const SETS=[['#s-lake','lake'],['#s-order','order'],['#s-default','def'],['#s-codes','codes'],['#s-theme','theme'],['#s-cam','cam'],['#s-desk','desk']];
 /** This person's sign-in link, and the same details put in the address bar so a bookmark or home-screen icon made now keeps them. */
 /** Puts the name (never the passcode) in the address bar, so a bookmark or home-screen icon made now remembers who it is. */
 function keepLink(){try{if(BOOT.url&&validName(SET.name))google.script.history.replace(null,{me:SET.name})}catch(e){}}
@@ -2995,7 +2997,9 @@ function hbRenderMissed(){
   el.innerHTML=`<div class="hb-head"><button class="hb-back" id="hb-back" aria-label="Back to the list">‹</button><div><h2>${esc(who||m.phone||'No caller ID')}</h2><div class="sub">Missed call, Lake ${esc(m.lake)} front desk</div></div></div>
     <dl class="hb-facts">${facts.filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd class="${a==='Number'?'hb-sel':''}" style="white-space:pre-line">${esc(b)}</dd></div>`).join('')}</dl>
     <div class="hb-card">
-      ${open?`${tel?`<a class="btn primary" href="tel:${tel}" target="_top">Call back ${esc(m.phone)}</a>`:''}
+      ${open?`${tel?(SET.desk==='yes'?`<a class="btn primary" href="tel:${tel}" target="_top">Call back ${esc(m.phone)}</a>`
+        :`<div><div class="hb-lbl">Call back from the front-desk phone</div><p class="hb-sel" style="margin:4px 0 0;font-size:22px;font-weight:700">${esc(m.phone)}</p>
+        <p class="muted" style="margin:6px 0 0;font-size:13px">Dial it on the front-desk phone, so the caller sees the Lake ${esc(m.lake)} number and not yours. This device doesn’t dial. (On the front-desk phone itself, turn on Settings → Calling back from this device.)</p></div>`):''}
       ${(m.who||[]).length?'':'<p class="hb-hint" style="margin:0">This number isn’t in either lake’s report, so it may be a customer, a vendor or a sales call.</p>'}
       <input class="field" id="hb-mcnote" placeholder="Note (optional), like “Asked about kayak rentals”" maxlength="300">
       <div class="hb-lbl">How did the call back go?</div>
