@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"ba3699818e4e",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"782adea44739",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -951,7 +951,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.4.6',APP_UPDATED='Nov 30, 2026';
+const APP_VERSION='2.4.7',APP_UPDATED='Nov 30, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1585,7 +1585,7 @@ function renderStats(){
   const replies=l=>H.lists[l]?hbNeeds(l):null;
   // Each stall is counted once, in the step it's at. Rows that are zero for every lake are left out, except the main three.
   const rows=[['violations','Stalls with violations',0,1],['needEmail','Still need an email',1,1],['drafted','Drafted, not sent yet',1,0],['sentNotLogged','Sent, not logged yet',1,0],
-    ['calls','Need a phone call',1,0],['awaiting','Emailed, no reply yet',0,1],['remindDue','  Follow-up due',1,0],['reminded','  Follow-up sent',0,0],['replied','Replied or reached',0,1],['fixed','Marked fixed',0,0],['repeat','Also flagged last month',0,0]].filter(r=>r[3]||sum(r[0]));
+    ['calls','Need a phone call',1,0],['callsHeld','Phone call paused',0,0],['awaiting','Emailed, no reply yet',0,1],['remindDue','  Follow-up due',1,0],['reminded','  Follow-up sent',0,0],['replied','Replied or reached',0,1],['fixed','Marked fixed',0,0],['repeat','Also flagged last month',0,0]].filter(r=>r[3]||sum(r[0]));
   const td=(n,act)=>`<td class="${act&&n?'act':''}">${n}</td>`;
   let html=`<table><thead><tr><th>${esc(S.month)}</th>${lakes.map(l=>`<th>${esc(l)}</th>`).join('')}${lakes.length>1?'<th>Total</th>':''}</tr></thead><tbody>`
     +rows.map(([k,label,act])=>`<tr class="${k==='violations'?'total':''}"><td${/^ /.test(label)?' style="padding-left:24px"':''}>${label.trim()}</td>${lakes.map(l=>td(v(l,k),act)).join('')}${lakes.length>1?td(sum(k),act):''}</tr>`).join('');
@@ -2118,7 +2118,7 @@ function hbRenderList(){hbRenderTop();hbRenderRows();$('#hb-app').classList.togg
 function hbRenderTopRep(){const b=$('#hb-toprep');if(!b)return;const r=hbReport(H.lake);b.hidden=!r;if(r){b.textContent=`📊 Lake ${H.lake} report`;b.dataset.openrep=H.lake;b.title=r.name}}
 function hbRenderTop(){hbRenderTopRep();
   $('#hb-lakes').innerHTML=['Draper','Hefner'].map(l=>{const n=hbAction(l);return `<button data-hl="${l}" aria-pressed="${l===H.lake}">Lake ${l}${n?`<span class="hb-badge">${n}</span>`:''}</button>`}).join('');
-  const L=hbList(),c=k=>k==='remind'?hbRemindN(H.lake):k==='fix'?hbFixList().filter(f=>f.status==='New').length:k==='overdue'?hbOverList().length:k==='calls'?hbCallList().length:L.filter(t=>{const s=H.show,q=H.q;H.show=k;H.q='';const m=hbMatches(t);H.show=s;H.q=q;return m}).length;
+  const L=hbList(),c=k=>k==='remind'?hbRemindN(H.lake):k==='fix'?hbFixList().filter(f=>f.status==='New').length:k==='overdue'?hbOverList().length:k==='calls'?hbCallList().filter(o=>!o.held).length:L.filter(t=>{const s=H.show,q=H.q;H.show=k;H.q='';const m=hbMatches(t);H.show=s;H.q=q;return m}).length;
   const chips=[['fix','“I fixed it”'],['needs','Needs reply'],['waiting','Waiting'],['remind','Follow-ups due'],['resolved','Resolved'],['snoozed','Snoozed'],['calls','Calls to make'],['overdue','Past deadline'],['other','Other mail'],['all','All']];
   $('#hb-chips').innerHTML=chips.map(([k,n])=>`<button data-hs="${k}" aria-pressed="${H.show===k}"${k==='fix'?' class="fixchip"':''}>${k==='fix'?'🛠 ':''}${n}<span class="n">${c(k)}</span></button>`).join('');
   // Renters' "I fixed it" reports get their own banner, so they don't get lost among the emails.
@@ -2140,18 +2140,22 @@ function hbStallTags(t){return (t.info||[]).map(i=>`<span class="hb-stall">${esc
  * plus any "couldn't deliver" notice in the inbox that isn't on that list yet.
  */
 function hbCallList(){
-  const out=((H.overdue||{}).calls||[]).filter(c=>c.lake===H.lake).map(c=>Object.assign({},c));
+  // From the 25th the server pauses calls like follow-ups: the ones it holds back come after the open ones, greyed, and are never counted.
+  const pz=hbCallPause();
+  const out=((H.overdue||{}).calls||[]).filter(c=>c.lake===H.lake).map(c=>Object.assign({},c)).concat(((H.overdue||{}).held||[]).filter(c=>c.lake===H.lake).map(c=>Object.assign({},c,{held:true})));
   hbList().filter(t=>t.kind==='b'&&t.status!=='resolved').forEach(t=>{
     const keys=(t.info||[]).map(i=>i.key),hit=out.find(c=>keys.includes(c.key));
     if(hit){hit.thread=t.id;hit.at=Math.max(hit.at||0,t.lastAt||0);if(t.retrying)hit.reason='retry';return}
     if(H.overdue&&keys.length)return;   // already reached: the report says so
     const i=(t.info||[])[0]||{};
-    out.push({key:i.key||'',lake:H.lake,label:i.label||'',type:i.type||'Dry',name:i.name||'',phone:i.phone||'',email:t.failed||t.email,codes:i.codes||'',permit:i.permit||'',reason:keys.length?(t.retrying?'retry':'bounced'):'unmatched',tried:'',thread:t.id,at:t.lastAt});
+    out.push({key:i.key||'',lake:H.lake,label:i.label||'',type:i.type||'Dry',name:i.name||'',phone:i.phone||'',email:t.failed||t.email,codes:i.codes||'',permit:i.permit||'',reason:keys.length?(t.retrying?'retry':'bounced'):'unmatched',tried:'',thread:t.id,at:t.lastAt,held:!!pz});
   });
   const q=H.q?out.filter(c=>hbHitTxt([c.name,c.email,c.key,c.label,c.phone].join(' '),H.q)):out;
   if(H.viol)return q.filter(c=>String(c.codes).split(',').map(Number).includes(+H.viol));
   return q;
 }
+/** The line to show while this lake's calls are paused (from the 25th until the new reports appear), or ''. */
+function hbCallPause(){return ((H.overdue||{}).callsPaused||{})[H.lake]||''}
 /** A warning about the calls and deadline lists, for the lake on screen only. */
 function hbOvNote(){const o=H.overdue,n=o&&((o.notes||{})[H.lake]||o.note);return n?`<li class="hb-empty" style="color:var(--warn)">${esc(nice(n))}</li>`:''}
 const HB_WHY={bounced:'Email bounced',retry:'Email delayed, Gmail is still trying',noemail:'No email on file',unmatched:'Bounced, address not in the report'};
@@ -2162,10 +2166,11 @@ function hbRenderRows(){
   if(H.show==='calls'){
     const L=hbCallList();
     if(!H.overdue&&!L.length){el.innerHTML='<li class="hb-empty">Checking who needs a call…</li>';return}
-    el.innerHTML=hbOvNote()+(L.length?L.map((o,n)=>{const old=!o.tried&&hbOld(o.at);return `<li><button class="hb-row" data-call="${n}" aria-current="${!!H.call&&H.call.key===o.key&&H.call.email===o.email}">
-      <span class="hb-dot ${o.tried?'waiting':'needs'}"></span><span class="hb-name">${esc(o.name||o.email||'No name')}</span><span class="hb-time${old?' late':''}">${o.tried?'tried '+esc(o.tried):o.at?(old?'waiting ':'')+hbAgo(o.at):''}</span>
-      <span class="hb-meta">${old?hbOldBadge(o.at):''}${o.key?`<span class="hb-stall">${esc(o.key)}</span>`:''}${String(o.codes).split(',').filter(Boolean).map(c=>`<span class="hb-tag">${c} · ${esc(H.codes[c]||'')}</span>`).join('')}<span class="hb-tag ${o.reason==='retry'?'teal':'warn'}">${esc(HB_WHY[o.reason]||'')}</span></span>
-      <span class="hb-snip">${o.phone?esc(o.phone):'No phone on file'}${o.email?' · '+esc(o.email):''}</span></button></li>`}).join(''):'<li class="hb-empty">No calls to make right now.</li>');
+    const firstHeld=L.find(o=>o.held),none='<li class="hb-empty">No calls to make right now.</li>';
+    el.innerHTML=hbOvNote()+(L.length?(L[0].held?none:'')+L.map((o,n)=>{const old=!o.held&&!o.tried&&hbOld(o.at);return `${o===firstHeld?`<li class="hb-sline">${esc(hbCallPause())} These need no call. If one of them calls you, you can still log it here.</li>`:''}<li><button class="hb-row" data-call="${n}" aria-current="${!!H.call&&H.call.key===o.key&&H.call.email===o.email}">
+      <span class="hb-dot ${o.tried||o.held?'waiting':'needs'}"></span><span class="hb-name">${esc(o.name||o.email||'No name')}</span><span class="hb-time${old?' late':''}">${o.tried?'tried '+esc(o.tried):o.held?'':o.at?(old?'waiting ':'')+hbAgo(o.at):''}</span>
+      <span class="hb-meta">${old?hbOldBadge(o.at):''}${o.key?`<span class="hb-stall">${esc(o.key)}</span>`:''}${o.held?'<span class="hb-tag">Paused</span>':''}${String(o.codes).split(',').filter(Boolean).map(c=>`<span class="hb-tag">${c} · ${esc(H.codes[c]||'')}</span>`).join('')}<span class="hb-tag ${o.reason==='retry'||o.held?'teal':'warn'}">${esc(HB_WHY[o.reason]||'')}</span></span>
+      <span class="hb-snip">${o.held?'No call needed · ':''}${o.phone?esc(o.phone):'No phone on file'}${o.email?' · '+esc(o.email):''}</span></button></li>`}).join(''):none);
     return;
   }
   if(H.show==='overdue'){
@@ -2959,7 +2964,8 @@ function hbRenderCall(){
   el.innerHTML=`<div class="hb-head"><button class="hb-back" id="hb-back" aria-label="Back to the list">‹</button><div><h2>${esc(o.name||o.email||'Unknown renter')}</h2><div class="sub">${esc(o.label?o.label+', Lake '+o.lake:'Lake '+o.lake)}</div></div></div>
     <dl class="hb-facts">${[['Phone',o.phone||'None on file'],['Why call',HB_WHY[o.reason]||''],['Email',o.email],['Last try',o.tried],['Notes',o.notes]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd class="${a==='Phone'||a==='Email'?'hb-sel':''}">${esc(b)}</dd></div>`).join('')}</dl>
     <div class="hb-card">
-      ${tel?`<a class="btn primary" href="tel:${tel}" target="_top">Call ${esc(o.phone)}</a>`:''}
+      ${o.held?`<p class="hb-hint" style="margin:0">${esc(hbCallPause()||'Calls are paused.')} No call is needed. If they call you, you can still log it below.</p>`:''}
+      ${tel?`<a class="btn${o.held?'':' primary'}" href="tel:${tel}" target="_top">Call ${esc(o.phone)}</a>`:''}
       ${o.reason==='retry'?'<p class="hb-hint" style="margin:0">Gmail couldn’t deliver this yet but is still trying, so the email may still arrive. Calling is optional.</p>':''}
       ${o.reason==='unmatched'?'<p class="hb-hint" style="margin:0">This address isn’t in the report, so it may be old. Open the notice to see which email it was.</p>':''}
       ${say.length?`<div><div class="hb-lbl">What to tell them</div><ul style="margin:6px 0 0;padding-left:20px;line-height:1.45">${say.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
@@ -2979,7 +2985,7 @@ async function hbLogCall(reached){
     if(o.thread)call('appHubMark',PASS,o.lake,SET.name,o.thread,'resolved',{defer:true}).catch(()=>{});
     hbToast(reached?'Logged: reached them.':'Logged: no answer.');
     const day=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});   // show it right away: reached ones leave the list
-    if(H.overdue)H.overdue.calls=(H.overdue.calls||[]).filter(c=>!(reached&&c.key===o.key)).map(c=>c.key===o.key&&!reached?Object.assign({},c,{tried:day}):c);
+    if(H.overdue)['calls','held'].forEach(k=>{H.overdue[k]=(H.overdue[k]||[]).filter(c=>!(reached&&c.key===o.key)).map(c=>c.key===o.key&&!reached?Object.assign({},c,{tried:day}):c)});
     H.call=next&&!same(next)?(hbCallList().find(c=>c.key===next.key&&c.email===next.email)||null):null;
     H.updOpen=false;hbRenderAll();window.scrollTo(0,0);
     call('appFlushNotes',PASS).catch(()=>{}).then(()=>{hbLoadOverdue(true);hbLoad(H.lake,true)});
