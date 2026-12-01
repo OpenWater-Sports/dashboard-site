@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"75420fb3d537",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"28cd073ac966",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1052,7 +1052,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.6.2',APP_UPDATED='Dec 1, 2026';
+const APP_VERSION='2.6.3',APP_UPDATED='Dec 1, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -3237,7 +3237,9 @@ function hbRenderCall(){
     <dl class="hb-facts">${[['Phone',o.phone||'None on file'],['Why call',HB_WHY[o.reason]||''],['Email',o.email],['Last try',o.tried],['Notes',o.notes]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd class="${a==='Phone'||a==='Email'?'hb-sel':''}">${esc(b)}</dd></div>`).join('')}</dl>
     <div class="hb-card">
       ${o.held?`<p class="hb-hint" style="margin:0">${esc(hbCallPause()||'Calls are paused.')} No call is needed. If they call you, you can still log it below.</p>`:''}
-      ${tel?`<a class="btn${o.held?'':' primary'}" href="tel:${tel}" target="_top">Call ${esc(o.phone)}</a>`:''}
+      ${tel?(SET.desk==='yes'?`<a class="btn${o.held?'':' primary'}" href="tel:${tel}" target="_top">Call ${esc(o.phone)}</a>`
+        :`<div><div class="hb-lbl">Call from the front-desk phone</div><p class="hb-sel" style="margin:4px 0 0;font-size:22px;font-weight:700">${esc(o.phone)}</p>
+        <p class="muted" style="margin:6px 0 0;font-size:13px">Dial it on the front-desk phone, so the renter sees the front-desk number and not yours. This device doesn’t dial. (On the front-desk phone itself, turn on Settings → Calling back from this device.)</p></div>`):''}
       ${o.reason==='retry'?'<p class="hb-hint" style="margin:0">Gmail couldn’t deliver this yet but is still trying, so the email may still arrive. Calling is optional.</p>':''}
       ${o.reason==='unmatched'?'<p class="hb-hint" style="margin:0">This address isn’t in the report, so it may be old. Open the notice to see which email it was.</p>':''}
       ${say.length?`<div><div class="hb-lbl">What to tell them</div><ul style="margin:6px 0 0;padding-left:20px;line-height:1.45">${say.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
