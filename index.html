@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"96c2cd5d7131",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"685812f7b428",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -753,7 +753,17 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
 @keyframes lasun{0%{transform:translateY(46%)}100%{transform:none}}
 @keyframes latext{0%{clip-path:inset(0 100% 0 0);opacity:0}100%{clip-path:inset(0 0 0 0);opacity:1}}
 .pin-title{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;margin:6px 0 16px}
-.pin-dots{display:flex;gap:18px;margin-bottom:8px}
+.pin-dots{display:flex;gap:18px;margin-bottom:8px;min-height:15px}
+.pin-dots.many{gap:11px}
+.pin-sub{margin:-10px 0 14px;font-size:14.5px;color:var(--muted);max-width:30ch;min-height:1.3em}
+.pin-back{margin-top:18px}
+#signask{font-size:16px;line-height:1.45}
+#signin.asking>.team,#signin.asking>#teamnew,#signin.asking>.field,#signin.asking>#signinbtn,#signin.asking>#signinmsg,#signin.asking>p:first-child{display:none}
+#signask .field{margin-bottom:10px}
+#signask p{margin:0 0 10px}
+#signask .row{display:flex;gap:8px;flex-wrap:wrap}
+.team button{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.team button small{font-size:12.5px;font-weight:400;color:var(--muted)}
 .pin-dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--ink);display:block}
 .pin-dots i.on{background:var(--ink)}
 .pin-msg{min-height:1.4em;margin:6px 0 10px;color:var(--warn);font-size:15px}
@@ -798,6 +808,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
     <button class="navi" id="sigbtn" data-scr="sig" type="button">Email signature</button>
     <button class="navi" id="helpbtn" type="button">How it works</button>
     <button class="navi" id="setbtn" type="button">Settings</button>
+    <button class="navi" id="teambtn" data-scr="team" type="button" hidden>Team and admin</button>
     <button class="navi" id="reportbtn" type="button">Report a bug or issue</button>
     <div class="navfoot">
       <b id="navname"></b>
@@ -857,7 +868,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
   <div id="setpanel" class="sheet" hidden><div class="sheetin tall">
     <div class="sheethead"><b>Settings</b><button class="btn small" id="setclose" type="button">Close</button></div>
     <div class="setcard">
-      <div class="set">Your name<div class="namerow"><span id="s-name"></span><button class="btn small" id="s-namebtn" type="button">Change</button></div></div>
+      <div class="set">Your name<div class="namerow"><span id="s-name"></span><button class="btn small" id="s-namebtn" type="button">Switch person</button></div></div>
       <p class="sethint">Shows in the entries sheet as who saved each stall, and signs any emails you create.</p>
       <div class="set">Lake today<div class="seg mini" id="s-lake"><button data-v="all">Both</button><button data-v="Draper">Draper</button><button data-v="Hefner">Hefner</button></div></div>
       <div class="set">Walk order<div class="seg mini two" id="s-order"><button data-v="up">Low to high</button><button data-v="down">High to low</button></div></div>
@@ -969,20 +980,22 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
 
   <!-- sign in -->
   <div id="signin" hidden class="card">
-    <p style="margin-top:0"><b>Who’s using the app?</b><br><span class="muted">Your name shows who completed each stall and signs any emails you send.</span></p>
+    <p style="margin-top:0"><b>Who’s using the app?</b><br><span class="muted">Tap your name, then enter your own PIN. Your name shows who completed each stall and signs any emails you send.</span></p>
     <div class="team" id="teamlist" hidden></div>
     <p class="muted" id="teamnew" hidden style="margin:4px 0 8px;font-size:14px">Not on the list? Type your name:</p>
     <input class="field" id="first" placeholder="First name" autocomplete="given-name" autocapitalize="words" enterkeyhint="next">
     <input class="field" id="last" placeholder="Last name" autocomplete="family-name" autocapitalize="words" enterkeyhint="done">
     <p class="msg" id="signinmsg"></p>
     <button class="btn primary" id="signinbtn">Continue</button>
+    <div id="signask" hidden></div>
   </div>
 
   <!-- passcode -->
   <div id="login" hidden>
     <div class="pin">
       <span class="pinlogo"><img class="logo-full" alt="OpenWater Collective"></span>
-      <p class="pin-title">Enter the team passcode</p>
+      <p class="pin-title" id="pintitle">Enter the team passcode</p>
+      <p class="pin-sub" id="pinsub"></p>
       <div class="pin-dots" id="pindots" aria-live="polite"><i></i><i></i><i></i><i></i></div>
       <p class="pin-msg" id="loginmsg"></p>
       <div class="pin-pad" id="pinpad">
@@ -991,6 +1004,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
         <button type="button" data-d="7">7<small>PQRS</small></button><button type="button" data-d="8">8<small>TUV</small></button><button type="button" data-d="9">9<small>WXYZ</small></button>
         <span></span><button type="button" data-d="0">0</button><button type="button" class="pin-del" id="pindel" aria-label="Delete">⌫</button>
       </div>
+      <button class="signout pin-back" id="pinback" type="button" hidden>Not you? Pick another name</button>
       <p class="appver"></p>
     </div>
   </div>
@@ -1143,13 +1157,13 @@ function nice(m){return String(m||'').replace(/(Exception:\s*|Error:\s*)*Service
 function err(e){return nice((e&&e.message)||String(e))}
 
 // A personal link (?k=passcode&me=Name) signs the phone in even when its browser doesn't keep the app's saved settings.
-// The team passcode is asked every time the app opens and is never saved on the phone.
+// From 2.10 everyone signs in with their name and their own PIN. The team passcode sets a device up once (and is typed each time by a guest); neither it nor a PIN is ever saved on the phone.
 /*
  * The app's version, shown in the menu and on the passcode screen. Change it with every release:
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.9.2',APP_UPDATED='Dec 1, 2026';
+const APP_VERSION='2.10',APP_UPDATED='Dec 1, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1222,12 +1236,12 @@ let form={}, formStart='';   // current stall's entries, and how they looked whe
 let MAILLAKE='all';
 
 /* ---------- screens ---------- */
-function show(id){['start','signin','login','home','mail','walk','hub','sig','ck'].forEach(s=>{const el=$('#'+s);if(el)el.hidden=s!==id});   // a missing screen (like the checklists, if their file isn't there) never stops the rest
+function show(id){['start','signin','login','home','mail','walk','hub','sig','ck','team'].forEach(s=>{const el=$('#'+s);if(el)el.hidden=s!==id});   // a missing screen (like the checklists, if their file isn't there) never stops the rest
   document.body.classList.toggle('sigwide',id==='sig');$('#footer').hidden=id!=='walk';
   document.body.classList.toggle('walking',id==='walk');{const lb=$('#loadbar');if(lb)lb.classList.toggle('on',id==='start'&&LOADN>0)}document.body.classList.toggle('onstart',id==='start');document.body.classList.toggle('onlogin',id==='login');navSync(id);document.body.classList.toggle('hubwide',id==='hub');
   if(id!=='walk'&&id!=='hub'&&typeof HB_RET!=='undefined'&&HB_RET){HB_RET=null;const wr=$('#walkret');if(wr)wr.hidden=true}
   if(id!=='hub'&&typeof H!=='undefined'){clearTimeout(H.timer);H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null}
-  $('#backstart').hidden=!(id==='home'||id==='mail'||id==='hub'||id==='sig'||id==='ck');$('#apptitle').textContent=id==='ck'?'Shift Checklists':id==='sig'?'Email Signature':id==='mail'?'Violation Notices':id==='hub'?'Replies & Calls':id==='home'||id==='walk'?'Stall Inventory':id==='start'?hiText():'Dashboard';window.scrollTo(0,0);setTimeout(()=>ping(true),50)}
+  $('#backstart').hidden=!(id==='home'||id==='mail'||id==='hub'||id==='sig'||id==='ck'||id==='team');$('#apptitle').textContent=id==='team'?'Team and admin':id==='ck'?'Shift Checklists':id==='sig'?'Email Signature':id==='mail'?'Violation Notices':id==='hub'?'Replies & Calls':id==='home'||id==='walk'?'Stall Inventory':id==='start'?hiText():'Dashboard';window.scrollTo(0,0);setTimeout(()=>ping(true),50)}
 
 /** reuse = use the reports the start screen just loaded instead of loading them again. */
 async function loadHome(reuse){
@@ -2028,7 +2042,7 @@ if(TD_PHONE.addEventListener)TD_PHONE.addEventListener('change',()=>renderMods()
 /* ---------- the menu and the phone's bottom tabs ---------- */
 /** Which screens show the menu and the tabs, and which item is the current one. Called by show(). */
 function navSync(id){
-  const on=!!PASS&&id!=='login'&&id!=='signin',nav=$('#nav'),tabs=$('#tabs');
+  const on=!!PASS&&id!=='login'&&id!=='signin',nav=$('#nav'),tabs=$('#tabs');$('#teambtn').hidden=!isMgr();
   nav.hidden=!on;nav.classList.remove('open');$('#glance').classList.remove('open');$('#menubtn').hidden=!on;document.body.classList.toggle('hasnav',on);
   $('#setpanel').hidden=true;$('#monthsheet').hidden=true;   // a sheet never stays up over the screen it led to
   if(id!=='ck')document.body.classList.remove('ckdeep');
@@ -2063,14 +2077,13 @@ async function startScreen(){
   if(typeof ckCardRefresh==='function')jobs.push(ckCardRefresh());
   try{HOME=await call('getHome',PASS);HOME_AT=Date.now();store.set('ow-home',HOME);renderHello();renderSettings()}catch(e){if(/PASSCODE/.test(err(e))){loadBar(-1);showLogin();return}}
   if(!STATS&&!statsBusy)jobs.push(loadStats(false));
-  if(remembered!==SET.name){remembered=SET.name;call('appRemember',PASS,SET.name).catch(()=>{})}   // keeps the team list on the sign-in screen current
   await Promise.allSettled(jobs);loadBar(-1);
   if(START_SNAP){START_SNAP=false;renderMods();if(STATS&&H.badgeDone)snapSave()}   // whatever did arrive now replaces last time's lines
 }
 SETS.forEach(([sel,k])=>{
   $(sel).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SET[k]=b.dataset.v;saveSet();renderSettings()});
 });
-$('#s-namebtn').addEventListener('click',()=>showSignin());
+$('#s-namebtn').addEventListener('click',()=>{$('#setpanel').hidden=true;$('#signout').click()});   // switching person is signing out: the next person signs in with their own PIN
 
 $('#s-summary').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!HOME)return;
@@ -2232,7 +2245,7 @@ function signOut(idle){
   clearTimeout(H.timer);H.lists={};H.overdue=null;H.trashOk=false;   // the next person is asked before deleting
   H.openId='';H.open=null;STATS=null;H.badgeDone=false;START_SNAP=false;H.remind={};H.rmOut='';
   setBadges(0,0);Object.keys(SNAP_EL).forEach(k=>{$(SNAP_EL[k]).innerHTML=''});
-  showLogin();$('#loginmsg').textContent=idle?'Signed out after 30 minutes with no activity. The next person can enter the passcode.':'Signed out. The next person can enter the passcode.';
+  signNote=idle?'Signed out after 30 minutes with no activity.':'Signed out.';showLogin();
 }
 /*
  * Auto sign-out: after 30 minutes with nobody tapping, typing or scrolling, the device signs out like the Sign out
@@ -2313,58 +2326,157 @@ const NAMEPART=/^\p{L}[\p{L}'’.\-]*$/u;
 function validName(n){const p=String(n||'').trim().split(/\s+/);return p.length>=2&&p.every(x=>NAMEPART.test(x))}
 const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
 let TEAM=[],remembered='';
+/*
+ * Signing in (2.10): tap your name, then your own PIN. The first time you choose the PIN (typed twice).
+ * - PEOPLE comes from the server: each person's name, how long their PIN is (0 = none yet) and whether they may choose
+ *   one now (set: 'ok' = yes; 'code' = a manager, with the manager code; 'ask' = a manager has to tap Allow first).
+ * - After the right PIN the server sends a signed sign-in, which rides along with every call in place of the passcode.
+ *   The PIN itself is sent once, to be checked, and is never kept.
+ * - The team passcode sets a device up once (DEVPASS). A new name asks to be added and uses the app as a guest until
+ *   the admin says yes; a guest types the team passcode every time.
+ */
+let PEOPLE=[],PINLEN=4,ROLE='',TEAMPIN='',signNote='';
+const isMgr=()=>ROLE==='manager'||ROLE==='admin';
+const signPass=()=>(TEAMPIN||'')+'~'+DEVPASS;   // what the sign-in steps send: the passcode if it was just typed, and this device's pass
+const samePerson=(a,b)=>String(a||'').trim().replace(/\s+/g,' ').toLowerCase()===String(b||'').trim().replace(/\s+/g,' ').toLowerCase();
 function showSignin(){
-  const tl=$('#teamlist'),names=TEAM.filter(validName);
+  const tl=$('#teamlist'),names=PEOPLE.filter(p=>validName(p.name));
   tl.hidden=$('#teamnew').hidden=!names.length;
-  tl.innerHTML=names.map(n=>`<button type="button" data-name="${esc(n)}">${esc(n)}</button>`).join('');
-  const p=String(SET.name||'').trim().split(/\s+/);
-  $('#first').value=p.length>1?p.slice(0,-1).join(' '):'';$('#last').value=p.length>1?p[p.length-1]:'';$('#signinmsg').textContent='';
-  show('signin');$('#backstart').hidden=true;if(!names.length)setTimeout(()=>($('#first').value?$('#last'):$('#first')).focus(),50);
+  tl.innerHTML=names.map(p=>`<button type="button" data-name="${esc(p.name)}"><span>${esc(p.name)}</span>${p.pin?'':'<small>choose a PIN</small>'}</button>`).join('');
+  const mine=PEOPLE.some(p=>samePerson(p.name,SET.name)),p=mine?[]:String(SET.name||'').trim().split(/\s+/);   // a guest's name from last time is filled in
+  $('#first').value=p.length>1?p.slice(0,-1).join(' '):'';$('#last').value=p.length>1?p[p.length-1]:'';$('#signinmsg').textContent=signNote;signNote='';
+  signAsk('');show('signin');$('#backstart').hidden=true;if(!names.length)setTimeout(()=>($('#first').value?$('#last'):$('#first')).focus(),50);
+}
+/** A question in place of the name list: a line or two and its buttons (nothing = the list again). */
+function signAsk(html){const b=$('#signask');b.hidden=!html;b.innerHTML=html||'';$('#signin').classList.toggle('asking',!!html);if(html)window.scrollTo(0,0)}
+/** A name was tapped (or typed and it's on the list). */
+function pickPerson(p){
+  $('#signinmsg').textContent='';
+  if(p.pin)return pinStart('pin',p.name);
+  if(p.set==='ok')return pinStart('new',p.name,null);
+  if(p.set==='code'){
+    signAsk(`<p><b>${esc(p.name)}</b>, managers choose their first PIN with the manager code.</p><input class="field" id="signmgr" type="password" inputmode="numeric" autocomplete="off" placeholder="Manager code"><div class="row"><button class="btn primary" type="button" data-sa="mgr">Continue</button><button class="btn" type="button" data-sa="x">Back</button></div>`);
+    $('#signask').dataset.name=p.name;setTimeout(()=>$('#signmgr').focus(),50);return}
+  signAsk(`<p><b>${esc(p.name)}</b>, a manager needs to allow your first PIN. Ask a manager to open Menu, Team and admin, and tap <b>Allow</b> by your name. Then tap your name here again.</p><div class="row"><button class="btn" type="button" data-sa="again">I’ve been allowed</button><button class="btn" type="button" data-sa="x">Back</button></div>`);
 }
 function signIn(){
   const f=$('#first').value.trim().replace(/\s+/g,' '),l=$('#last').value.trim().replace(/\s+/g,' ');
   if(!f||!l){$('#signinmsg').textContent='Enter both your first and last name.';return}
   const name=f.split(' ').map(cap).join(' ')+' '+l.split(' ').map(cap).join(' ');
   if(!validName(name)){$('#signinmsg').textContent='Use letters only (hyphens and apostrophes are fine).';return}
-  SET.name=name;saveSet();startScreen();
+  const p=PEOPLE.find(x=>samePerson(x.name,name));if(p)return pickPerson(p);
+  $('#signinmsg').textContent='';
+  signAsk(`<p><b>${esc(name)}</b> isn’t on the team list yet. Ask to be added: the admin gets an email and approves it. Until then you can use the app as a guest, with the team passcode each time.</p><div class="row"><button class="btn primary" type="button" data-sa="guest">Ask to be added, and continue as a guest</button><button class="btn" type="button" data-sa="x">Back</button></div>`);
+  $('#signask').dataset.name=name;
 }
 $('#signinbtn').addEventListener('click',signIn);
-$('#teamlist').addEventListener('click',e=>{const b=e.target.closest('button[data-name]');if(!b)return;SET.name=b.dataset.name;saveSet();startScreen()});
+$('#teamlist').addEventListener('click',e=>{const b=e.target.closest('button[data-name]');if(!b)return;const p=PEOPLE.find(x=>x.name===b.dataset.name);if(p)pickPerson(p)});
+$('#signask').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-sa]');if(!b)return;const k=b.dataset.sa,name=$('#signask').dataset.name||'';
+  if(k==='x')signAsk('');
+  else if(k==='mgr'){const c=$('#signmgr').value.trim();if(c)pinStart('new',name,{mgr:c})}
+  else if(k==='again')signInStart();
+  else if(k==='guest'){if(TEAMPIN)guestIn(name);else pinStart('team','',null,name)}
+});
+/** A new name: asks the admin to add them (one email, because they tapped the button), then opens the app as a guest. */
+async function guestIn(name){
+  $('#signinmsg').textContent='Asking to be added…';
+  try{const r=await call('appProfRequest',signPass(),name);PASS=signPass()+'~g';ROLE='guest';SET.name=name;saveSet();signNote='';
+    startScreen();hbToast(r.sent?'Your request was sent. You’re using the app as a guest for now.':'You’re using the app as a guest until the admin adds you.')}
+  catch(e){const m=err(e);if(/PASSCODE/.test(m)){TEAMPIN='';pinStart('team','',null,name);return}$('#signinmsg').textContent=m}
+}
+function signedIn(r){PASS='~'+DEVPASS+'~'+r.session;ROLE=r.role;TEAMPIN='';SET.name=r.name;saveSet();splash(startScreen())}
 
-/* ---------- passcode keypad ---------- */
-const PIN_LEN=4;let pin='',pinBusy=false;
-/* This device's pass from the server (appCheck gives it after the right passcode; kept on the device). It rides along with the
-   passcode on every call and shows the device has signed in before, so someone else's wrong guesses can't lock it out. It isn't
-   a way in by itself: the passcode is still typed and checked every time. */
+/* ---------- the keypad: the team passcode, your PIN, or choosing a PIN ---------- */
+/* This device's pass from the server (appCheck gives it after the right team passcode; kept on the device). It shows the
+   device was set up with the team passcode, so signing in again takes only a name and PIN. It isn't a way in by itself. */
 let DEVPASS=store.get('ow-devpass','');
 const withDev=p=>p+(DEVPASS?'~'+DEVPASS:'');
-function showLogin(){PASS='';   // back at the keypad: nothing more is sent with a passcode the server just refused
-  pin='';pinBusy=false;renderPin();$('#loginmsg').textContent='';$('.pin').classList.remove('busy');show('login')}
+let pin='',pinBusy=false,pinLen=4,KP={mode:'team',name:'',proof:null,first:'',guest:''};
+/** Opens the keypad. mode: team (the team passcode), pin (name's PIN), new (choose name's PIN: typed twice; proof is what allows it). guest: a new name waiting to go in as a guest. */
+function pinStart(mode,name,proof,guest){
+  KP={mode,name:name||'',proof:proof||null,first:'',guest:guest||''};pinFace();show('login');
+}
+function pinFace(msg){
+  const me=PEOPLE.find(p=>p.name===KP.name),first=esc((KP.name||'').split(' ')[0]),again=KP.mode==='new'&&KP.first;
+  pinLen=KP.mode==='team'?4:KP.mode==='pin'?((me&&me.pin)||PINLEN):PINLEN;
+  $('#pintitle').innerHTML=KP.mode==='team'?'Enter the team passcode':KP.mode==='pin'?`Hi ${first}. Enter your PIN`:again?'Type your new PIN again':`${first}, choose your PIN`;
+  $('#pinsub').textContent=KP.mode==='team'?(KP.guest?'Guests enter it each time.':DEVPASS?'This device needs it once more.':'One time, to set up this device.')
+    :KP.mode==='new'&&!again?(KP.proof&&KP.proof.old?`PINs are ${PINLEN} digits now`:`${PINLEN} digits`)+'. Not all the same digit, and not a run like 1234.':'';
+  $('#pindots').innerHTML='<i></i>'.repeat(pinLen);$('#pindots').classList.toggle('many',pinLen>5);
+  $('#pinback').hidden=KP.mode==='team'&&!KP.guest;$('#pinback').textContent=KP.mode==='pin'?'Not you? Pick another name':'Back to the names';
+  pin='';pinBusy=false;renderPin();$('#loginmsg').textContent=msg||'';$('.pin').classList.remove('busy');
+}
+/** Back to signing in: nothing more is sent with a sign-in the server just refused. A set-up device goes straight to the names. */
+function showLogin(){PASS='';ROLE='';signInStart()}
+async function signInStart(){
+  if(!DEVPASS){pinStart('team');return}
+  pinStart('team');$('.pin').classList.add('busy');pinBusy=true;$('#pintitle').textContent='One moment…';$('#pinsub').textContent='';
+  try{const r=await call('appCheck','~'+DEVPASS,DEV);PEOPLE=r.people||[];PINLEN=r.pinLen||4;TEAM=r.team||[];
+    const mine=PEOPLE.find(p=>samePerson(p.name,SET.name));
+    if(mine&&mine.pin&&!signNote)pinStart('pin',mine.name);else showSignin()}   // a phone only one person uses goes straight to their PIN
+  catch(e){if(/PASSCODE/.test(err(e))){DEVPASS='';store.set('ow-devpass','')}   // the team passcode changed: this device is set up again
+    pinStart('team');if(!/PASSCODE/.test(err(e)))$('#loginmsg').textContent='Couldn’t reach the app. Check your signal, then enter the team passcode.'}
+}
 function renderPin(){document.querySelectorAll('#pindots i').forEach((d,i)=>d.classList.toggle('on',i<pin.length))}
 function pinKey(d){
   if(pinBusy)return;
-  if(d==='del')pin=pin.slice(0,-1);else if(pin.length<PIN_LEN)pin+=d;
+  if(d==='del')pin=pin.slice(0,-1);else if(pin.length<pinLen)pin+=d;
   $('#loginmsg').textContent='';renderPin();
-  if(pin.length===PIN_LEN)checkPin();
+  if(pin.length===pinLen)checkPin();
 }
+function pinShake(msg){
+  pin='';renderPin();$('.pin').classList.remove('busy');pinBusy=false;
+  const dots=$('#pindots');dots.classList.remove('shake');void dots.offsetWidth;dots.classList.add('shake');$('#loginmsg').textContent=msg;
+}
+const PIN_SAYS=m=>/PINLOCK/.test(m)?'Too many wrong tries. This name is paused on this device for 15 minutes.':/PINDAY/.test(m)?'Too many wrong tries today. Ask a manager to clear it in Team and admin.'
+  :/MGRCODE/.test(m)?'That’s not the manager code.':/ALLOW/.test(m)?'A manager needs to tap Allow for you first.':/^PIN$/.test(m)?'Wrong PIN. Try again.':m;
 async function checkPin(){
-  pinBusy=true;$('.pin').classList.add('busy');
+  pinBusy=true;$('.pin').classList.add('busy');const typed=pin,k=KP;
   try{
-    const r=await call('appCheck',withDev(pin),DEV);
-    if(r.device&&r.device!==DEVPASS){DEVPASS=r.device;store.set('ow-devpass',DEVPASS)}
-    PASS=withDev(pin);TEAM=r.team||[];
-    $('.pin').classList.remove('busy');pinBusy=false;
-    if(validName(SET.name))splash(startScreen());else showSignin();
+    if(k.mode==='team'){
+      const r=await call('appCheck',withDev(typed),DEV);
+      if(r.device&&r.device!==DEVPASS){DEVPASS=r.device;store.set('ow-devpass',DEVPASS)}
+      TEAMPIN=typed;PEOPLE=r.people||[];PINLEN=r.pinLen||4;TEAM=r.team||[];
+      if(k.guest)guestIn(k.guest);else showSignin();
+    }else if(k.mode==='pin'){
+      const r=await call('appProfSignIn',signPass(),k.name,typed);
+      if(r.old){KP={mode:'new',name:k.name,proof:{old:typed},first:'',guest:''};PINLEN=PINLEN||4;pinFace();return}   // their PIN is shorter than PINs are now: choose a new one
+      signedIn(r);
+    }else if(!k.first){KP.first=typed;pinFace()}
+    else if(k.first!==typed){KP.first='';pinFace('Those two didn’t match. Start again.')}
+    else signedIn(await call('appProfSetPin',signPass(),k.name,typed,k.proof||{}));
   }catch(e){
-    const m=err(e);pin='';renderPin();$('.pin').classList.remove('busy');pinBusy=false;
-    const dots=$('#pindots');dots.classList.remove('shake');void dots.offsetWidth;dots.classList.add('shake');
-    $('#loginmsg').textContent=/LOCKED_DAY/.test(m)?'Too many wrong tries today from devices that haven’t used the app before. Sign in on one that has, or ask Tyler to unlock it.':/LOCKED/.test(m)?'Too many wrong tries. Wait 15 minutes, then try again.':/PASSCODE/.test(m)?'Wrong passcode. Try again.':'Couldn’t check the passcode. Check your signal and try again.';
+    const m=err(e);
+    if(k.mode==='team'){pinShake(/LOCKED_DAY/.test(m)?'Too many wrong tries today from devices that haven’t used the app before. Sign in on one that has, or ask Tyler to unlock it.':/LOCKED/.test(m)?'Too many wrong tries. Wait 15 minutes, then try again.':/PASSCODE/.test(m)?'Wrong passcode. Try again.':'Couldn’t check the passcode. Check your signal and try again.');return}
+    if(/PASSCODE/.test(m)){TEAMPIN='';signNote='This device needs the team passcode again.';DEVPASS='';store.set('ow-devpass','');pinStart('team');$('#loginmsg').textContent=signNote;signNote='';return}
+    if(/NOPIN|ALLOW|MGRCODE/.test(m)){signNote=/NOPIN/.test(m)?'':PIN_SAYS(m);signInStartList();return}   // the list changed under us (a reset, or not allowed yet): show it fresh
+    if(k.mode==='new'){KP.first='';pinFace(PIN_SAYS(m));const dots=$('#pindots');dots.classList.remove('shake');void dots.offsetWidth;dots.classList.add('shake');return}
+    pinShake(PIN_SAYS(m));
   }
 }
+/** The names again, freshly loaded (after a reset, an Allow, or a refusal). */
+async function signInStartList(){
+  try{const r=await call('appCheck',signPass(),DEV);PEOPLE=r.people||[];PINLEN=r.pinLen||4}catch(e){}
+  showSignin();
+}
+$('#pinback').addEventListener('click',()=>{signNote='';signInStartList()});
 $('#pinpad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pinKey(b.id==='pindel'?'del':b.dataset.d)});
 document.addEventListener('keydown',e=>{if($('#login').hidden)return;if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del')});
 $('#first').addEventListener('keydown',e=>{if(e.key==='Enter')$('#last').focus()});
 $('#last').addEventListener('keydown',e=>{if(e.key==='Enter')signIn()});
+$('#signask').addEventListener('keydown',e=>{if(e.target.id==='signmgr'&&e.key==='Enter'){e.preventDefault();const b=$('#signask [data-sa="mgr"]');if(b)b.click()}});
+/* ---------- Team and admin (managers and the admin): its screen comes from its own file, Admin, the first time it's opened ---------- */
+$('#teambtn').addEventListener('click',async()=>{
+  if(typeof openTeam==='function'){openTeam();return}
+  const b=$('#teambtn');b.disabled=true;
+  try{const html=ckUnpack(await call('appAdminUi',PASS)),box=document.createElement('div');box.innerHTML=html;
+    const scripts=[...box.querySelectorAll('script')];scripts.forEach(x=>x.remove());[...box.childNodes].forEach(n=>document.body.appendChild(n));
+    scripts.forEach(x=>{const s=document.createElement('script');s.textContent=x.textContent;document.body.appendChild(s)});
+    if(typeof openTeam==='function')openTeam()}
+  catch(e){if(/PASSCODE/.test(err(e))){showLogin();return}hbToast('Team and admin didn’t open: '+err(e))}
+  finally{b.disabled=false}
+});
 
 /* ---------- follow-ups: replies to the violation emails, and other mail, per lake ---------- */
 // The list refreshes by itself every minute while this screen is open, so it can be left open all day.
@@ -3647,7 +3759,7 @@ setInterval(()=>{if(!$('#start').hidden)hubBadge()},180000);
 
 applySet();
 if(!validName(SET.name)&&validName(String(BOOT.me||'').trim())){SET.name=String(BOOT.me).trim().replace(/\s+/g,' ');saveSet()}
-initOutbox().then(showLogin);
+initOutbox().then(showLogin);   // showLogin starts signing in: the names on a set-up device, otherwise the team passcode
 /* The Shift Checklists and map screens come from a second file (CkApp) and load right after the page opens.
    Keeping them out of this page keeps it under the size Google will serve: past that, the end of the page is
    silently dropped (that's what made the checklists disappear on Nov 24). */
@@ -3682,7 +3794,8 @@ function loadCkApp(n){
 }
 loadCkApp();
 /* The manager code box lives in the checklist part; if that hasn't loaded yet, ask plainly. */
-function mgrAsk(why){return typeof askMgr==='function'?askMgr(why):Promise.resolve((prompt((why?why+'\n\n':'')+'Manager code:')||'').trim())}
+function mgrAsk(why){if(isMgr())return Promise.resolve('~');   // signed in as a manager: no code needed
+  return typeof askMgr==='function'?askMgr(why):Promise.resolve((prompt((why?why+'\n\n':'')+'Manager code:')||'').trim())}
 </script>
 </body>
 </html>
