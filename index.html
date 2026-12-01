@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"543b785de696",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"96c2cd5d7131",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -410,6 +410,7 @@ body.codenames .codes .lbl{display:inline}
 .navbrand{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:#F6F8F9;margin:calc(-12px - env(safe-area-inset-top)) -10px 8px;padding:calc(16px + env(safe-area-inset-top)) 16px 13px;border-bottom:1px solid var(--line)}
 .nbmark{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .nbmark img{width:150px;height:auto;display:block}
+.nbmark .logo-mark{width:auto;height:46px}
 .nbmark span{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:13px;letter-spacing:.32em;color:#173957;line-height:1}
 .navbrand .btn{background:#F6F8F9;color:#173957;border-color:#C2CCD4}
 .navmain,.navphone{display:flex;flex-direction:column;gap:2px}
@@ -427,7 +428,7 @@ body.codenames .codes .lbl{display:inline}
 .tabs button.cur{color:var(--ink);border-top-color:var(--teal)}
 .tabs .hb-badge{position:absolute;top:3px;left:calc(50% + 14px);font-size:12px;min-width:18px;padding:0 5px}
 body:has(.hb-app.reading) .tabs,body.ckdeep .tabs{display:none}
-/* the phone's header on Today: both lake emblems and the wordmark in one row, then Menu */
+/* the phone's header on Today: the logo mark and the wordmark, then Menu */
 .topbrand{display:none;align-items:center;gap:8px;min-width:0}
 .topbrand img{height:32px;width:auto;display:block}
 body.onstart .topbrand{display:flex}
@@ -500,8 +501,32 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
 .glance{position:fixed;inset:0;z-index:20;background:rgba(8,18,28,.55);display:none;align-items:flex-end}
 .glance.open{display:flex}
 .glance .glancein{width:100%;max-width:640px;margin:0 auto;border-radius:8px 8px 0 0;max-height:92vh;overflow-y:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+/* the phone's Today (2.9.2): a lake switch, at most 4 tiles then one row for the rest, and the month as four boxes */
+.lakesw{display:grid;grid-template-columns:1.15fr 1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 10px;background:var(--surface)}
+.lakesw button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.lakesw button:first-child{border-left:0}
+.lakesw button[aria-pressed="true"]{background:var(--pine);color:var(--pine-ink)}
+.lakesw button[aria-pressed="true"] .lk{box-shadow:0 0 0 1.5px #fff}
+.tdmore{width:100%;min-height:38px;border:1px dashed var(--line);border-radius:6px;background:transparent;color:var(--teal);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;margin:0 0 12px}
+.gc-big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:28px;line-height:1.05;color:var(--ink)}
+.gc-big.word{font-size:20px;line-height:1.1;padding:3px 0 2px}
 @media (max-width:999px){
   .navmain{display:none}
+  .tdcw,#gc-notes{display:none}
+  #start{display:flex;flex-direction:column}
+  #finstrip{order:5;margin:8px 0 0;padding:8px 12px}
+  .tdband{margin-bottom:10px}.tdband h2{font-size:28px}
+  .tdsech{margin-bottom:6px}
+  .tiles{margin-bottom:8px}
+  .tiles:not(.all) .tile:nth-of-type(n+5){display:none}
+  .tile{padding:7px 10px 8px;gap:2px}
+  .tn{font-size:30px;min-height:30px}
+  .tt{font-size:15px}
+  .gcards{grid-template-columns:1fr 1fr;margin-bottom:0}
+  .gc-head{display:flex;flex-direction:column;align-items:flex-start;gap:1px;height:100%;padding:8px 10px 9px}
+  .gc-head b{font-family:"Barlow",sans-serif;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .gc-head b .hb-badge,.gc-open{display:none}
+  .gc-line{font-size:13px}
   #backstart:not([hidden])~.brand-mark{display:none}
 }
 @media (max-width:359px){.topbrand img{height:26px}.topbrand{gap:5px}}
@@ -513,7 +538,7 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
   body.hasnav .topband{margin-left:calc(50% - 50vw + 116px);margin-right:calc(50% - 50vw + 116px);padding-left:calc(50vw - 50% - 116px);padding-right:calc(50vw - 50% - 116px)}
   body.hasnav .top .brand-mark,body.hasnav .top .co{display:none}
   body.hasnav .footer{left:232px}
-  body.onstart .topband,.navclose,.navphone,.menubtn,.tabs{display:none!important}
+  body.onstart .topband,.navclose,.navphone,.menubtn,.tabs,.lakesw,.tdmore,#tdn,.gc-big{display:none!important}
   body.onstart .wrap{max-width:1120px;padding-top:0}
   .tdband{background:#F6F8F9;color:#173957;margin:0 calc(50% - 50vw + 116px) 20px;padding:20px calc(50vw - 50% - 116px) 0}
   .tdband h2{font-size:36px}
@@ -756,7 +781,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
 <!-- The menu: down the left side on a computer; on a phone it slides over from the Menu button (the five main screens are the bottom tabs there). -->
 <nav class="nav" id="nav" aria-label="Menu" hidden>
   <div class="navin">
-    <div class="navbrand"><div class="nbmark"><img data-brand="word" alt="OpenWater Sports"><span>DASHBOARD</span></div><button class="btn small navclose" id="navclose" type="button">Close</button></div>
+    <div class="navbrand"><div class="nbmark"><img class="logo-mark" alt=""><img data-brand="word" alt="OpenWater Sports"><span>DASHBOARD</span></div><button class="btn small navclose" id="navclose" type="button">Close</button></div>
     <div class="navmain">
       <button class="navi" id="todaybtn" data-scr="start" type="button"><span>Today</span><span class="hb-badge" id="todaybadge" hidden></span></button>
       <button class="navi" id="beginbtn" data-scr="home walk" type="button">Stall Inventory</button>
@@ -795,7 +820,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
     <button class="btn backbig" id="backstart" type="button" hidden aria-label="Back to Today"><span class="bk-arrow" aria-hidden="true">‹</span>Back</button>
     <span class="brand-mark"><img class="logo-mark" alt="OpenWater Sports"></span>
     <div class="toptitle"><div class="co">OpenWater Sports</div><h1 id="apptitle">Dashboard</h1></div>
-    <span class="topbrand"><img data-brand="draper" alt="Lake Draper"><img data-brand="word" alt="OpenWater Sports"><img data-brand="hefner" alt="Lake Hefner"></span>
+    <span class="topbrand"><img class="logo-mark" alt=""><img data-brand="word" alt="OpenWater Sports"></span>
     <div class="sp"></div>
     <button class="menubtn" id="menubtn" type="button" hidden>Menu</button>
   </div>
@@ -805,12 +830,14 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
   <!-- start: Today (2.9): the greeting and lake buttons, a tile for each thing waiting, the month-end strip, and the month's four cards -->
   <div id="start" hidden>
     <div class="tdband">
-      <div><h2 id="tdhello"></h2><p><span id="tddate"></span> · <b id="tdcount"></b></p></div>
+      <div><h2 id="tdhello"></h2><p><span id="tddate"></span><span class="tdcw"> · <b id="tdcount"></b></span></p></div>
       <div class="lakebtns" id="lakebtns"></div>
       <svg class="wave" viewBox="0 0 1200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7 C 120 1, 240 1, 360 6 S 600 11, 720 6 S 960 1, 1080 5 S 1170 8, 1200 6" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
     </div>
-    <h3 class="tdsech">Needs attention</h3>
+    <div class="lakesw" id="lakesw" role="group" aria-label="Lake today"></div>
+    <h3 class="tdsech">Needs attention<span id="tdn"></span></h3>
     <div class="tiles" id="today"></div>
+    <button class="tdmore" id="tdmore" type="button" hidden></button>
     <div class="finstrip" id="finstrip" hidden></div>
     <h3 class="tdsech" id="gc-title">This month at a glance</h3>
     <div class="gcards" id="gcards"></div>
@@ -1122,7 +1149,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.9.1',APP_UPDATED='Dec 1, 2026';
+const APP_VERSION='2.9.2',APP_UPDATED='Dec 1, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1774,7 +1801,7 @@ $('#monthcard').addEventListener('click',async e=>{
  */
 var START_SNAP=false,LOADN=0,MC=null,TODAY_N=0,HUB_N=0;   // var: show() can run before this line does
 function setBadges(n,hub){[['#todaybadge',n],['#tabtoday',n],['#hubbadge',hub],['#tabhub',hub]].forEach(([sel,v])=>{const b=$(sel);b.hidden=!v;b.textContent=v||''})}
-const SNAP_EL={today:'#today',cards:'#gcards',glance:'#gl-body',lakes:'#lakebtns',count:'#tdcount'};
+const SNAP_EL={tdn:'#tdn',today:'#today',cards:'#gcards',glance:'#gl-body',lakes:'#lakebtns',count:'#tdcount'};
 function snapShow(){
   const o=store.get('ow-snap',null);if(!o||o.cards==null)return false;
   Object.keys(SNAP_EL).forEach(k=>{$(SNAP_EL[k]).innerHTML=o[k]||''});setBadges(o.n,o.hub);
@@ -1794,62 +1821,79 @@ function hbOldParts(l){
  * Today: a tile for everything waiting (2.9; lines in 2.8), in the same order and with the same counting rules:
  * Replies & Calls, then Shift Checklists, then Inventory and month end. A tile shows only when there is something to
  * do, and opens the place the old start screen's cards and buttons opened.
+ * On a phone (under 1000 px, 2.9.2) Today shows only the lake picked in the lake switch, and 4 tiles before "N more
+ * waiting"; the menu and tab badges always count both lakes.
  * (Still called renderMods: every part of the app that changes a count calls it.)
  */
+const TD_PHONE=window.matchMedia('(max-width:999px)');
+/** The one lake the phone's Today is showing ('' = both; a computer always shows both). */
+const tdLake=()=>TD_PHONE.matches&&(SET.lake==='Draper'||SET.lake==='Hefner')?SET.lake:'';
 function renderMods(){
   renderMonthCard();renderGlance();
   if(START_SNAP&&!(STATS&&H.badgeDone))return;   // last time's tiles stay up until the fresh numbers are all in
-  const LAKES=['Draper','Hefner'],both=f=>LAKES.map(f),plural=(n,a,b)=>n+' '+(n===1?a:b),LN=[0,0];   // LN: how much is waiting at each lake, for the lake buttons
-  /** A tile with a count. v and old: [Draper, Hefner]. cls: calm = nothing to act on yet (not counted in "need attention"), fix = green. */
-  const tl=(go,v,label,old,cls)=>{const t=(v[0]||0)+(v[1]||0);if(t<=0)return '';const o=old?(old[0]||0)+(old[1]||0):0,lake=v[0]?'Draper':'Hefner';
-    if(cls!=='calm'){LN[0]+=v[0]||0;LN[1]+=v[1]||0}
-    return `<button class="tile${o?' old':''}${cls?' '+cls:''}" type="button" data-go="${go}" data-lake="${lake}"${cls==='calm'?'':` data-n="${t}"`}><b class="tn">${t}</b><span class="tt">${label}</span><span class="tk">${v[0]&&v[1]?`<span class="tkb">${lakeBadge('Draper')}${v[0]} · ${lakeBadge('Hefner')}${v[1]}</span>`:lakeBadge(lake)+'<span>Lake '+lake+'</span>'}</span>${o?`<span class="oldword">${o} over a day</span>`:''}</button>`};
-  /** A tile for one thing: a number when n is given, a dot otherwise. */
-  const dl=(go,label,sub,cls,on,n,lake)=>{if(cls!=='calm'&&lake)LN[LAKES.indexOf(lake)]+=n||1;
-    return `<button class="tile${cls?' '+cls:''}" type="button" data-go="${go}"${lake?` data-lake="${lake}"`:''}${cls==='calm'?'':` data-n="${n||1}"`}><b class="tn${n?'':' dot'+(on?' on':'')}">${n||''}</b><span class="tt">${label}</span>${lake||sub?`<span class="tk">${lake?lakeBadge(lake):''}<span>${lake?'Lake '+lake:''}${lake&&sub?' · ':''}${sub||''}</span></span>`:''}</button>`};
-  // Replies & Calls: the same counts the lake badges use, one kind per tile
-  let rep='';const st=STATS&&STATS.lakes,ld=l=>!!H.lists[l];
-  if(LAKES.some(ld)||H.overdue||H.fix||H.missed){
-    const P=LAKES.map(hbOldParts),o=k=>P.map(p=>p[k]);
-    rep=tl('todo',both(l=>H.fix?hbFixNew(l):0),'“I fixed it” reports',o('fix'),'fix')
-      +tl('calls',both(l=>H.missed?hbMissedN(l):0),'Missed calls to return',o('missed'))
-      +tl('todo',both(l=>ld(l)?hbNeeds(l):0),'Renter replies',o('rep'))
-      +tl('todo',both(l=>ld(l)?hbCityNeeds(l):0),'City emails',o('city'))
-      +tl('todo',both(l=>ld(l)?hbMiscNeeds(l):0),'Other emails',o('misc'))
-      +tl('calls',both(hbCallsN),'Calls to make',o('calls'))
-      +tl('follow',both(l=>st?((st[l]||{}).remindPeople||0):0),'Follow-ups due')
-      +tl('follow',both(l=>H.overdue?(H.overdue.list||[]).filter(x=>x.lake===l&&!x.prev).length:0),'Past deadline',null,'calm');
-  }
-  // Shift Checklists: today's opening and closing until they're finished, and notes left for this person
-  let ck='';const h=ckHomeNow(),ckLake=h&&/hefner/i.test(h.locName)?'Hefner':'Draper';
-  if(h&&h.ready){
-    ['open','close'].forEach(k=>{const s=h.shifts[k];if(s&&s.finished)return;
-      ck+=dl('ck',ckKind(k)+(s?' in progress':' not started'),s?esc(s.people.map(ckFirst).join(', ')):'','calm',!!s,0,ckLake)});
-    if(h.fb.length)ck+=dl('ck',h.fb.length===1?'Note for you':'Notes for you','','',false,h.fb.length,ckLake);
-  }
-  // Inventory and month end: stalls still to walk, notices still to send, and the month-end steps not done yet
-  let inv='';
-  if(HOME&&HOME.sections){
-    const mo=esc(HOME.month.split(' ')[0]),S=l=>HOME.sections.filter(y=>y.lake===l),waits=l=>S(l).some(y=>y.waiting);
-    inv+=tl('inv',both(l=>waits(l)?0:S(l).reduce((a,y)=>a+y.total-y.done,0)),'Stalls still to check',null,'calm');
-    LAKES.filter(l=>S(l).length&&waits(l)).forEach(l=>{inv+=dl('inv',`Waiting for the ${mo} report`,'its stalls can be walked once it’s in Drive','calm',false,0,l)});
-  }
-  if(st)inv+=tl('mail',both(l=>(st[l]||{}).needEmail||0),'Need a notice')+tl('mail',both(l=>(st[l]||{}).drafted||0),'Drafted, not sent');
-  else if(HOME&&HOME.toEmail)inv+=tl('mail',both(l=>HOME.toEmail[l]||0),'Need a notice');
-  // month-end steps: the ones about notices, replies and calls already have their own tile above
-  if(MC)MC.todo.filter(i=>!/^(mail|hub|calls)$/.test(i.k)).forEach(i=>{inv+=dl('steps',i.text.split('<span')[0],MC.title)});
+  const LAKES=['Draper','Hefner'],plural=(n,a,b)=>n+' '+(n===1?a:b),st=STATS&&STATS.lakes,ld=l=>!!H.lists[l];
+  const h=ckHomeNow(),ckLake=h&&/hefner/i.test(h.locName)?'Hefner':'Draper';
+  /** Every tile, for both lakes (F = '') or just lake F. Gives back the tiles, how much they count (n), and each lake's share (LN). */
+  const make=F=>{
+    const LN=[0,0],both=f=>LAKES.map(l=>F&&l!==F?0:f(l));
+    /** A tile with a count. v and old: [Draper, Hefner]. cls: calm = nothing to act on yet (not counted in "need attention"), fix = green. */
+    const tl=(go,v,label,old,cls)=>{const t=(v[0]||0)+(v[1]||0);if(t<=0)return '';const o=old?(old[0]||0)+(old[1]||0):0,lake=v[0]?'Draper':'Hefner';
+      if(cls!=='calm'){LN[0]+=v[0]||0;LN[1]+=v[1]||0}
+      return `<button class="tile${o?' old':''}${cls?' '+cls:''}" type="button" data-go="${go}" data-lake="${lake}"${cls==='calm'?'':` data-n="${t}"`}><b class="tn">${t}</b><span class="tt">${label}</span><span class="tk">${v[0]&&v[1]?`<span class="tkb">${lakeBadge('Draper')}${v[0]} · ${lakeBadge('Hefner')}${v[1]}</span>`:lakeBadge(lake)+'<span>Lake '+lake+'</span>'}</span>${o?`<span class="oldword">${o} over a day</span>`:''}</button>`};
+    /** A tile for one thing: a number when n is given, a dot otherwise. */
+    const dl=(go,label,sub,cls,on,n,lake)=>{if(F&&lake&&lake!==F)return '';if(cls!=='calm'&&lake)LN[LAKES.indexOf(lake)]+=n||1;
+      return `<button class="tile${cls?' '+cls:''}" type="button" data-go="${go}"${lake?` data-lake="${lake}"`:''}${cls==='calm'?'':` data-n="${n||1}"`}><b class="tn${n?'':' dot'+(on?' on':'')}">${n||''}</b><span class="tt">${label}</span>${lake||sub?`<span class="tk">${lake?lakeBadge(lake):''}<span>${lake?'Lake '+lake:''}${lake&&sub?' · ':''}${sub||''}</span></span>`:''}</button>`};
+    // Replies & Calls: the same counts the lake badges use, one kind per tile
+    let rep='';
+    if(LAKES.some(ld)||H.overdue||H.fix||H.missed){
+      const P=LAKES.map(hbOldParts),o=k=>P.map((p,i)=>F&&LAKES[i]!==F?0:p[k]);
+      rep=tl('todo',both(l=>H.fix?hbFixNew(l):0),'“I fixed it” reports',o('fix'),'fix')
+        +tl('calls',both(l=>H.missed?hbMissedN(l):0),'Missed calls to return',o('missed'))
+        +tl('todo',both(l=>ld(l)?hbNeeds(l):0),'Renter replies',o('rep'))
+        +tl('todo',both(l=>ld(l)?hbCityNeeds(l):0),'City emails',o('city'))
+        +tl('todo',both(l=>ld(l)?hbMiscNeeds(l):0),'Other emails',o('misc'))
+        +tl('calls',both(hbCallsN),'Calls to make',o('calls'))
+        +tl('follow',both(l=>st?((st[l]||{}).remindPeople||0):0),'Follow-ups due')
+        +tl('follow',both(l=>H.overdue?(H.overdue.list||[]).filter(x=>x.lake===l&&!x.prev).length:0),'Past deadline',null,'calm');
+    }
+    // Shift Checklists: today's opening and closing until they're finished, and notes left for this person
+    let ck='';
+    if(h&&h.ready){
+      ['open','close'].forEach(k=>{const s=h.shifts[k];if(s&&s.finished)return;
+        ck+=dl('ck',ckKind(k)+(s?' in progress':' not started'),s?esc(s.people.map(ckFirst).join(', ')):'','calm',!!s,0,ckLake)});
+      if(h.fb.length)ck+=dl('ck',h.fb.length===1?'Note for you':'Notes for you','','',false,h.fb.length,ckLake);
+    }
+    // Inventory and month end: stalls still to walk, notices still to send, and the month-end steps not done yet
+    let inv='';
+    if(HOME&&HOME.sections){
+      const mo=esc(HOME.month.split(' ')[0]),S=l=>HOME.sections.filter(y=>y.lake===l),waits=l=>S(l).some(y=>y.waiting);
+      inv+=tl('inv',both(l=>waits(l)?0:S(l).reduce((a,y)=>a+y.total-y.done,0)),'Stalls still to check',null,'calm');
+      LAKES.filter(l=>S(l).length&&waits(l)).forEach(l=>{inv+=dl('inv',`Waiting for the ${mo} report`,'its stalls can be walked once it’s in Drive','calm',false,0,l)});
+    }
+    if(st)inv+=tl('mail',both(l=>(st[l]||{}).needEmail||0),'Need a notice')+tl('mail',both(l=>(st[l]||{}).drafted||0),'Drafted, not sent');
+    else if(HOME&&HOME.toEmail)inv+=tl('mail',both(l=>HOME.toEmail[l]||0),'Need a notice');
+    // month-end steps: the ones about notices, replies and calls already have their own tile above
+    if(MC)MC.todo.filter(i=>!/^(mail|hub|calls)$/.test(i.k)).forEach(i=>{inv+=dl('steps',i.text.split('<span')[0],MC.title)});
+    const html=rep+ck+inv;
+    // n: the counts on the tiles, leaving out the calm ones
+    return {html,LN,n:(html.match(/ data-n="\d+"/g)||[]).reduce((a,x)=>a+(+x.replace(/\D/g,'')),0)};
+  };
+  const all=make(''),F=tdLake(),cur=F?make(F):all,wait=!H.badgeDone||!HOME,box=$('#today');
   const up=queue.length?`<p class="tup">${plural(queue.length,'item is','items are')} still uploading from this phone.</p>`:'';
-  const html=rep+ck+inv,wait=!H.badgeDone||!HOME;
-  $('#today').innerHTML=up+html+(wait?'<p>Checking…</p>':html?'':'<p>Nothing is waiting right now.</p>');
-  // "N things need attention" and the Today badge: the counts on the tiles, leaving out the calm ones
-  TODAY_N=(html.match(/ data-n="\d+"/g)||[]).reduce((a,x)=>a+(+x.replace(/\D/g,'')),0);
-  HUB_N=hbAction('Draper')+hbAction('Hefner');setBadges(TODAY_N,HUB_N);
+  box.innerHTML=up+cur.html+(wait?'<p>Checking…</p>':cur.html?'':`<p>Nothing is waiting${F?' at Lake '+F:''} right now.</p>`);
+  // The menu and tab badges and "N things need attention" count both lakes; the phone's heading counts what it shows.
+  TODAY_N=all.n;HUB_N=hbAction('Draper')+hbAction('Hefner');setBadges(TODAY_N,HUB_N);
   $('#tdcount').textContent=TODAY_N?plural(TODAY_N,'thing needs','things need')+' attention':wait?'Checking…':'Nothing needs attention';
+  $('#tdn').textContent=cur.n?' · '+cur.n:'';
+  // The phone shows 4 tiles, then one row that opens the rest.
+  const rest=[...box.querySelectorAll('.tile')].slice(4),rn=rest.reduce((a,t)=>a+(+t.dataset.n||0),0),mb=$('#tdmore');
+  mb.hidden=!rest.length;mb.dataset.t=rn?rn+' more waiting':rest.length+' more';mb.textContent=box.classList.contains('all')?'Show fewer':mb.dataset.t;
+  document.querySelectorAll('#lakesw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lakeset===(SET.lake==='Draper'||SET.lake==='Hefner'?SET.lake:'all'))));
   // The lake buttons (a computer): what's waiting there and where today's checklists stand. Tapping one sets Settings, Lake today.
   const ckS=l=>{if(!h||!h.ready||ckLake!==l)return '';const a=h.shifts.open,b=h.shifts.close;
     return !(a&&a.finished)?(a?'opening in progress':'opening not started'):!(b&&b.finished)?(b?'closing in progress':'closing not started'):'opening and closing done'};
-  $('#lakebtns').innerHTML=LAKES.map((l,i)=>{const on=SET.lake===l,c=ckS(l);
-    return `<button class="lakebtn" type="button" data-lakeset="${l}" aria-pressed="${on}" title="${on?'Lake today is Lake '+l+'. Tap to go back to both lakes.':'Set Lake today to Lake '+l}"><i class="${l[0].toLowerCase()}"></i><span><b>${lakeBadge(l)}LAKE ${l.toUpperCase()}${on?'<em>Lake today</em>':''}</b><small>${LN[i]?LN[i]+' waiting':'Nothing waiting'}${c?' · '+c:''}</small></span></button>`}).join('');
+  $('#lakebtns').innerHTML=LAKES.map((l,i)=>{const on=SET.lake===l,c=ckS(l),n=all.LN[i];
+    return `<button class="lakebtn" type="button" data-lakeset="${l}" aria-pressed="${on}" title="${on?'Lake today is Lake '+l+'. Tap to go back to both lakes.':'Set Lake today to Lake '+l}"><i class="${l[0].toLowerCase()}"></i><span><b>${lakeBadge(l)}LAKE ${l.toUpperCase()}${on?'<em>Lake today</em>':''}</b><small>${n?n+' waiting':'Nothing waiting'}${c?' · '+c:''}</small></span></button>`}).join('');
 }
 /** A lake's letter badge (D or H), wherever a tile, card or lake button names a lake. */
 function lakeBadge(l){return `<span class="lk ${l[0].toLowerCase()}" role="img" aria-label="Lake ${l}">${l[0]}</span>`}
@@ -1883,7 +1927,7 @@ function renderGlance(){
   $('#gl-body').innerHTML=table([['Checked',inv.map(i=>i.wait?'Waiting':i.t?`${i.d} of ${i.t}`:'–')],['With violations',inv.map(i=>i.wait||!i.t?'–':i.f+(i.r?` (${i.r} repeat)`:''))]].concat(nRows.slice(1)))+notes;
   $('#gc-notes').innerHTML=notes;
   // the four cards
-  const card=(go,name,line,body,badge)=>`<section class="gcard"><button class="gc-head" type="button" data-go="${go}"><b>${name}${badge?`<span class="hb-badge">${badge}</span>`:''}</b><span class="gc-line">${line}</span><span class="gc-open">Open</span></button><div class="gc-body">${body}</div></section>`;
+  const card=(go,name,big,line,body,badge)=>`<section class="gcard"><button class="gc-head" type="button" data-go="${go}"><b>${name}${badge?`<span class="hb-badge">${badge}</span>`:''}</b><span class="gc-big${/^[\d…–]/.test(big)?'':' word'}">${big}</span><span class="gc-line">${line}</span><span class="gc-open">Open</span></button><div class="gc-body">${body}</div></section>`;
   const invBody=LAKES.map((l,i)=>{const x=inv[i];if(!x.t)return '';
     return `<div class="gc-lake"><span class="gc-ln">${lakeBadge(l)}Lake ${l}</span><b>${x.wait?'Waiting':x.d+' of '+x.t}</b><span class="bar${!x.wait&&x.d>=x.t?' full':''}"><i style="width:${x.wait?0:100*x.d/x.t}%"></i></span><small>${x.wait?'Waiting for the '+esc(mo)+' report':x.f+' with violations'+(x.r?` (${x.r} repeat)`:'')}</small></div>`}).join('')+`<p class="gl-links">${linkHtml}</p>`;
   const ld=l=>!!H.lists[l],anyHub=LAKES.some(ld)||H.overdue||H.fix||H.missed,oldN=LAKES.map(l=>anyHub?Object.values(hbOldParts(l)).reduce((a,b)=>a+b,0):null);
@@ -1891,10 +1935,17 @@ function renderGlance(){
   const hubN=hbAction('Draper')+hbAction('Hefner'),oldT=sum(oldN);
   const h=ckHomeNow(),part=k=>{const s=h.shifts[k];return ckKind(k)+(s?(s.finished?' done':' in progress'):' not started')},who=k=>{const s=h.shifts[k];return s&&!s.finished?` (${esc(s.people.map(ckFirst).join(', '))})`:''};
   const ckBody=h?h.locs.map(x=>`<div class="gc-lake"><span class="gc-ln">${/hefner/i.test(x.name)?lakeBadge('Hefner'):/draper/i.test(x.name)?lakeBadge('Draper'):''}${esc(x.name)}</span><small>${x.id===h.loc&&h.ready?part('open')+who('open')+'<br>'+part('close')+who('close'):x.ready?'Open Shift Checklists and pick '+esc(x.name)+' to see today.':'Uses its posted list.'}</small></div>`).join(''):'<p class="gl-note">Checking…</p>';
-  $('#gcards').innerHTML=card('inv','Stall Inventory',LAKES.map((l,i)=>inv[i].t?`${l} ${inv[i].wait?'waiting':inv[i].d+' of '+inv[i].t}`:'').filter(Boolean).join(' · '),invBody)
-    +card('mail','Violation Notices',st?`${sum(nRows[0][1])} need a notice · ${sum(nRows[1][1])} emailed, no reply`:'Counting…',table(nRows))
-    +card('hub','Replies &amp; Calls',anyHub?(hubN?hubN+' waiting':'Nothing waiting')+(oldT?` · <span class="oldword">${oldT} over a day</span>`:''):'Checking…',table(rRows),hubN)
-    +card('ck','Shift Checklists',h?(h.ready?part('open')+' · '+part('close'):esc(h.locName)+' uses its posted list'):'Checking…',ckBody);
+  // The phone's boxes: one big number and one short line each, for the lake its switch shows (F), or both.
+  const F=tdLake(),LS=F?[F]:LAKES,ix=l=>LAKES.indexOf(l),sumL=g=>LS.reduce((a,l)=>a+(g(l)||0),0);
+  const hubF=sumL(hbAction),oldF=anyHub?sumL(l=>oldN[ix(l)]):0;
+  const need=st?sumL(l=>(st[l]||{}).needEmail):0,noRep=st?sumL(l=>((st[l]||{}).awaiting||0)+((st[l]||{}).sentNotLogged||0)):0,toCall=st?sumL(l=>(st[l]||{}).calls):0;
+  const iv=LS.map(l=>inv[ix(l)]).filter(x=>x.t),act=iv.filter(x=>!x.wait);
+  const ckLake=h&&/hefner/i.test(h.locName)?'Hefner':'Draper',ckL=F||ckLake,ckHas=h&&ckL===ckLake&&h.ready,ckOther=h&&ckL!==ckLake&&h.locs.some(x=>x.ready&&new RegExp(ckL,'i').test(x.name));
+  const ckNow=ckHas?(!(h.shifts.open&&h.shifts.open.finished)?part('open'):!(h.shifts.close&&h.shifts.close.finished)?part('close'):'Done for today'):'';
+  $('#gcards').innerHTML=card('inv','Stall Inventory',act.length?sum(act.map(x=>x.d))+' of '+sum(act.map(x=>x.t)):iv.length?'Waiting':'–',act.length?'stalls checked':iv.length?'for the '+esc(mo)+' report':'',invBody)
+    +card('mail','Violation Notices',st?String(need||noRep):'…',st?(need?'need a notice':'emailed, no reply')+(toCall?` · ${toCall} to call`:''):'Counting…',table(nRows))
+    +card('hub','Replies &amp; Calls',anyHub?String(hubF):'…',anyHub?(oldF?`<span class="oldword">${oldF} over a day</span>`:hubF?'waiting':'nothing waiting'):'Checking…',table(rRows),hubN)
+    +card('ck','Shift Checklists',h?(ckHas?ckNow:ckOther?'Open to see':'Posted list'):'…',h?lakeBadge(ckL)+' Lake '+ckL:'Checking…',ckBody);
 }
 /* ---------- email dashboard: where this month's violation stalls stand ---------- */
 let STATS=null,statsBusy=false,statsAfterJob=false;
@@ -1964,13 +2015,16 @@ function renderHello(){
   $('#tddate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   renderMods();
 }
-/** A lake button on Today: sets Settings, Lake today to that lake; the active one goes back to Both. */
-$('#lakebtns').addEventListener('click',e=>{
-  const b=e.target.closest('[data-lakeset]');if(!b)return;
-  SET.lake=SET.lake===b.dataset.lakeset?'all':b.dataset.lakeset;saveSet();renderSettings();
+/** Lake today from Today: the phone's lake switch sets it; a computer's lake button sets it, and the active one goes back to Both. Same setting as Settings, Lake today. */
+$('#lakesw').innerHTML='<button type="button" data-lakeset="all">Both lakes</button>'+['Draper','Hefner'].map(l=>`<button type="button" data-lakeset="${l}">${lakeBadge(l)}${l}</button>`).join('');
+$('#start').addEventListener('click',e=>{
+  if(e.target.id==='tdmore'){const on=$('#today').classList.toggle('all');e.target.textContent=on?'Show fewer':e.target.dataset.t;return}
+  const b=e.target.closest('[data-lakeset]');if(!b)return;const v=b.dataset.lakeset;
+  SET.lake=b.closest('#lakebtns')&&SET.lake===v?'all':v;saveSet();renderSettings();
   document.querySelectorAll('#lakebtns [data-lakeset]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.lakeset===SET.lake)));
-  renderMods();
+  $('#today').classList.remove('all');renderMods();
 });
+if(TD_PHONE.addEventListener)TD_PHONE.addEventListener('change',()=>renderMods());   // turning a phone or resizing a window across 1000 px
 /* ---------- the menu and the phone's bottom tabs ---------- */
 /** Which screens show the menu and the tabs, and which item is the current one. Called by show(). */
 function navSync(id){
