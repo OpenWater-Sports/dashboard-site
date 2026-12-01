@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"aee111c4256f",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"c523ae3f7129",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -332,6 +332,59 @@ body.codenames .codes .lbl{display:inline}
 .sec .who{grid-column:2;font-size:13px;color:var(--ok);font-weight:600}
 /* save button waiting for a photo */
 .btn.blocked{opacity:.65}
+/* The stall screen (2.6): a fuller stall card, the permit decal answered before saving, violations behind "Add violation" */
+#stallview{gap:12px}
+.scard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+#stallview .stallcode{border-radius:10px;padding:6px 12px 4px}
+.sfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:9px}
+.sfacts div{min-width:0}.sfacts b{display:block;font-weight:600;font-size:15.5px;overflow-wrap:anywhere}
+.slbl{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#walk .seg:not(.mini){gap:0;background:var(--line);border-radius:12px;padding:3px}
+#walk .seg:not(.mini) button{border:0;background:transparent;border-radius:10px;min-height:46px;font-size:16px;font-weight:500;color:var(--ink)}
+#walk .seg:not(.mini) button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(23,57,87,.2)}
+#walk .tbox .seg button[aria-pressed="true"]{background:var(--warn);color:#fff}
+.decal,.vbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:8px}
+.decal.need{border:2px solid var(--tag);padding:10px 11px}
+.decal.flash{animation:decalflash .7s}
+@keyframes decalflash{0%,100%{box-shadow:none}40%{box-shadow:0 0 0 5px var(--tag)}}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dhead .dneed{font-size:13px;font-weight:600}
+.dask{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dask.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dask .btn{min-height:52px;border-radius:10px;font-size:15px;padding:4px 6px}
+.dask #stillbtn{font-weight:700;border-color:var(--ink)}
+.dtype{display:flex;gap:8px;align-items:center}
+.dtype input{flex:1;min-width:0;height:50px;padding:0 12px;border:2px solid var(--ink);border-radius:10px;background:var(--surface);color:var(--ink);font-size:21px;font-weight:600;font-family:"Barlow",sans-serif;letter-spacing:1px}
+.ddone{display:flex;align-items:center;gap:10px}
+.ddone .dtick{flex:none;width:32px;height:32px;border-radius:50%;background:var(--well);color:var(--ok);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.ddone .dv{flex:1;min-width:0;font-size:14px;color:var(--muted)}.ddone .dv b{font-size:18px;font-weight:700;color:var(--ink);margin-right:6px}
+.ddone .dv.bad{color:var(--warn);font-weight:600}
+.ddone .btn{text-decoration:underline;padding:0 4px}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vhead .btn{border-radius:22px;border-color:var(--ink);padding:0 14px;min-height:40px}
+.vnone{font-weight:600;font-size:16px;margin-top:-6px}
+.vrows{display:flex;flex-direction:column;gap:6px}
+.vrow{display:flex;align-items:center;gap:8px;min-height:46px;padding:2px 2px 2px 10px;border-radius:10px;background:var(--pine);color:var(--pine-ink);font-weight:600;font-size:15px;line-height:1.15}
+.vrow .n{flex:none;min-width:24px;height:24px;border-radius:12px;background:var(--tag);color:var(--tag-ink);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.vrow .l{flex:1;min-width:0;padding:4px 0}.vrow .l small{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:1px}
+.vrow button{flex:none;width:42px;height:42px;border:0;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}
+.pbox{display:flex;flex-direction:column;gap:8px}
+.pbox .prow{display:flex;gap:8px;align-items:stretch}
+.pbox #photobtn{flex:1 0 132px;min-height:76px;border-radius:12px;border:1px dashed var(--muted);background:transparent;color:var(--ink);font-weight:600;font-size:15px}
+.pbox #photobtn.need{border:2px solid var(--tag);background:var(--surface)}
+.pbox .strip{flex:0 1 auto;min-height:76px;min-width:0}
+.pbox .strip .ph,.pbox .strip .add{width:76px;height:76px;border-radius:12px}
+.pbox .strip .add{padding:0 6px;font-size:13px;line-height:1.2}
+.pbox .field{border-radius:10px}
+.codes{grid-template-columns:1fr;gap:6px}
+.codes button{justify-content:flex-start;gap:10px;padding:4px 12px;min-height:48px;border-radius:10px;font-family:"Barlow",sans-serif;font-weight:500;font-size:15px;text-align:left;line-height:1.15}
+.codes .n{flex:none;min-width:26px;height:26px;border-radius:13px;background:var(--well);color:var(--ink);font-family:"Barlow",sans-serif;font-size:14px;display:flex;align-items:center;justify-content:center}
+.codes button[aria-pressed="true"] .n{background:var(--tag);color:var(--tag-ink)}
+.codes .lbl{display:inline;flex:1}
+.codes .wasl{display:none;font-size:12px;font-weight:600;opacity:.8}.codes button.was .wasl{display:inline}
+#violsheet .sheetin{max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0}
+#next.wait{background:var(--surface);color:var(--ink);border:2px solid var(--tag)}
+#secdone{margin-top:-4px}#secdone .btn{width:100%}
 /* in-app camera */
 .cam{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column}
 .cam video{flex:1;min-height:0;width:100%;object-fit:cover;background:#000}
@@ -597,6 +650,17 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
 /* passcode keypad */
 .pin{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 0 10px}
 .pinlogo img{height:96px;width:auto;display:block;margin:0 auto 8px}
+/* The logo's short entrance when the app opens (2.6): the mark fades in, the sun rises behind the waves, the name wipes in */
+.pinlogo{position:relative;display:block}
+.logoanim{position:absolute;left:50%;top:0;height:96px;transform:translateX(-50%);pointer-events:none}
+.logoanim canvas{position:absolute;left:0;top:0;height:96px;width:auto}
+.logoanim canvas:first-child{position:relative;display:block}
+.logoanim .la-sun{animation:lasun 1.1s cubic-bezier(.2,.7,.2,1) both}
+.logoanim .la-mark{animation:lafade .5s ease-out both}
+.logoanim .la-text{animation:latext .6s ease-out .75s both}
+@keyframes lasun{0%{transform:translateY(24%);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes lafade{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+@keyframes latext{0%{clip-path:inset(0 100% 0 0);opacity:0}100%{clip-path:inset(0 0 0 0);opacity:1}}
 .pin-title{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;margin:6px 0 16px}
 .pin-dots{display:flex;gap:18px;margin-bottom:8px}
 .pin-dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--ink);display:block}
@@ -683,7 +747,6 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
       <div class="set">Lake today<div class="seg mini" id="s-lake"><button data-v="all">Both</button><button data-v="Draper">Draper</button><button data-v="Hefner">Hefner</button></div></div>
       <div class="set">Walk order<div class="seg mini two" id="s-order"><button data-v="up">Low to high</button><button data-v="down">High to low</button></div></div>
       <div class="set">New stalls start as<div class="seg mini two" id="s-default"><button data-v="Y">Boat</button><button data-v="">Nothing picked</button></div></div>
-      <div class="set">Code buttons<div class="seg mini two" id="s-codes"><button data-v="num">Numbers</button><button data-v="names">With names</button></div></div>
       <div class="set">Photos<div class="seg mini two" id="s-cam"><button data-v="app">In-app camera</button><button data-v="phone">Phone camera</button></div></div>
       <div class="set">Calling back from this device<div class="seg mini two" id="s-desk"><button data-v="no">Off (personal)</button><button data-v="yes">On (front-desk phone)</button></div></div>
       <p class="sethint">The in-app camera sends photos straight to Drive and saves nothing on the phone.</p>
@@ -856,9 +919,12 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
     </div>
 
     <div id="stallview">
-      <div class="stallhead">
-        <div class="stallcode" id="code"></div>
-        <div class="onfile" id="onfile"></div>
+      <div class="scard">
+        <div class="stallhead">
+          <div class="stallcode" id="code"></div>
+          <div class="onfile" id="onfile"></div>
+        </div>
+        <div class="sfacts" id="sfacts"></div>
       </div>
 
       <div class="seg" id="status">
@@ -871,21 +937,37 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
         <input class="field" id="tdesc" placeholder="Identifying features: color, make, cover, trailer…" autocomplete="off">
       </div>
 
-      <div id="permitbox" class="permit">
-        <input id="permit" inputmode="numeric" placeholder="Permit YY-MM" maxlength="5" autocomplete="off">
-        <button class="btn" id="nonebtn" type="button">Not visible</button>
+      <div id="permitbox" class="decal">
+        <div class="dhead"><span class="slbl">Permit decal</span><span class="dneed" id="decalneed">Needed before you save</span></div>
+        <div class="dask" id="decalask">
+          <button class="btn" id="stillbtn" type="button"></button><button class="btn" id="newdatebtn" type="button">New date</button><button class="btn" id="nonebtn" type="button">Not visible</button>
+        </div>
+        <div class="dtype" id="decaltype" hidden>
+          <input id="permit" inputmode="numeric" placeholder="YY-MM, like 27-06" aria-label="Permit expiration, year and month" maxlength="5" autocomplete="off">
+          <button class="btn small quiet" id="decalback" type="button">Cancel</button>
+        </div>
+        <div class="ddone" id="decaldone" hidden>
+          <span class="dtick" aria-hidden="true">✓</span><span class="dv" id="decalval"></span><button class="btn small quiet" id="decalchange" type="button">Change</button>
+        </div>
       </div>
 
-      <div class="codehead"><span id="permithint" class="hint"></span><button class="btn small quiet" id="namesbtn" type="button">Code names</button></div>
-      <div class="codes" id="codes"></div>
+      <div class="vbox" id="violbox">
+        <div class="vhead"><span class="slbl" id="viollbl">Violations</span><button class="btn small" id="violadd" type="button">+ Add violation</button></div>
+        <div class="vnone" id="violnone">None</div>
+        <div class="vrows" id="violrows"></div>
+      </div>
 
-      <div class="notephoto">
+      <div class="pbox">
+        <div class="dhead"><span class="slbl">Photos and note</span><span class="muted" id="photoneed" style="font-size:13px"></span></div>
+        <div class="prow">
+          <button class="btn photo" type="button" id="photobtn">Take a photo</button>
+          <div class="strip" id="strip"></div>
+        </div>
         <input class="field" id="note" placeholder="Note (optional)" autocomplete="off">
-        <button class="btn photo primaryish" type="button" id="photobtn">Photo</button>
         <input type="file" id="cam" accept="image/*" capture="environment" hidden>
         <input type="file" id="lib" accept="image/*" hidden multiple>
       </div>
-      <div class="strip" id="strip"></div>
+      <div id="secdone" hidden><button class="btn primary" id="nextsecbtn" type="button"></button></div>
     </div>
 
     <div id="viewer" class="viewer" hidden>
@@ -909,7 +991,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
       <div class="jump"><input id="tresstall" placeholder="Stall #" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button class="btn primary" id="tresgo">Start</button></div>
       <p class="msg" id="tresmsg"></p>
     </div></div>
-    <div id="names" class="sheet" hidden><div class="sheetin"><div class="sheethead"><b>Violation codes</b><button class="btn small" id="namesclose">Close</button></div><ol id="namelist"></ol></div></div>
+    <div id="violsheet" class="sheet" hidden><div class="sheetin"><div class="sheethead"><b id="violtitle">Violations</b><span class="muted" style="font-size:13.5px">Tap all that apply</span></div><div class="codes" id="codes"></div><button class="btn primary" id="violdone" type="button" style="width:100%;margin-top:10px">Done</button></div></div>
   </div>
 </div>
 
@@ -953,7 +1035,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.5.1',APP_UPDATED='Nov 30, 2026';
+const APP_VERSION='2.6',APP_UPDATED='Dec 1, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -961,12 +1043,37 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 const LOGO_M=typeof LOGO_L!=='undefined'?LOGO_L:'',LOGO_F=typeof LOGO_FULL!=='undefined'?LOGO_FULL:'';
 document.querySelectorAll('img.logo-mark').forEach(i=>{if(LOGO_M)i.src=LOGO_M;else i.hidden=true});
 document.querySelectorAll('img.logo-full').forEach(i=>{if(LOGO_F)i.src=LOGO_F;else i.hidden=true});
+/*
+ * The logo's entrance on the passcode screen, once each time the app opens. The logo is one flat picture, so it's split
+ * into three layers here: the orange sun (by colour), the rest of the mark, and the name under it (below the empty row
+ * between them). Skipped when the phone asks for less motion; if anything goes wrong the plain logo simply shows.
+ */
+let LOGO_PLAYED=false;
+function logoIntro(){
+  if(LOGO_PLAYED)return;LOGO_PLAYED=true;
+  try{
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const img=document.querySelector('.pinlogo img.logo-full');if(!img||img.hidden||!img.naturalWidth)return;
+    const w=img.naturalWidth,h=img.naturalHeight,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+    const src=mk(),sx=src.getContext('2d');sx.drawImage(img,0,0);const px=sx.getImageData(0,0,w,h).data;
+    // the empty row between the mark and the name: the last fully clear row in the middle of the picture
+    let cut=0;for(let y=Math.floor(h*.75);y>Math.floor(h*.4);y--){let clear=true;for(let x=0;x<w;x++)if(px[(y*w+x)*4+3]>8){clear=false;break}if(clear){cut=y;break}}
+    if(!cut)return;
+    const layers=[mk(),mk(),mk()],out=layers.map(c=>c.getContext('2d').createImageData(w,h));
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,r=px[i],g=px[i+1],b=px[i+2];
+      const k=y>=cut?2:(r>170&&g>80&&b<130&&r-b>90?0:1);   // 0 the sun (orange), 1 the rest of the mark, 2 the name
+      out[k].data[i]=r;out[k].data[i+1]=g;out[k].data[i+2]=b;out[k].data[i+3]=px[i+3]}
+    layers.forEach((c,k)=>{c.getContext('2d').putImageData(out[k],0,0);c.className=['la-sun','la-mark','la-text'][k]});
+    const box=document.createElement('div');box.className='logoanim';box.setAttribute('aria-hidden','true');layers.forEach(c=>box.appendChild(c));
+    img.style.visibility='hidden';img.parentNode.appendChild(box);
+    setTimeout(()=>{img.style.visibility='';box.remove()},1700);
+  }catch(e){const img=document.querySelector('.pinlogo img.logo-full');if(img)img.style.visibility='';const b=document.querySelector('.logoanim');if(b)b.remove()}
+}
 // Per-phone settings
 const SET=Object.assign({name:'',lake:'all',order:'up',def:'Y',codes:'num',theme:'light',cam:'app',desk:'no'},store.get('ow-settings',{}));
 function saveSet(){store.set('ow-settings',SET);applySet()}
 function applySet(){
   if(SET.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=SET.theme;
-  document.body.classList.toggle('codenames',SET.codes==='names');
 }
 let HOME=store.get('ow-home',null), HOME_AT=0, SEC=null, list=[], idx=0, reverse=false;
 let form={}, formStart='';   // current stall's entries, and how they looked when the stall opened
@@ -1021,8 +1128,7 @@ async function openSection(s){
   try{SEC=await call('getStalls',PASS,s.lake,s.sheet,HOME.monthKey)}catch(e){$('#walkmsg').textContent='Couldn’t load: '+err(e);return}
   $('#walkmsg').textContent='';
   applyPending();
-  $('#codes').innerHTML=SEC.codes.map(c=>`<button data-c="${c.n}" aria-pressed="false" aria-label="${c.n} ${esc(c.label)}" title="${esc(c.label)}"><span class="n">${c.n}</span><span class="lbl">${esc(c.label)}</span></button>`).join('');
-  $('#namelist').innerHTML=SEC.codes.map(c=>`<li value="${c.n}">${esc(c.label)}</li>`).join('');
+  $('#codes').innerHTML=SEC.codes.map(c=>`<button data-c="${c.n}" aria-pressed="false" aria-label="${c.n} ${esc(c.label)}" title="${esc(c.label)}"><span class="n">${c.n}</span><span class="lbl">${esc(c.label)}</span><span class="wasl">last month</span></button>`).join('');
   reverse=store.get('ow-rev-'+s.lake+s.type,SET.order==='down');
   orderList();
   const first=list.findIndex(r=>!r.done);idx=first<0?0:first;
@@ -1041,29 +1147,51 @@ function permitInfo(p){
 }
 function renderStall(){
   const r=list[idx];if(!r){$('#stallview').hidden=true;return}
-  $('#stallview').hidden=false;$('#gridview').hidden=true;$('#gridbtn').textContent='Stalls';
+  $('#stallview').hidden=false;$('#gridview').hidden=true;$('#gridbtn').textContent='Stalls';$('#secdone').hidden=true;$('#violsheet').hidden=true;
   updateProgress();ping(false);
   $('#code').textContent=code(r);
   $('#onfile').innerHTML=r.temp?`<b>Trespasser</b>Unrented stall. Goes on the Trespassing tab.`:
-    `<b>${esc(r.name||'No renter on file')}</b>Reg ${esc(r.reg||'none')}${r.repeat?`<br><span class="repeatbadge">${esc(repeatText(r.repeat))}</span>`:''}${r.done?`<br><span class="donebadge">${r.fromReport?'Already in report':'Saved this month'}</span>${byline(r)}`:''}`;
+    `<b>${esc(r.name||'No renter on file')}</b>${esc(SEC.type)} stall · Lake ${esc(SEC.lake)}${r.repeat?`<br><span class="repeatbadge">${esc(repeatText(r.repeat))}</span>`:''}${r.done?`<br><span class="donebadge">${r.fromReport?'Already in report':'Saved this month'}</span>${byline(r)}`:''}`;
+  // What the report has for this stall. "Last month" only shows when last month's report was found, so it never guesses.
+  const facts=r.temp?[]:[['Registration',r.reg||'None'],['Permit on file',r.permit||'None']];
+  if(!r.temp&&(r.repeat||SEC.prevKnown))facts.push(['Last month',r.repeat?'Code'+(String(r.repeat.prev).includes(',')?'s ':' ')+String(r.repeat.prev).replace(/,/g,', '):'No violations']);
+  $('#sfacts').hidden=!facts.length;$('#sfacts').innerHTML=facts.map(([a,b])=>`<div><span class="slbl">${a}</span><b>${esc(b)}</b></div>`).join('');
   // Start from what was saved this round, otherwise blank.
   const sv=r.saved;
-  form={status:r.temp?'X':(sv?sv.status:SET.def),permit:sv?sv.permit:'',codes:sv&&sv.codes?String(sv.codes).split(',').map(Number):[],note:sv?sv.note:'',auto:{},kind:r.temp?'Boat':''};
+  form={status:r.temp?'X':(sv?sv.status:SET.def),permit:sv?sv.permit:'',codes:sv&&sv.codes?String(sv.codes).split(',').map(Number):[],note:sv?sv.note:'',auto:{},kind:r.temp?'Boat':'',typing:false};
   form.permit0=form.permit;
   $('#note').value=form.note||'';$('#treg').value='';$('#tdesc').value='';
   renderForm();loadPics(r);
   formStart=formSig();
   const nx=list[idx+1];if(nx)setTimeout(()=>loadPics(nx),400);   // get the next stall's photos ready
 }
+/** The permit decal counts as answered once it's a real date or "Not visible". A boat can't be saved until it is. */
+function decalAnswered(){return form.permit==='Not visible'||!!permitInfo(form.permit)}
+function decalNeeded(){return form.status==='Y'&&!decalAnswered()}
+/** The permit already in the report, as YY-MM, for the one-tap "Still 27-06" button ('' if it isn't a date). */
+function onFilePermit(r){const m=String((r&&r.permit)||'').trim().match(/^(\d{2})-(\d{1,2})$/);return m&&permitInfo(m[0])?m[1]+'-'+m[2].padStart(2,'0'):''}
+function flashDecal(){const d=$('#permitbox');d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');d.scrollIntoView({behavior:'smooth',block:'center'})}
 function renderForm(){
+  const r=list[idx]||{};
   document.querySelectorAll('#status button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===form.status)));
-  const tres=form.status==='X';$('#tresbox').hidden=!tres;$('#status').hidden=tres;$('.codehead').hidden=tres;$('#codes').hidden=tres;
+  const tres=form.status==='X';$('#tresbox').hidden=!tres;$('#status').hidden=tres;$('#violbox').hidden=tres;
   document.querySelectorAll('#tkind button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===form.kind)));$('#permitbox').hidden=form.status==='N'||form.status==='T'||form.status==='X';
-  $('#permit').value=form.permit==='Not visible'?'':(form.permit||'');
-  $('#nonebtn').setAttribute('aria-pressed',String(form.permit==='Not visible'));
-  const pi=permitInfo(form.permit);
-  $('#permithint').textContent=form.status!=='Y'?'':pi&&pi.expired?`Expired ${pi.label}: added 1`:form.permit==='Not visible'?'Not visible: not a violation for now':'';
-  document.querySelectorAll('#codes button').forEach(b=>b.setAttribute('aria-pressed',String(form.codes.includes(+b.dataset.c))));
+  // The decal: three ways to answer (still the date on file, a new date, not visible), then a line showing the answer.
+  const ans=decalAnswered(),typing=form.typing&&form.permit!=='Not visible',pi=permitInfo(form.permit),still=onFilePermit(r);
+  $('#permitbox').classList.toggle('need',form.status==='Y'&&!ans);$('#decalneed').hidden=ans&&!typing;
+  $('#decalask').hidden=ans||typing;$('#decaltype').hidden=!typing;$('#decaldone').hidden=!ans||typing;
+  $('#stillbtn').hidden=!still;$('#stillbtn').textContent='Still '+still;$('#decalask').classList.toggle('two',!still);
+  if(document.activeElement!==$('#permit'))$('#permit').value=form.permit==='Not visible'?'':(form.permit||'');
+  const dv=$('#decalval');dv.classList.toggle('bad',!!(pi&&pi.expired));
+  dv.innerHTML=form.permit==='Not visible'?'<b>Not visible</b>not a violation for now':pi?`<b>${esc(form.permit)}</b>${pi.expired?'expired '+esc(pi.label)+(form.codes.includes(1)?', code 1 added':''):'good through '+esc(pi.label)}`:'';
+  // Violations: only the ones picked show here. The full list opens from "Add violation".
+  const was=r.repeat?String(r.repeat.prev).split(',').map(Number):[];
+  document.querySelectorAll('#codes button').forEach(b=>{b.setAttribute('aria-pressed',String(form.codes.includes(+b.dataset.c)));b.classList.toggle('was',was.includes(+b.dataset.c))});
+  const names={};((SEC&&SEC.codes)||[]).forEach(c=>names[c.n]=c.label);
+  $('#viollbl').textContent=form.codes.length?'Violations · '+form.codes.length:'Violations';$('#violnone').hidden=form.codes.length>0;
+  $('#violadd').textContent=form.codes.length?'+ Add another':'+ Add violation';
+  $('#violrows').innerHTML=form.codes.map(n=>`<div class="vrow"><span class="n">${n}</span><span class="l">${esc(names[n]||'Code '+n)}${form.auto[n]?'<small>Added for the expired permit</small>':was.includes(n)?'<small>Also flagged last month</small>':''}</span><button type="button" data-vx="${n}" aria-label="Remove ${esc(names[n]||'code '+n)}">×</button></div>`).join('');
+  $('#violtitle').textContent='Violations at '+(list[idx]?code(list[idx]):'this stall');$('#violdone').textContent=form.codes.length?`Done · ${form.codes.length} selected`:'Done';
   renderStrip();
 }
 function setCode(n,on,auto){const i=form.codes.indexOf(n);if(on&&i<0)form.codes.push(n);if(!on&&i>=0)form.codes.splice(i,1);form.codes.sort((a,b)=>a-b);if(auto!==undefined)form.auto[n]=auto}
@@ -1103,7 +1231,9 @@ function photoCount(r){return pics(r).filter(p=>p.state!=='err').length||(r.phot
 function renderStrip(){
   const r=list[idx];if(!r)return;const P=pics(r);
   const bad=P.filter(p=>p.state==='err').length,n=photoCount(r);
-  $('#photobtn').textContent=bad?`Photo (${bad} failed)`:n?`Photo (${n})`:'Photo';
+  const need=needsPhoto();
+  $('#photobtn').textContent=bad?`Take a photo (${bad} failed)`:n?`Take another (${n} so far)`:'Take a photo';$('#photobtn').classList.toggle('need',need);
+  $('#photoneed').textContent=need?'A violation needs at least 1 photo':form.codes.length||form.status==='X'?'':'Optional on a clean stall';
   let h='';
   if(!r.picsLoaded&&r.photos)h+=`<div class="ph load">Loading…</div>`.repeat(Math.min(r.photos,4));
   P.forEach((p,i)=>{h+=`<button class="ph" data-v="${i}" aria-label="View photo ${i+1}">${p.src?`<img src="${p.src}" alt="">`:''}${p.state==='up'?'<span class="st">…</span>':p.state==='err'?'<span class="st">!</span>':''}</button>`});
@@ -1262,6 +1392,7 @@ function saveCurrent(){
     if(!permitInfo(form.permit)){$('#walkmsg').textContent='Finish the permit date as YY-MM (like 26-04), or tap Not visible.';$('#permit').focus();return false}
     if(/^\d{2}-\d$/.test(form.permit))applyPermit(form.permit.replace('-','-0'));   // 26-1 -> 26-01, and adds code 1 if expired
   }
+  if(decalNeeded()){$('#walkmsg').textContent='Answer the permit decal first: the date on it, or Not visible.';flashDecal();return false}
   if(needsPhoto()){$('#walkmsg').textContent='This stall has violations, so it needs at least one photo before you move on.';$('#photobtn').focus();return false}
   $('#walkmsg').textContent='';
   const p=payload();
@@ -1279,12 +1410,35 @@ function renderGrid(){
 
 /* ---------- events ---------- */
 $('#tkind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;form.kind=b.dataset.k;renderForm()});
-$('#status').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;form.status=b.dataset.s;renderForm()});
+$('#status').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;form.status=b.dataset.s;form.typing=false;renderForm()});
 $('#codes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.c;setCode(n,!form.codes.includes(n),false);renderForm()});
 // The permit is checked as soon as it's a full date. "26-1" counts as January, so one-digit months work too.
-$('#permit').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,4);if(v.length>2)v=v.slice(0,2)+'-'+v.slice(2);e.target.value=v;if(v===''||v.length>=4)applyPermit(v);else form.permit=v});
-$('#nonebtn').addEventListener('click',()=>applyPermit(form.permit==='Not visible'?'':'Not visible'));
-$('#next').addEventListener('click',()=>{if(!saveCurrent())return;if(idx<list.length-1){idx++;renderStall()}else{renderStall();$('#walkmsg').textContent='That was the last stall in this section.';syncSoon()}});
+$('#permit').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,4);if(v.length>2)v=v.slice(0,2)+'-'+v.slice(2);e.target.value=v;
+  if(v===''||v.length>=4)applyPermit(v);else{form.permit=v;updNext()}
+  if(v.length===5&&permitInfo(v)){form.typing=false;e.target.blur();renderForm()}});   // a full date: done, and the keyboard closes
+$('#permit').addEventListener('blur',()=>{if(form.typing&&decalAnswered()){form.typing=false;renderForm()}});   // "26-1" (one-digit month) counts once you leave the box
+$('#stillbtn').addEventListener('click',()=>{const p=onFilePermit(list[idx]);if(!p)return;form.typing=false;$('#walkmsg').textContent='';applyPermit(p)});
+$('#newdatebtn').addEventListener('click',()=>{form.typing=true;renderForm();$('#permit').focus()});
+$('#decalback').addEventListener('click',()=>{form.typing=false;applyPermit('')});
+$('#decalchange').addEventListener('click',()=>{form.typing=false;applyPermit('')});
+$('#violadd').addEventListener('click',()=>{$('#violsheet').hidden=false});
+$('#violdone').addEventListener('click',()=>{$('#violsheet').hidden=true});
+$('#violsheet').addEventListener('click',e=>{if(e.target.id==='violsheet')$('#violsheet').hidden=true});
+$('#violrows').addEventListener('click',e=>{const b=e.target.closest('[data-vx]');if(!b)return;setCode(+b.dataset.vx,false,false);renderForm()});
+/** The next section to walk after this one (not waiting for its report, not this one), or null. */
+function nextSection(){
+  const S=(HOME&&HOME.sections)||[],i=S.findIndex(x=>SEC&&x.lake===SEC.lake&&x.type===SEC.type);if(i<0)return null;
+  for(let k=1;k<S.length;k++){const x=S[(i+k)%S.length];if(!x.waiting&&x.total)return x}
+  return null;
+}
+$('#nextsecbtn').addEventListener('click',()=>{const x=nextSection();if(!leaveStall())return;if(x)openSection(x);else loadHome()});
+$('#nonebtn').addEventListener('click',()=>{form.typing=false;$('#walkmsg').textContent='';applyPermit('Not visible')});
+$('#next').addEventListener('click',()=>{
+  if(decalNeeded()){$('#walkmsg').textContent='Answer the permit decal first: the date on it, or Not visible.';flashDecal();return}
+  if(form.status&&needsPhoto()){$('#photobtn').click();return}   // a violation needs a photo: this button takes it
+  if(!saveCurrent())return;
+  if(idx<list.length-1){idx++;renderStall()}
+  else{renderStall();$('#walkmsg').textContent='That was the last stall in this section.';const x=nextSection();$('#nextsecbtn').textContent=x?`Next section: ${x.lake} ${x.type} ›`:'Back to the sections';$('#secdone').hidden=false;syncSoon()}});
 $('#skip').addEventListener('click',()=>go(1));
 $('#prev').addEventListener('click',()=>go(-1));
 $('#gridbtn').addEventListener('click',()=>{const g=$('#gridview').hidden;$('#gridview').hidden=!g;$('#stallview').hidden=g;$('#gridbtn').textContent=g?'Back':'Stalls';if(g)renderGrid()});
@@ -1320,9 +1474,6 @@ function jump(){
 $('#jumpbtn').addEventListener('click',jump);
 $('#walkretbtn').addEventListener('click',hbReturn);
 $('#jump').addEventListener('keydown',e=>{if(e.key==='Enter')jump()});
-$('#namesbtn').addEventListener('click',()=>{$('#names').hidden=false});
-$('#namesclose').addEventListener('click',()=>{$('#names').hidden=true});
-$('#names').addEventListener('click',e=>{if(e.target.id==='names')$('#names').hidden=true});
 $('#homebtn').addEventListener('click',()=>{
   if(!leaveStall())return;
   if(!OB.db&&queue.length&&!confirm('Some items are still saving. Leave anyway? They keep saving while the app stays open.'))return;
@@ -1615,7 +1766,7 @@ $('#mstats').addEventListener('click',e=>{
   if(e.target.id==='gofollow'){H.show='remind';openHub()}
 });
 /* ---------- start screen ---------- */
-const SETS=[['#s-lake','lake'],['#s-order','order'],['#s-default','def'],['#s-codes','codes'],['#s-theme','theme'],['#s-cam','cam'],['#s-desk','desk']];
+const SETS=[['#s-lake','lake'],['#s-order','order'],['#s-default','def'],['#s-theme','theme'],['#s-cam','cam'],['#s-desk','desk']];
 /** This person's sign-in link, and the same details put in the address bar so a bookmark or home-screen icon made now keeps them. */
 /** Puts the name (never the passcode) in the address bar, so a bookmark or home-screen icon made now remembers who it is. */
 function keepLink(){try{if(BOOT.url&&validName(SET.name))google.script.history.replace(null,{me:SET.name})}catch(e){}}
@@ -1696,7 +1847,7 @@ $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').hidde
 
 /* ---------- violations need a photo ---------- */
 function needsPhoto(){const r=list[idx];return !!r&&form.status!=='X'&&form.codes.length>0&&photoCount(r)===0}
-function updNext(){const b=$('#next'),need=needsPhoto();b.classList.toggle('blocked',need);b.textContent=need?'Add a photo to continue':(idx>=list.length-1?'Save':'Save and next')}
+function updNext(){const b=$('#next'),dec=decalNeeded(),need=!dec&&!!form.status&&needsPhoto();b.classList.toggle('wait',dec);b.classList.toggle('primary',!dec);b.textContent=dec?'Decal first':need?'Take the photo':(idx>=list.length-1?'Save':'Save and next')}
 
 /* ---------- in-app camera: photos go from the app to Drive, nothing is saved in the phone's photos ---------- */
 let camStream=null,camShots=0;
@@ -1923,7 +2074,8 @@ const PIN_LEN=4;let pin='',pinBusy=false;
 let DEVPASS=store.get('ow-devpass','');
 const withDev=p=>p+(DEVPASS?'~'+DEVPASS:'');
 function showLogin(){PASS='';   // back at the keypad: nothing more is sent with a passcode the server just refused
-  pin='';pinBusy=false;renderPin();$('#loginmsg').textContent='';$('.pin').classList.remove('busy');show('login')}
+  pin='';pinBusy=false;renderPin();$('#loginmsg').textContent='';$('.pin').classList.remove('busy');show('login');
+  const li=document.querySelector('.pinlogo img.logo-full');if(li){if(li.complete&&li.naturalWidth)logoIntro();else li.addEventListener('load',logoIntro,{once:true})}}
 function renderPin(){document.querySelectorAll('#pindots i').forEach((d,i)=>d.classList.toggle('on',i<pin.length))}
 function pinKey(d){
   if(pinBusy)return;
