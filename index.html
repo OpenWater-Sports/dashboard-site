@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"685812f7b428",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"18125b7c001b",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -408,7 +408,7 @@ body.codenames .codes .lbl{display:inline}
 .navin{position:absolute;top:0;right:0;bottom:0;width:min(86vw,320px);background:var(--surface);overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:calc(12px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom))}
 /* the wordmark is dark blue, so its block stays light in dark mode too */
 .navbrand{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:#F6F8F9;margin:calc(-12px - env(safe-area-inset-top)) -10px 8px;padding:calc(16px + env(safe-area-inset-top)) 16px 13px;border-bottom:1px solid var(--line)}
-.nbmark{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.nbmark,.nbword{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .nbmark img{width:150px;height:auto;display:block}
 .nbmark .logo-mark{width:auto;height:46px}
 .nbmark span{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:13px;letter-spacing:.32em;color:#173957;line-height:1}
@@ -533,6 +533,13 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
 /* a computer: the menu stays down the left side of every screen; Today has the light band with the lake buttons, and the four cards in a row */
 @media (min-width:1000px){
   .nav{display:block;right:auto;width:232px;z-index:15;background:var(--surface);border-right:1px solid var(--line)}
+  /* the side menu's logo (2.10.1): the mark and the wordmark side by side, centred on each other, with DASHBOARD under the wordmark only */
+  .navbrand{padding:16px 14px 8px;margin-bottom:10px}
+  .nbmark{flex-direction:row;align-items:center;gap:10px;padding-bottom:16px}
+  .nbmark .logo-mark{width:66px;height:auto}
+  .nbword{position:relative;gap:0}
+  .nbword img{width:128px}
+  .nbword span{position:absolute;left:0;right:0;top:100%;margin-top:5px;padding-left:.3em;text-align:center;font-size:11px;font-weight:600;letter-spacing:.3em;color:#5D6D7D}
   .navin{position:static;width:auto;height:100%}
   body.hasnav{padding-left:232px}
   body.hasnav .topband{margin-left:calc(50% - 50vw + 116px);margin-right:calc(50% - 50vw + 116px);padding-left:calc(50vw - 50% - 116px);padding-right:calc(50vw - 50% - 116px)}
@@ -791,7 +798,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
 <!-- The menu: down the left side on a computer; on a phone it slides over from the Menu button (the five main screens are the bottom tabs there). -->
 <nav class="nav" id="nav" aria-label="Menu" hidden>
   <div class="navin">
-    <div class="navbrand"><div class="nbmark"><img class="logo-mark" alt=""><img data-brand="word" alt="OpenWater Sports"><span>DASHBOARD</span></div><button class="btn small navclose" id="navclose" type="button">Close</button></div>
+    <div class="navbrand"><div class="nbmark"><img class="logo-mark" alt=""><div class="nbword"><img data-brand="word" alt="OpenWater Sports"><span>DASHBOARD</span></div></div><button class="btn small navclose" id="navclose" type="button">Close</button></div>
     <div class="navmain">
       <button class="navi" id="todaybtn" data-scr="start" type="button"><span>Today</span><span class="hb-badge" id="todaybadge" hidden></span></button>
       <button class="navi" id="beginbtn" data-scr="home walk" type="button">Stall Inventory</button>
@@ -1163,7 +1170,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.10',APP_UPDATED='Dec 1, 2026';
+const APP_VERSION='2.10.1',APP_UPDATED='Dec 1, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
