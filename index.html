@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"bbb2ed2e5f89",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"75420fb3d537",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -670,12 +670,12 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
 #splash img{height:150px;width:auto;display:block}
 .logoanim{position:relative;height:150px}
 .logoanim canvas{position:absolute;left:0;top:0;height:150px;width:auto}
-.logoanim canvas:first-child{position:relative;display:block}
-.logoanim .la-sun{animation:lasun 1.1s cubic-bezier(.2,.7,.2,1) both}
-.logoanim .la-mark{animation:lafade .5s ease-out both}
-.logoanim .la-text{animation:latext .6s ease-out .75s both}
-@keyframes lasun{0%{transform:translateY(24%);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
-@keyframes lafade{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+.logoanim .la-wave{position:relative;display:block;animation:lawave .8s cubic-bezier(.3,.6,.3,1) both}
+.logoanim .la-sunwrap{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.logoanim .la-sun{animation:lasun .95s cubic-bezier(.2,.7,.2,1) .6s both}
+.logoanim .la-text{animation:latext .55s ease-out 1.4s both}
+@keyframes lawave{0%{clip-path:inset(0 100% 0 0);transform:translate(-10px,5px)}55%{transform:translate(0,-3px)}80%{transform:translate(0,1px)}100%{clip-path:inset(0 0 0 0);transform:none}}
+@keyframes lasun{0%{transform:translateY(46%)}100%{transform:none}}
 @keyframes latext{0%{clip-path:inset(0 100% 0 0);opacity:0}100%{clip-path:inset(0 0 0 0);opacity:1}}
 .pin-title{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;margin:6px 0 16px}
 .pin-dots{display:flex;gap:18px;margin-bottom:8px}
@@ -1052,7 +1052,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.6.1',APP_UPDATED='Dec 1, 2026';
+const APP_VERSION='2.6.2',APP_UPDATED='Dec 1, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1062,24 +1062,42 @@ document.querySelectorAll('img.logo-mark').forEach(i=>{if(LOGO_M)i.src=LOGO_M;el
 document.querySelectorAll('img.logo-full').forEach(i=>{if(LOGO_F)i.src=LOGO_F;else i.hidden=true});
 /*
  * The logo's entrance, played over the whole screen right after the passcode is accepted, so it covers the moment the
- * start screen takes to load. The logo is one flat picture, so it's split into three layers here: the orange sun (by
- * colour), the rest of the mark, and the name under it (below the empty row between them). It stays up at least
+ * start screen takes to load: the waves flow in from the left, the sun (with its ring) rises from behind them, then the
+ * name wipes in. The logo is one flat picture, so it's split into layers here: the orange sun by colour; the ring and the
+ * waves by which connected shape reaches above the sun (the ring) or not (the waves); the name below the empty row
+ * under the mark. The sun's layer sits in a mask so it only shows above the waves on its way up. It stays up at least
  * SPLASH_MIN (the animation's length), goes as soon as the start screen has loaded, and never stays past SPLASH_MAX.
  * When the phone asks for less motion the logo shows still. If anything goes wrong there's simply no splash.
  */
-const SPLASH_MIN=1500,SPLASH_MAX=4000;
+const SPLASH_MIN=2300,SPLASH_MAX=4500;
 function logoLayers(img){
   const w=img.naturalWidth,h=img.naturalHeight,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
   const src=mk(),sx=src.getContext('2d');sx.drawImage(img,0,0);const px=sx.getImageData(0,0,w,h).data;
   // the empty row between the mark and the name: the last fully clear row in the middle of the picture
   let cut=0;for(let y=Math.floor(h*.75);y>Math.floor(h*.4);y--){let clear=true;for(let x=0;x<w;x++)if(px[(y*w+x)*4+3]>8){clear=false;break}if(clear){cut=y;break}}
   if(!cut)return null;
-  const layers=[mk(),mk(),mk()],out=layers.map(c=>c.getContext('2d').createImageData(w,h));
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,r=px[i],g=px[i+1],b=px[i+2];
-    const k=y>=cut?2:(r>170&&g>80&&b<130&&r-b>90?0:1);   // 0 the sun (orange), 1 the rest of the mark, 2 the name
-    out[k].data[i]=r;out[k].data[i+1]=g;out[k].data[i+2]=b;out[k].data[i+3]=px[i+3]}
-  layers.forEach((c,k)=>{c.getContext('2d').putImageData(out[k],0,0);c.className=['la-sun','la-mark','la-text'][k]});
-  const box=document.createElement('div');box.className='logoanim';layers.forEach(c=>box.appendChild(c));
+  const isSun=i=>px[i]>170&&px[i+1]>80&&px[i+2]<130&&px[i]-px[i+2]>90;
+  // which layer each pixel belongs to: 0 nothing, 1 the sun, 2 the ring, 3 the waves, 4 the name
+  const L=new Uint8Array(w*h);let sunTop=h;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const n=y*w+x,i=n*4;if(px[i+3]<=8)continue;if(y>=cut)L[n]=4;else if(isSun(i)){L[n]=1;if(y<sunTop)sunTop=y}else L[n]=9}
+  // every connected shape that isn't the sun: one that reaches above the sun's top is the ring, the others are waves
+  const stack=[];
+  for(let s0=0;s0<cut*w;s0++){if(L[s0]!==9)continue;const comp=[];let top=h;stack.push(s0);L[s0]=8;
+    while(stack.length){const n=stack.pop();comp.push(n);const y=(n/w)|0,x=n-y*w;if(y<top)top=y;
+      if(x>0&&L[n-1]===9){L[n-1]=8;stack.push(n-1)}if(x<w-1&&L[n+1]===9){L[n+1]=8;stack.push(n+1)}
+      if(y>0&&L[n-w]===9){L[n-w]=8;stack.push(n-w)}if(y<cut-1&&L[n+w]===9){L[n+w]=8;stack.push(n+w)}}
+    const k=top<sunTop?2:3;for(let j=0;j<comp.length;j++)L[comp[j]]=k}
+  const cv=[mk(),mk(),mk(),mk()],out=cv.map(c=>c.getContext('2d').createImageData(w,h));   // sun + ring, waves, name, the sun's mask
+  const waveTop=new Int32Array(w).fill(h);
+  for(let n=0;n<w*h;n++){const k=L[n];if(!k)continue;const i=n*4,o=out[k<=2?0:k===3?1:2].data;o[i]=px[i];o[i+1]=px[i+1];o[i+2]=px[i+2];o[i+3]=px[i+3];
+    if(k===3){const y=(n/w)|0,x=n-y*w;if(y<waveTop[x])waveTop[x]=y}}
+  // the mask: the sky above the waves, plus wherever the sun and ring sit in the finished logo
+  for(let y=0;y<cut;y++)for(let x=0;x<w;x++){const n=y*w+x;if(y<waveTop[x]||L[n]===1||L[n]===2)out[3].data[n*4+3]=255}
+  cv.forEach((c,k)=>c.getContext('2d').putImageData(out[k],0,0));
+  cv[0].className='la-sun';cv[1].className='la-wave';cv[2].className='la-text';
+  const wrap=document.createElement('div');wrap.className='la-sunwrap';wrap.appendChild(cv[0]);
+  try{const m=`url(${cv[3].toDataURL()})`;wrap.style.webkitMaskImage=m;wrap.style.maskImage=m}catch(e){/* no mask: the sun just slides up */}
+  const box=document.createElement('div');box.className='logoanim';box.appendChild(wrap);box.appendChild(cv[1]);box.appendChild(cv[2]);
   return box;
 }
 /** Shows the splash and takes it away once `ready` (the start screen's loading) settles, within the two time limits. */
