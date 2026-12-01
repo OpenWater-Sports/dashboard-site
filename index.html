@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"782adea44739",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"df9c760d8b2e",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -951,7 +951,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.4.7',APP_UPDATED='Nov 30, 2026';
+const APP_VERSION='2.5',APP_UPDATED='Nov 30, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -975,7 +975,7 @@ function show(id){['start','signin','login','home','mail','walk','hub','sig','ck
   document.body.classList.toggle('sigwide',id==='sig');$('#footer').hidden=id!=='walk';
   document.body.classList.toggle('walking',id==='walk');{const lb=$('#loadbar');if(lb)lb.classList.toggle('on',id==='start'&&LOADN>0)}document.body.classList.toggle('onstart',id==='start'||id==='login');document.body.classList.toggle('hubwide',id==='hub');
   if(id!=='walk'&&id!=='hub'&&typeof HB_RET!=='undefined'&&HB_RET){HB_RET=null;const wr=$('#walkret');if(wr)wr.hidden=true}
-  if(id!=='hub'&&typeof H!=='undefined'){clearTimeout(H.timer);H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null}
+  if(id!=='hub'&&typeof H!=='undefined'){clearTimeout(H.timer);H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null}
   $('#backstart').hidden=!(id==='home'||id==='mail'||id==='hub'||id==='sig'||id==='ck');$('#apptitle').textContent=id==='ck'?'Shift Checklists':id==='sig'?'Email Signature':id==='mail'?'Violation Notices':id==='hub'?'Replies & Calls':id==='home'||id==='walk'?'Stall Inventory':'Dashboard';window.scrollTo(0,0);setTimeout(()=>ping(true),50)}
 
 /** reuse = use the reports the start screen just loaded instead of loading them again. */
@@ -1548,14 +1548,15 @@ function renderMods(){
     if(replies!=null)parts.push(replies?`<b>${plural(replies,'reply','replies')}</b> to answer`:'No replies waiting');
     if(other)parts.push(`<b>${plural(other,'other email','other emails')}</b>`);
     const fixes=hbFixNew('Draper')+hbFixNew('Hefner');if(fixes)parts.unshift(`<b class="fixword">${plural(fixes,'“I fixed it” report','“I fixed it” reports')}</b> to check`);
+    const missed=hbMissedN('Draper')+hbMissedN('Hefner');if(missed)parts.unshift(`<b>${plural(missed,'missed call','missed calls')}</b> to return`);
     if(calls)parts.push(`<b>${plural(calls,'call','calls')}</b> to make`);
     if(late)parts.push(`${late} past deadline`);
     const fu=STATS&&STATS.lakes?LAKES.reduce((a,l)=>a+((STATS.lakes[l]||{}).remindPeople||0),0):0;if(fu)parts.push(`<b>${plural(fu,'follow-up','follow-ups')}</b> due`);
     const oldN=haveLists?loaded.reduce((a,l)=>a+hbOldN(l),0):0;if(oldN)parts.push(`<b class="oldword">${oldN} waiting over a day</b>`);
-    $('#mod-hub').innerHTML=parts.join(' · ')+'.';$('#hubbtn').classList.toggle('alert',!!(replies||other||calls||fixes||fu));
+    $('#mod-hub').innerHTML=parts.join(' · ')+'.';$('#hubbtn').classList.toggle('alert',!!(replies||other||calls||fixes||fu||missed));
     const lv=(l,f)=>f(l);
     const inbox=g=>l=>H.lists[l]?g(l):null,ov=g=>l=>H.overdue?g(l):null;
-    brk('#mod-hubsplit',[['“I fixed it” reports',l=>H.fix?hbFixNew(l):null,1,0,'fixword'],['Renter replies',inbox(hbNeeds),1,1],['City emails',inbox(hbCityNeeds),1],['Other emails',inbox(hbMiscNeeds),1],
+    brk('#mod-hubsplit',[['“I fixed it” reports',l=>H.fix?hbFixNew(l):null,1,0,'fixword'],['Missed calls to return',l=>H.missed?hbMissedN(l):null,1],['Renter replies',inbox(hbNeeds),1,1],['City emails',inbox(hbCityNeeds),1],['Other emails',inbox(hbMiscNeeds),1],
       ['Calls to make',ov(hbCallsN),1],['Past deadline',ov(l=>(H.overdue.list||[]).filter(x=>x.lake===l&&!x.prev).length)],['Follow-ups due',l=>STATS&&STATS.lakes?((STATS.lakes[l]||{}).remindPeople||0):null,1],['Waiting over a day',inbox(hbOldN),1,0,'oldword']],lv);
   }
 }
@@ -2066,7 +2067,7 @@ async function hbLoad(lake,quiet){
 async function hbRefresh(){
   clearTimeout(H.timer);
   if($('#hub').hidden)return;
-  if(!document.hidden){await hbLoad(H.lake,true);const other=H.lake==='Draper'?'Hefner':'Draper';hbLoad(other,true);if(H.show==='overdue')hbLoadOverdue(true);if(Date.now()-H.fixAt>(H.show==='fix'?60000:300000))hbLoadFix(true);if(H.show==='remind')hbLoadRemind(H.lake,true)}
+  if(!document.hidden){await hbLoad(H.lake,true);const other=H.lake==='Draper'?'Hefner':'Draper';hbLoad(other,true);if(H.show==='overdue')hbLoadOverdue(true);if(Date.now()-H.fixAt>(H.show==='fix'?60000:300000))hbLoadFix(true);hbLoadMissed(true);if(H.show==='remind')hbLoadRemind(H.lake,true)}
   H.timer=setTimeout(hbRefresh,60000);
 }
 async function hbLoadOverdue(quiet){
@@ -2076,7 +2077,7 @@ async function hbLoadOverdue(quiet){
 async function openHub(){
   show('hub');H.rmOut='';hbRenderAll();hbLoadRemind(H.lake,true);
   if(!H.lists.Draper&&!H.lists.Hefner)$('#hb-rows').innerHTML='<li class="hb-empty">Loading the inboxes…</li>';
-  await hbLoad(H.lake);hbLoad(H.lake==='Draper'?'Hefner':'Draper',true);hbLoadOverdue(true);hbLoadFix(true);
+  await hbLoad(H.lake);hbLoad(H.lake==='Draper'?'Hefner':'Draper',true);hbLoadOverdue(true);hbLoadFix(true);hbLoadMissed(true);
   clearTimeout(H.timer);H.timer=setTimeout(hbRefresh,60000);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#hub').hidden)hbRefresh()});
@@ -2094,13 +2095,14 @@ const hbCity=t=>/@okc\.gov$/i.test(t.email||'');
 const hbCityNeeds=l=>((H.lists[l]||{}).threads||[]).filter(t=>t.status==='needs'&&!isRenter(t)&&t.kind!=='b'&&hbCity(t)).length;
 const hbMiscNeeds=l=>hbOtherNeeds(l)-hbCityNeeds(l);
 const hbCallsN=l=>H.overdue?(H.overdue.calls||[]).filter(x=>x.lake===l).length:0;
-/** Everything waiting at a lake: renter replies, other mail, fix reports and calls. The badges and the start screen use this. */
-const hbAction=l=>hbNeeds(l)+hbOtherNeeds(l)+hbFixNew(l)+hbCallsN(l);
+/** Everything waiting at a lake: renter replies, other mail, fix reports, calls and missed calls to return. The badges and the start screen use this. */
+const hbAction=l=>hbNeeds(l)+hbOtherNeeds(l)+hbFixNew(l)+hbCallsN(l)+hbMissedN(l);
 /** How many of those have waited over a day. Calls only count when we know when the email bounced. */
 const hbFixAt=f=>new Date(String(f.received||'').replace(' ','T')).getTime();
 const hbOldN=l=>{const T=(H.lists[l]||{}).threads||[];
   return T.filter(t=>t.status==='needs'&&t.kind!=='b'&&(isRenter(t)?!hbTest(t):!hbIsAd(t))&&hbOld(t.lastAt)).length
     +((H.fix||{}).items||[]).filter(f=>f.lake===l&&f.status==='New'&&!(f.info.length&&f.info.every(i=>i.test))&&hbOld(hbFixAt(f))).length
+    +hbMissedAll(l).filter(m=>m.status==='Open'&&hbOld(m.first)).length
     +(H.overdue?(H.overdue.calls||[]).filter(c=>c.lake===l&&!c.tried&&T.some(t=>t.kind==='b'&&t.status!=='resolved'&&hbOld(t.lastAt)&&(t.info||[]).some(i=>i.key===c.key))).length:0)};
 function hbMatches(t){
   if(H.viol&&!(t.info||[]).some(i=>hbCodesOf(i).includes(+H.viol)))return false;
@@ -2114,12 +2116,12 @@ function hbMatches(t){
 function hbOverList(){return ((H.overdue||{}).list||[]).filter(o=>o.lake===H.lake&&(!H.viol||String(o.codes).split(',').map(Number).includes(+H.viol))&&(!H.q||hbHitTxt([o.name,o.email,o.key,o.label,o.phone].join(' '),H.q)))}
 function hbRenderAll(){hbRenderList();hbRenderThread()}
 /** The list side only, so a refresh never touches a reply being written. */
-function hbRenderList(){hbRenderTop();hbRenderRows();$('#hb-app').classList.toggle('reading',!!(H.openId||H.stall||H.call||H.fixr))}
+function hbRenderList(){hbRenderTop();hbRenderRows();$('#hb-app').classList.toggle('reading',!!(H.openId||H.stall||H.call||H.fixr||H.mc))}
 function hbRenderTopRep(){const b=$('#hb-toprep');if(!b)return;const r=hbReport(H.lake);b.hidden=!r;if(r){b.textContent=`📊 Lake ${H.lake} report`;b.dataset.openrep=H.lake;b.title=r.name}}
 function hbRenderTop(){hbRenderTopRep();
   $('#hb-lakes').innerHTML=['Draper','Hefner'].map(l=>{const n=hbAction(l);return `<button data-hl="${l}" aria-pressed="${l===H.lake}">Lake ${l}${n?`<span class="hb-badge">${n}</span>`:''}</button>`}).join('');
-  const L=hbList(),c=k=>k==='remind'?hbRemindN(H.lake):k==='fix'?hbFixList().filter(f=>f.status==='New').length:k==='overdue'?hbOverList().length:k==='calls'?hbCallList().filter(o=>!o.held).length:L.filter(t=>{const s=H.show,q=H.q;H.show=k;H.q='';const m=hbMatches(t);H.show=s;H.q=q;return m}).length;
-  const chips=[['fix','“I fixed it”'],['needs','Needs reply'],['waiting','Waiting'],['remind','Follow-ups due'],['resolved','Resolved'],['snoozed','Snoozed'],['calls','Calls to make'],['overdue','Past deadline'],['other','Other mail'],['all','All']];
+  const L=hbList(),c=k=>k==='remind'?hbRemindN(H.lake):k==='fix'?hbFixList().filter(f=>f.status==='New').length:k==='missed'?hbMissedList().filter(m=>m.status==='Open').length:k==='overdue'?hbOverList().length:k==='calls'?hbCallList().filter(o=>!o.held).length:L.filter(t=>{const s=H.show,q=H.q;H.show=k;H.q='';const m=hbMatches(t);H.show=s;H.q=q;return m}).length;
+  const chips=[['fix','“I fixed it”'],['needs','Needs reply'],['missed','Missed calls'],['waiting','Waiting'],['remind','Follow-ups due'],['resolved','Resolved'],['snoozed','Snoozed'],['calls','Calls to make'],['overdue','Past deadline'],['other','Other mail'],['all','All']];
   $('#hb-chips').innerHTML=chips.map(([k,n])=>`<button data-hs="${k}" aria-pressed="${H.show===k}"${k==='fix'?' class="fixchip"':''}>${k==='fix'?'🛠 ':''}${n}<span class="n">${c(k)}</span></button>`).join('');
   // Renters' "I fixed it" reports get their own banner, so they don't get lost among the emails.
   const nf=hbFixNew(H.lake),fb=$('#hb-fixbar');
@@ -2163,6 +2165,7 @@ function hbRenderRows(){
   const el=$('#hb-rows');
   if(H.show==='fix'){hbRenderFixRows(el);return}
   if(H.show==='remind'){hbRenderRemind(el);return}
+  if(H.show==='missed'){hbRenderMissedRows(el);return}
   if(H.show==='calls'){
     const L=hbCallList();
     if(!H.overdue&&!L.length){el.innerHTML='<li class="hb-empty">Checking who needs a call…</li>';return}
@@ -2416,7 +2419,7 @@ async function hbTplDelete(id){
 
 /* ----- one conversation ----- */
 async function hbOpen(id,keep){
-  H.openId=id;H.stall=null;H.call=null;H.fixr=null;
+  H.openId=id;H.stall=null;H.call=null;H.fixr=null;H.mc=null;
   if(!keep){H.open=null;H.tpl=null;H.cc=[];H.edited=false;H.showAll=false;H.updOpen=false;Object.keys(H).forEach(k=>{if(/^full\d+$/.test(k))delete H[k]})}
   hbRenderAll();ping(true);
   if(!keep)window.scrollTo(0,0);
@@ -2485,9 +2488,10 @@ function hbRenderThread(){
   if(H.draftText==null&&keep.body!=null)H.draftText=keep.body;
   const uk=hbUpdKeep();
   if(H.fixr){hbRenderFix();return}
+  if(H.mc){hbRenderMissed();return}
   if(H.call){hbRenderCall();hbUpdRestore(uk);return}
   if(H.stall){hbRenderStall();hbUpdRestore(uk);return}
-  if(!H.openId){el.innerHTML=`<div class="hb-empty">${H.show==='fix'?(hbFixList().some(f=>f.status==='New')?'Pick a fix report to check.':'All done here. No new fix reports.'):H.lists[H.lake]&&!hbVisible().length?'All done here. Nothing left in this list.':'Pick a conversation to read and reply.'}</div>`;return}
+  if(!H.openId){el.innerHTML=`<div class="hb-empty">${H.show==='missed'?(hbMissedN(H.lake)?'Pick a missed call to return.':'All done here. No missed calls to return.'):H.show==='fix'?(hbFixList().some(f=>f.status==='New')?'Pick a fix report to check.':'All done here. No new fix reports.'):H.lists[H.lake]&&!hbVisible().length?'All done here. Nothing left in this list.':'Pick a conversation to read and reply.'}</div>`;return}
   const t=H.open,row=hbList().find(x=>x.id===H.openId)||{};
   const head=`<div class="hb-head"><button class="hb-back" id="hb-back" aria-label="Back to the list">‹</button><div style="min-width:0"><h2>${esc((t&&t.info&&t.info[0]&&t.info[0].name)||(t&&t.name)||row.name||row.email||'Conversation')}</h2>
     <div class="sub">${esc((t&&t.email)||row.email||'')} · ${esc(HB_LAKE[H.lake].email)}${t&&t.subject?' · '+esc(t.subject):''}</div>${t&&t.messages?hbPeopleHtml(t):''}</div></div>
@@ -2663,7 +2667,7 @@ function hbUndo(job){
 }
 /** Reopens a conversation with the reply that was being sent, plus a message. */
 async function hbRestore(job,msg){
-  H.lake=job.lake;H.call=null;H.stall=null;H.fixr=null;
+  H.lake=job.lake;H.call=null;H.stall=null;H.fixr=null;H.mc=null;
   if(job.orig.id&&!hbMatches(job.orig))H.show='all';
   await hbOpen(job.id);
   const sn=job.snap;H.tpl=sn.tpl;H.newDl=sn.newDl;H.cc=sn.cc;H.after=sn.after;H.draftText=sn.body;H.edited=true;
@@ -2957,6 +2961,66 @@ async function hbFixDo(action){
     hbLoadFix(true);
   }catch(e){hbStatus('Couldn’t save: '+err(e),true);document.querySelectorAll('#hb-thread button').forEach(b=>{if(/^hb-fx/.test(b.id))b.disabled=false})}
 }
+/* ----- Missed calls: calls to the front desk nobody picked up, reported by the front-desk phone ----- */
+/* The phone only reports them. Staff call back from here (or from the desk phone) and log how it went; the app never dials or sends anything. */
+const hbMissedAll=l=>((H.missed||{}).items||[]).filter(m=>m.lake===l);
+const hbMissedN=l=>hbMissedAll(l).filter(m=>m.status==='Open').length;
+const hbMcWho=m=>(m.who||[]).filter((w,i,a)=>a.findIndex(x=>x.name===w.name)===i).map(w=>w.name).filter(Boolean).join(' or ');
+const hbMcWhen=ms=>ms?new Date(ms).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const hbMcAt=t=>{const ms=new Date(String(t||'').replace(' ','T')).getTime();return ms?hbMcWhen(ms):String(t||'')};   // the log's own times, like 2026-11-30 18:40
+const hbMcTook=n=>n==null?'':n<60?n+' min':n<1440?Math.round(n/6)/10+' hr':Math.round(n/144)/10+' days';
+function hbMissedList(){return hbMissedAll(H.lake).filter(m=>!H.q||hbHitTxt([m.phone,m.num,m.note,m.outcome,m.by,(m.who||[]).map(w=>[w.name,w.key,w.label].join(' ')).join(' ')].join(' '),H.q))}
+async function hbLoadMissed(quiet){
+  try{H.missed=await call('appMissedList',PASS);if(H.mc)H.mc=H.missed.items.find(x=>x.id===H.mc.id)||H.mc}
+  catch(e){if(!quiet||!H.missed)H.missed={items:[],note:'Couldn’t load missed calls: '+err(e)}}
+  if(!$('#hub').hidden){hbRenderList();if(H.mc&&!quiet)hbRenderThread()}else renderMods();
+}
+function hbRenderMissedRows(el){
+  if(!H.missed){el.innerHTML='<li class="hb-empty">Checking for missed calls…</li>';return}
+  const M=H.missed,L=hbMissedList(),note=M.note?`<li class="hb-empty" style="color:var(--warn)">${esc(M.note)}</li>`:'';
+  const desk=M.lake||'Draper';
+  const top=M.note?'':`<li class="hb-sline">${H.lake!==desk?`Only the Lake ${esc(desk)} front-desk phone reports missed calls so far.`:M.seen?`The front-desk phone last reported a missed call ${esc(hbMcWhen(M.seen))}.`:'The front-desk phone hasn’t reported a missed call yet. They show up here by themselves.'}</li>`;
+  const firstDone=L.find(m=>m.status!=='Open');
+  el.innerHTML=note+top+(L.length?(L[0].status!=='Open'&&!H.q?'<li class="hb-empty">No missed calls to return. Nice work.</li>':'')+L.map(m=>{const open=m.status==='Open',old=open&&hbOld(m.first),who=hbMcWho(m);
+    return `${m===firstDone?'<li class="hb-sline">Handled in the last 14 days.</li>':''}<li><button class="hb-row" data-mc="${esc(m.id)}" aria-current="${!!H.mc&&H.mc.id===m.id}">
+      <span class="hb-dot ${open?(m.tries?'waiting':'needs'):'resolved'}"></span><span class="hb-name">${esc(who||m.phone||'No caller ID')}</span><span class="hb-time${old?' late':''}">${old?'waiting ':''}${hbAgo(m.first)}</span>
+      <span class="hb-meta">${old?hbOldBadge(m.first):''}${(m.who||[]).map(w=>`<span class="hb-stall">${esc(w.key)}</span>`).join('')}${(m.who||[]).length?'<span class="hb-tag teal">Renter</span>':''}${m.n>1?`<span class="hb-tag warn">Called ${m.n} times</span>`:''}${open&&m.tries?`<span class="hb-tag">Tried ${m.tries===1?'once':m.tries+' times'}, no answer</span>`:''}${open?'':`<span class="hb-tag${m.outcome==='Reached'?' teal':''}">${esc(m.outcome||'Done')}</span>`}</span>
+      <span class="hb-snip">${who&&m.phone?esc(m.phone)+' · ':''}Missed ${esc(hbMcWhen(m.first))}${open?'':m.by?' · '+esc(m.by)+(m.mins!=null?', after '+hbMcTook(m.mins):''):''}</span></button></li>`}).join(''):(H.q?'':'<li class="hb-empty">No missed calls to return. Nice work.</li>'));
+}
+function hbRenderMissed(){
+  const m=H.mc,el=$('#hb-thread'),open=m.status==='Open',who=hbMcWho(m),tel=String(m.num||'').replace(/\D/g,'');
+  const renters=(m.who||[]).map(w=>`${w.name||'No name'}: ${w.label}, Lake ${w.lake}${w.codes?' (open violations: '+w.codes+')':''}`).join('\n');
+  const facts=[['Number',m.phone||'No caller ID'],['Missed',hbMcWhen(m.first)+(m.n>1?` · called ${m.n} times, last ${hbMcWhen(m.last)}`:'')],['Renter',renters],
+    [open?'Last try':'Outcome',open?(m.tries?`${hbMcAt(m.doneAt)} · no answer${m.by?' ('+m.by+')':''}`:''):`${m.outcome}${m.by?' · '+m.by:''}${m.doneAt?', '+hbMcAt(m.doneAt):''}${m.mins!=null&&m.by!=='The app'?' · '+hbMcTook(m.mins)+' after the call':''}`],['Notes',m.note]];
+  el.innerHTML=`<div class="hb-head"><button class="hb-back" id="hb-back" aria-label="Back to the list">‹</button><div><h2>${esc(who||m.phone||'No caller ID')}</h2><div class="sub">Missed call, Lake ${esc(m.lake)} front desk</div></div></div>
+    <dl class="hb-facts">${facts.filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd class="${a==='Number'?'hb-sel':''}" style="white-space:pre-line">${esc(b)}</dd></div>`).join('')}</dl>
+    <div class="hb-card">
+      ${open?`${tel?`<a class="btn primary" href="tel:${tel}" target="_top">Call back ${esc(m.phone)}</a>`:''}
+      ${(m.who||[]).length?'':'<p class="hb-hint" style="margin:0">This number isn’t in either lake’s report, so it may be a customer, a vendor or a sales call.</p>'}
+      <input class="field" id="hb-mcnote" placeholder="Note (optional), like “Asked about kayak rentals”" maxlength="300">
+      <div class="hb-lbl">How did the call back go?</div>
+      <div class="hb-acts"><button class="btn primary" data-mco="reached" type="button" style="flex:1">Reached them</button><button class="btn" data-mco="voicemail" type="button" style="flex:1">Left voicemail</button><button class="btn" data-mco="noanswer" type="button" style="flex:1">No answer</button></div>
+      <div class="hb-acts"><button class="btn small quiet" data-mco="wrong" type="button">Wrong number</button><button class="btn small quiet" data-mco="spam" type="button">Spam</button></div>
+      <p class="muted" style="margin:0;font-size:13px">No answer keeps it on this list for another try. The others close it, with your name and the time. Spam also closes that number’s later calls by itself. If they called back and someone already talked to them, tap Reached them.</p>`
+      :`<p style="margin:0" class="muted">${m.outcome==='No caller ID'?'The caller’s number was hidden, so there’s nobody to call back.':m.outcome==='Spam'&&m.by==='The app'?'This number was marked as spam before, so the app closed it. Move it back to open if that was a mistake: its calls then count again.':'This call is closed.'}</p>
+      ${m.num?'<div class="hb-acts"><button class="btn small" data-mco="reopen" type="button">Move back to open</button></div>':''}`}
+      <p class="hb-status" id="hb-status"></p></div>`;
+}
+async function hbMissedDo(outcome){
+  const m=H.mc;if(!m)return;
+  const note=($('#hb-mcnote')||{}).value||'',btns=()=>document.querySelectorAll('#hb-thread [data-mco]');
+  btns().forEach(b=>b.disabled=true);hbStatus('Saving…');
+  const L0=hbMissedList().filter(x=>x.status==='Open'),i=L0.findIndex(x=>x.id===m.id),next=L0[i+1]||L0[i-1]||null;
+  try{await call('appMissedHandle',PASS,SET.name,m.id,outcome,note.trim());
+    const say={reached:'Logged: reached them.',voicemail:'Logged: left a voicemail.',noanswer:'Logged: no answer. It stays on the list.',wrong:'Closed: wrong number.',spam:'Closed as spam.',reopen:'Moved back to open.'}[outcome];
+    hbToast(say);
+    if(outcome==='noanswer'){m.tries=(m.tries||0)+1;m.by=SET.name}
+    else if(outcome==='reopen'){m.status='Open';m.by='';m.mins=null}
+    else{m.status='Done';m.outcome={reached:'Reached',voicemail:'Left voicemail',wrong:'Wrong number',spam:'Spam'}[outcome];m.by=SET.name;m.mins=Math.max(0,Math.round((Date.now()-m.first)/60000))}
+    H.mc=outcome==='reopen'?m:(next&&next.id!==m.id?next:null);
+    hbRenderAll();window.scrollTo(0,0);hbLoadMissed(true);
+  }catch(e){if(/PASSCODE/.test(err(e))){showLogin();return}hbStatus('Didn’t save: '+err(e),true);btns().forEach(b=>b.disabled=false)}
+}
 function hbRenderCall(){
   const o=H.call,el=$('#hb-thread'),codes=String(o.codes).split(',').map(Number).filter(Boolean);
   const say=codes.map(n=>HB_FIX[n]?HB_FIX[n]({permit:o.permit,type:o.type}):'').filter(Boolean);
@@ -3042,19 +3106,21 @@ $('#hub').addEventListener('click',e=>{
   else if(b.dataset.adsno){H.adsAsk=false;hbRenderRows()}
   else if(b.dataset.adsgo){hbDeleteAds()}
   else if(b.dataset.hretry){delete H.errs[H.lake];hbRenderList();hbLoad(H.lake)}
-  else if(b.dataset.hl){if(H.lake!==b.dataset.hl){H.lake=b.dataset.hl;H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;hbRenderAll();if(!H.lists[H.lake])hbLoad(H.lake)}}
-  else if(b.dataset.hs){H.show=b.dataset.hs;if(H.stall||H.call||H.fixr){H.stall=null;H.call=null;H.fixr=null;hbRenderAll()}else hbRenderList();if((b.dataset.hs==='overdue'||b.dataset.hs==='calls')&&!H.overdue)hbLoadOverdue(false);if(b.dataset.hs==='fix')hbLoadFix(!!H.fix)}
+  else if(b.dataset.hl){if(H.lake!==b.dataset.hl){H.lake=b.dataset.hl;H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null;hbRenderAll();if(!H.lists[H.lake])hbLoad(H.lake)}}
+  else if(b.dataset.hs){H.show=b.dataset.hs;if(H.stall||H.call||H.fixr||H.mc){H.stall=null;H.call=null;H.fixr=null;H.mc=null;hbRenderAll()}else hbRenderList();if((b.dataset.hs==='overdue'||b.dataset.hs==='calls')&&!H.overdue)hbLoadOverdue(false);if(b.dataset.hs==='fix')hbLoadFix(!!H.fix);if(b.dataset.hs==='missed')hbLoadMissed(!!H.missed)}
   else if(b.dataset.ht){hbOpen(b.dataset.ht)}
-  else if(b.dataset.call!=null){H.updOpen=false;H.call=hbCallList()[+b.dataset.call];H.stall=null;H.fixr=null;H.openId='';H.open=null;hbRenderAll();window.scrollTo(0,0)}
+  else if(b.dataset.call!=null){H.updOpen=false;H.call=hbCallList()[+b.dataset.call];H.stall=null;H.fixr=null;H.mc=null;H.openId='';H.open=null;hbRenderAll();window.scrollTo(0,0)}
   else if(b.id==='hb-callyes')hbLogCall(true);
   else if(b.id==='hb-callno')hbLogCall(false);
-  else if(b.dataset.ov){H.updOpen=false;H.call=null;H.fixr=null;H.stall=hbOverList().find(o=>o.key===b.dataset.ov);H.openId='';H.open=null;hbRenderAll();window.scrollTo(0,0)}
-  else if(b.dataset.fx){H.updOpen=false;H.call=null;H.stall=null;H.openId='';H.open=null;H.fixr=hbFixList().find(f=>f.id===b.dataset.fx)||null;hbRenderAll();hbFixPhotos();window.scrollTo(0,0)}
+  else if(b.dataset.ov){H.updOpen=false;H.call=null;H.fixr=null;H.mc=null;H.stall=hbOverList().find(o=>o.key===b.dataset.ov);H.openId='';H.open=null;hbRenderAll();window.scrollTo(0,0)}
+  else if(b.dataset.fx){H.updOpen=false;H.call=null;H.stall=null;H.mc=null;H.openId='';H.open=null;H.fixr=hbFixList().find(f=>f.id===b.dataset.fx)||null;hbRenderAll();hbFixPhotos();window.scrollTo(0,0)}
+  else if(b.dataset.mc){H.updOpen=false;H.call=null;H.stall=null;H.fixr=null;H.openId='';H.open=null;H.mc=hbMissedList().find(m=>m.id===b.dataset.mc)||null;hbRenderAll();window.scrollTo(0,0)}
+  else if(b.dataset.mco)hbMissedDo(b.dataset.mco);
   else if(b.dataset.fxpic!=null)hbFixPic(+b.dataset.fxpic);
   else if(b.id==='hb-fxyes')hbFixDo('confirm');
   else if(b.id==='hb-fxno')hbFixDo('reject');
   else if(b.id==='hb-fxre')hbFixDo('reopen');
-  else if(b.id==='hb-back'){H.updOpen=false;H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;hbRenderAll();ping(true)}
+  else if(b.id==='hb-back'){H.updOpen=false;H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null;hbRenderAll();ping(true)}
   else if(b.id==='hb-reload'){hbOpen(H.openId,true)}
   else if(b.id==='hb-older'){H.showAll=true;hbRenderThread()}
   else if(b.dataset.full!=null){const k='full'+b.dataset.full;H[k]=!H[k];hbRenderThread()}
@@ -3104,7 +3170,8 @@ async function hubBadge(){
   const lists=['Draper','Hefner'].map(l=>call('appHubList',PASS,l,false).then(r=>{H.lists[l]=r;(r.codes||[]).forEach(c=>H.codes[c.n]=c.label);show()}).catch(()=>{}));
   const ov=call('appHubOverdue',PASS).then(r=>{H.overdue=r;show()}).catch(()=>{});
   const fx=call('appFixList',PASS).then(r=>{H.fix=r;H.fixAt=Date.now();show()}).catch(()=>{});
-  await Promise.all(lists.concat([ov,fx]));
+  const mc=call('appMissedList',PASS).then(r=>{H.missed=r;show()}).catch(()=>{});
+  await Promise.all(lists.concat([ov,fx,mc]));
   H.badgeDone=true;show();if(STATS)snapSave();
 }
 setInterval(()=>{if(!$('#start').hidden)hubBadge()},180000);
