@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"6ccf64e7cca2",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"d123450a7b10",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1184,7 +1184,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.13',APP_UPDATED='Dec 2, 2026';
+const APP_VERSION='2.13.1',APP_UPDATED='Dec 2, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -3611,9 +3611,9 @@ function hbMissedTop(){
 }
 function hbMissedRow(m){const open=m.status==='Open',old=open&&hbOld(m.first),who=hbMcWho(m);
   return `<li><button class="hb-row" data-mc="${esc(m.id)}" aria-current="${!!H.mc&&H.mc.id===m.id}">
-      <span class="hb-dot ${open?(m.tries?'waiting':'needs'):'resolved'}"></span><span class="hb-name">${esc(who||m.phone||'No caller ID')}</span><span class="hb-time${old?' late':''}">${old?'waiting ':''}${hbAgo(m.first)}</span>
+      <span class="hb-dot ${open?(m.tries?'waiting':'needs'):'resolved'}"></span><span class="hb-name">${esc(who||m.phone||'No caller ID')}</span><span class="hb-time${old?' late':''}">${old?'waiting ':''}${m.first?hbAgo(m.first):''}</span>
       <span class="hb-meta">${old?hbOldBadge(m.first):''}${(m.who||[]).map(w=>`<span class="hb-stall">${esc(w.key)}</span>`).join('')}${(m.who||[]).length?'<span class="hb-tag teal">Renter</span>':''}${m.n>1?`<span class="hb-tag warn">Called ${m.n} times</span>`:''}${open&&m.tries?`<span class="hb-tag">Tried ${m.tries===1?'once':m.tries+' times'}, no answer</span>`:''}${open?'':`<span class="hb-tag${m.outcome==='Reached'?' teal':''}">${esc(m.outcome||'Done')}</span>`}</span>
-      <span class="hb-snip">${who&&m.phone?esc(m.phone)+' · ':''}Missed ${esc(hbMcWhen(m.first))}${open?'':m.by?' · '+esc(m.by)+(m.mins!=null?', after '+hbMcTook(m.mins):''):''}</span></button></li>`}
+      <span class="hb-snip">${who&&m.phone?esc(m.phone)+' · ':''}${m.first?'Missed '+esc(hbMcWhen(m.first)):'Missed call'}${open?'':m.by?' · '+esc(m.by)+(m.mins!=null?', after '+hbMcTook(m.mins):''):''}</span></button></li>`}
 function hbRenderMissed(){
   const m=H.mc,el=$('#hb-thread'),open=m.status==='Open',who=hbMcWho(m),tel=String(m.num||'').replace(/\D/g,'');
   const renters=(m.who||[]).map(w=>`${w.name||'No name'}: ${w.label}, Lake ${w.lake}${w.codes?' (open violations: '+w.codes+')':''}`).join('\n');
@@ -3645,7 +3645,7 @@ async function hbMissedDo(outcome){
     hbToast(say);
     if(outcome==='noanswer'){m.tries=(m.tries||0)+1;m.by=SET.name}
     else if(outcome==='reopen'){m.status='Open';m.by='';m.mins=null}
-    else{m.status='Done';m.outcome={reached:'Reached',voicemail:'Left voicemail',wrong:'Wrong number',spam:'Spam'}[outcome];m.by=SET.name;m.mins=Math.max(0,Math.round((Date.now()-m.first)/60000))}
+    else{m.status='Done';m.outcome={reached:'Reached',voicemail:'Left voicemail',wrong:'Wrong number',spam:'Spam'}[outcome];m.by=SET.name;m.mins=m.first?Math.max(0,Math.round((Date.now()-m.first)/60000)):null}
     H.mc=outcome==='reopen'?m:(next&&next.id!==m.id?next:null);
     hbRenderAll();window.scrollTo(0,0);hbLoadMissed(true);
   }catch(e){if(/PASSCODE/.test(err(e))){showLogin();return}hbStatus('Didn’t save: '+err(e),true);btns().forEach(b=>b.disabled=false)}
