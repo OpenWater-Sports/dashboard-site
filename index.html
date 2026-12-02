@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"0f2e2cbd6bed",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"1b34ba904afd",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -493,20 +493,26 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
 .lakesw button:first-child{border-left:0}
 .lakesw button[aria-pressed="true"]{background:var(--pine);color:var(--pine-ink)}
 .red{color:var(--warn)}
-.tdjobs{display:flex;flex-direction:column;gap:8px}
+.tdjobs{display:flex;flex-direction:column;gap:10px}
+/* the phone's walk and checklist cards (2.15) */
+.tdcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px 16px}
+.tdcard h3{margin:0;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px;font-weight:700;line-height:1.1}
+.tdc-sub{margin:3px 0 6px;font-size:14px;line-height:1.35;color:var(--muted)}
+.tdc-lake{padding:7px 0}
+.tdl-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+.tdl-h span{display:flex;align-items:center;gap:6px;font-weight:600}.tdl-h b{font-variant-numeric:tabular-nums}
+.tdc-lake .bar{display:block;height:5px;margin:6px 0 0;background:var(--well)}.tdc-lake .bar i{background:var(--muted)}
+.tdc-lake small{display:block;margin-top:2px;font-size:13.5px;color:var(--muted)}
+.tdcard>.btn{width:100%;min-height:50px;margin-top:10px}
+.tdjob.wp{grid-template-columns:minmax(0,1fr) auto auto}.tdjob.wp .chev{grid-column:3}
+.tdpill{grid-column:2;grid-row:1/span 2;background:var(--tag);color:var(--tag-ink);border-radius:999px;padding:2px 10px;font-size:13.5px;font-weight:700}
+.tdwave,.tdcd{display:none}
 .tdjob{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 12px 12px 14px;color:var(--ink);font:inherit;cursor:pointer}
 .tdjob:active,.tdo:active{background:var(--well)}
 .tdjob b{font-size:16.5px;font-weight:600;line-height:1.25}
 .tdjob small{grid-column:1;font-size:13.5px;line-height:1.35;color:var(--muted)}
 .chev{grid-column:2;grid-row:1/span 2;color:var(--muted);font-size:24px;line-height:1}
-.tdinbox{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px 14px}
-.tdi-h{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;padding:0;text-align:left;cursor:pointer}
-.tdi-h b{font-size:16.5px;font-weight:600}.tdi-h .chev{font-size:24px}
-.tdbig{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:56px;line-height:1;margin:6px 0 0;color:var(--ink)}
-.tdi-sub{font-size:14px;color:var(--muted);margin:2px 0 0}
-.tdparts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 12px;font-size:14.5px}
-.tdparts .linkbtn,.tdacts .linkbtn{color:var(--ink);font-weight:500}
-.tdinbox>.btn{width:100%}
+.tdacts .linkbtn{color:var(--ink);font-weight:500}
 .tdclear{display:flex;flex-direction:column;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 14px}
 .tdclear b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px;line-height:1.1}
 .tdclear span,.tdwait,.tdnote{font-size:14px;color:var(--muted)}
@@ -516,9 +522,16 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
 .tdnum .linkbtn{color:var(--muted);font-weight:500}
 .tdslim,.tdp,.tdhub{display:none}
 @media (min-width:1000px){
-  .tdband{display:block;background:#fff;color:#173957;margin:0 calc(50% - 50vw + 116px) 18px;padding:22px calc(50vw - 50% - 116px) 0}
-  .tdband h2{font-size:36px}.tdband p{color:#5D6D7D}
-  .tdband .wave{display:block;width:100%;height:12px;margin:12px 0 0;color:#3D7E8F}
+  /* the header (2.15, "G1, water line"): the band spans the whole area right of the menu and its wave is the bottom edge */
+  .tdband{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 28px;background:#F6F8F9;color:#173957;margin:0 calc(50% - 50vw + 116px + var(--sbw,0px)/2) 46px;padding:30px calc(50vw - 50% - 116px - var(--sbw,0px)/2) 6px}
+  .tdband h2{font-size:40px}.tdband p{font-size:15.5px;color:#5D6D7D;margin-top:4px}
+  .tdwave{display:block;position:absolute;left:0;right:0;top:100%;width:100%;height:28px}
+  .tdwave .f{fill:#F6F8F9}.tdwave .l{fill:none;stroke:#3D7E8F;stroke-width:2.5}
+  .tdcd{display:block;margin-left:auto;text-align:right}.tdcd[hidden]{display:none}
+  .tdcd .k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#3D7E8F}
+  .tdcd .n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:34px;font-weight:700;line-height:1.05;color:#173957}
+  .tdcd .r{font-size:15px;color:#5D6D7D;margin-left:6px}.tdcd .s{font-size:14px;color:#5D6D7D}
+  .tdcd .late .n,.tdcd .late .r{color:var(--warn)}
   .tdslim{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 8px 7px 14px;margin:0 0 8px;font-size:15px}
   .tdslim>span{flex:1;min-width:0}.tdslim small{color:var(--muted);font-size:13.5px;margin-left:6px}
   .tdslim .btn{min-height:36px;padding:4px 14px;font-size:14.5px}
@@ -552,8 +565,8 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
   .tdp .gl{margin:0}.tdp .gl td{font-weight:600}.tdck td{font-weight:500!important}
   .tdjobs,.tdnum{display:none}
 }
-@media (min-width:1000px){:root[data-theme="dark"] .tdband{background:var(--surface);color:var(--ink)}:root[data-theme="dark"] .tdband p{color:var(--muted)}}
-@media (min-width:1000px) and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tdband{background:var(--surface);color:var(--ink)}:root:not([data-theme="light"]) .tdband p{color:var(--muted)}}
+@media (min-width:1000px){:root[data-theme="dark"] .tdband{background:var(--surface);color:var(--ink)}:root[data-theme="dark"] .tdband p{color:var(--muted)}:root[data-theme="dark"] .tdwave .f{fill:var(--surface)}:root[data-theme="dark"] .tdcd .k{color:#6FB5C7}:root[data-theme="dark"] .tdcd .n{color:var(--ink)}:root[data-theme="dark"] .tdcd .r,:root[data-theme="dark"] .tdcd .s{color:var(--muted)}:root[data-theme="dark"] .tdcd .late .n,:root[data-theme="dark"] .tdcd .late .r{color:var(--warn)}}
+@media (min-width:1000px) and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tdband{background:var(--surface);color:var(--ink)}:root:not([data-theme="light"]) .tdband p{color:var(--muted)}:root:not([data-theme="light"]) .tdwave .f{fill:var(--surface)}:root:not([data-theme="light"]) .tdcd .k{color:#6FB5C7}:root:not([data-theme="light"]) .tdcd .n{color:var(--ink)}:root:not([data-theme="light"]) .tdcd .r,:root:not([data-theme="light"]) .tdcd .s{color:var(--muted)}:root:not([data-theme="light"]) .tdcd .late .n,:root:not([data-theme="light"]) .tdcd .late .r{color:var(--warn)}}
 .idlewarn{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;width:min(92vw,520px);background:var(--ink);color:var(--paper,#fff);border-radius:6px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:15px;line-height:1.4;text-align:center}
 .idlewarn b{display:block;font-size:16px;margin-bottom:2px}
 .monthcard{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--tag);border-radius:4px;padding:12px 14px;margin-top:6px}
@@ -847,7 +860,8 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
     <div class="tdband">
       <div><h2 id="tdhello"></h2><p id="tddate"></p></div>
       <div class="lakesw" id="lakesw" role="group" aria-label="Lake today"></div>
-      <svg class="wave" viewBox="0 0 1200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7 C 120 1, 240 1, 360 6 S 600 11, 720 6 S 960 1, 1080 5 S 1170 8, 1200 6" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      <div class="tdcd" id="tdcd" hidden></div>
+      <svg class="tdwave" viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="M0 0 V14 C 120 7, 240 7, 360 13 S 600 21, 720 14 S 960 7, 1080 12 S 1170 16, 1200 13 V0 Z"/><path class="l" d="M0 14 C 120 7, 240 7, 360 13 S 600 21, 720 14 S 960 7, 1080 12 S 1170 16, 1200 13" vector-effect="non-scaling-stroke"/></svg>
     </div>
     <div id="tdmain"></div>
   </div>
@@ -1170,7 +1184,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.14',APP_UPDATED='Dec 2, 2026';
+const APP_VERSION='2.15',APP_UPDATED='Dec 2, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1937,6 +1951,25 @@ function tdAdminRows(){
 }
 function tdInv(l){const x=((HOME&&HOME.sections)||[]).filter(y=>y.lake===l);return {l,has:x.length>0,wait:x.some(y=>y.waiting),t:x.reduce((a,y)=>a+y.total,0),d:x.reduce((a,y)=>a+y.done,0)}}
 /** Today's checklist on this device: its lake, the next list (open, close or '' when both are done), and notes left for this person. */
+/**
+ * The walk's deadline, the 10th of the walk's month (the same date as the panel's "aim Dec 10"), against this device's
+ * date: {big: '8 days', rest: 'left · aim Dec 10', txt: '8 days left · aim Dec 10', late}, "Due today" on the 10th,
+ * "2 days past Dec 10" after it. null when there's no month.
+ */
+function tdDue(){
+  if(!HOME||!HOME.month)return null;const p=HOME.month.split(' '),mi=MONTHS.indexOf(p[0].slice(0,3)),y=+p[1];if(mi<0||!y)return null;
+  const n=new Date(),d=Math.round((new Date(y,mi,10)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5),aim=MONTHS[mi]+' 10',days=k=>k+(k===1?' day':' days');
+  if(d>0)return {big:days(d),rest:'left · aim '+aim,txt:days(d)+' left · aim '+aim,late:false};
+  if(d===0)return {big:'Due today',rest:'',txt:'Due today',late:false};
+  return {big:days(-d),rest:'past '+aim,txt:days(-d)+' past '+aim,late:true};
+}
+/** The computer's header: "<MONTH> WALK", the days left and the stalls walked, while this month's walk has stalls left (lakes still waiting for their report left out). */
+function tdCountdown(){
+  document.documentElement.style.setProperty('--sbw',Math.max(0,innerWidth-document.documentElement.clientWidth)+'px');   /* a scrollbar takes width on most computers: the band fills to it, not under it */
+  const el=$('#tdcd');if(!el)return;const iv=HOME&&HOME.sections?LAKES2.map(tdInv).filter(x=>x.has&&!x.wait):[],t=iv.reduce((a,x)=>a+x.t,0),d=iv.reduce((a,x)=>a+x.d,0),due=tdDue();
+  el.hidden=!(iv.length&&d<t&&due);if(el.hidden)return;
+  el.innerHTML=`<div class="k">${esc(HOME.month.split(' ')[0])} walk</div><div class="${due.late?'late':''}"><span class="n">${due.big}</span>${due.rest?`<span class="r">${due.rest}</span>`:''}</div><div class="s">${d} of ${t} stalls walked</div>`;
+}
 function tdCk(){const h=ckHomeNow();if(!h||!h.ready)return null;const sh=h.shifts||{},k=!(sh.open&&sh.open.finished)?'open':!(sh.close&&sh.close.finished)?'close':'';
   return {h,lake:/hefner/i.test(h.locName)?'Hefner':'Draper',k,s:k?sh[k]:null,fb:(h.fb||[]).length}}
 function renderMods(){
@@ -1944,7 +1977,7 @@ function renderMods(){
   if(START_SNAP&&!(STATS&&H.badgeDone))return;   // last time's Today stays up until the fresh numbers are all in
   HUB_N=LAKES2.reduce((a,l)=>a+hbInbox(l),0);setBadges(HUB_N);
   const up=queue.length?`<p class="tdup">${tdPl(queue.length,'item is','items are')} still uploading from this ${TD_PHONE.matches?'phone':'computer'}.</p>`:'';
-  $('#tdmain').innerHTML=up+(TD_PHONE.matches?tdPhone():tdDesk());
+  $('#tdmain').innerHTML=up+(TD_PHONE.matches?tdPhone():tdDesk());tdCountdown();
   document.querySelectorAll('#lakesw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lakeset===(SET.lake==='Draper'||SET.lake==='Hefner'?SET.lake:'all'))));
 }
 /** Layout E: the phone. */
@@ -1952,22 +1985,34 @@ function tdPhone(){
   const F=tdLake(),LS=F?[F]:LAKES2,wait=!H.badgeDone||!HOME,mo=tdMo(),rows=[],sum=f=>LS.reduce((a,l)=>a+(f(l)||0),0),first=f=>LS.find(l=>f(l))||LS[0];
   const row=(go,lake,title,sub,red)=>`<button class="tdjob" type="button" data-go="${go}"${lake?` data-lake="${lake}"`:''}><b>${title}</b><small>${sub||''}${red?`${sub?' · ':''}<span class="red">${red}</span>`:''}</small><span class="chev" aria-hidden="true">›</span></button>`;
   tdAdminRows().filter(r=>LS.includes(r.lake)).forEach(r=>rows.push(row(r.go,r.lake,r.text,r.sub)));
-  const inbox=sum(hbInbox),old=sum(hbInboxOld);
-  if(inbox){
-    const part=(f,go,a,b)=>{const n=sum(f);return n?`<button class="linkbtn" type="button" data-go="${go}" data-lake="${first(f)}">${tdPl(n,a,b)}</button>`:''};
-    const parts=part(hbNeeds,'todo','renter reply','renter replies')+part(hbFixNew,'todo','“I fixed it” report','“I fixed it” reports')+part(hbCityNeeds,'todo','City email','City emails')+part(hbMiscNeeds,'todo','other email','other emails')+part(hbMissedN,'calls','missed call','missed calls');
-    rows.push(`<section class="tdinbox"><button class="tdi-h" type="button" data-go="todo" data-lake="${first(hbInbox)}"><b>Answer the inbox</b><span class="chev" aria-hidden="true">›</span></button><div class="tdbig">${inbox}</div><div class="tdi-sub">waiting for an answer${old?` · <span class="red">${old} over a day</span>`:''}</div><div class="tdparts">${parts}</div><button class="btn primary" type="button" data-go="oldest" data-lakes="${LS.join(',')}">Start with the oldest</button></section>`);
-  }
+  /* the walk (2.15: a card) */
+  let walk='';
   if(HOME&&HOME.sections){const iv=LS.map(tdInv),left=iv.filter(x=>!x.wait).reduce((a,x)=>a+x.t-x.d,0);
-    if(left)rows.push(row('inv','',`Walk ${esc(mo)}’s stalls`,[tdPl(left,'stall left','stalls left')].concat(iv.filter(x=>x.has).map(x=>x.wait?`Lake ${x.l}: no ${esc(mo)} report yet`:sinOf(x.l)?`Lake ${x.l} is on a stand-in report`:'')).filter(Boolean).join(' · ')))}
+    if(left){const due=tdDue(),notes=iv.filter(x=>x.has).map(x=>x.wait?`Lake ${x.l}: no ${esc(mo)} report yet`:sinOf(x.l)?`Lake ${x.l} is on a stand-in report`:'').filter(Boolean);
+      const sub=[due?(due.late?`<span class="red">${due.txt}</span>`:due.txt):''].concat(notes).filter(Boolean).join(' · ');
+      walk=`<section class="tdcard tdwalk"><h3>Walk ${esc(mo)}’s stalls</h3>${sub?`<p class="tdc-sub">${sub}</p>`:''}`
+        +iv.filter(x=>x.has).map(x=>`<div class="tdc-lake"><div class="tdl-h"><span>${lakeBadge(x.l)}${x.l}</span><b>${x.wait?'':x.d+' of '+x.t}</b></div>${x.wait?`<small>No ${esc(mo)} report yet</small>`:`<span class="bar"><i style="width:${x.t?100*x.d/x.t:0}%"></i></span>`}</div>`).join('')
+        +'<button class="btn primary" type="button" data-go="inv">Walk stalls</button></section>'}}
+  /* today's checklist (a card; an in-progress one goes above the walk) */
+  const c=tdCk();let ck='',note='';
+  if(c&&(!F||F===c.lake)&&(c.k||c.fb)){const notes=c.fb?tdPl(c.fb,'note','notes')+' for you':'';
+    if(c.k)ck=`<section class="tdcard tdck"><h3>${tdKind(c.k)} checklist</h3><p class="tdc-sub">${[`Lake ${c.lake}`,c.s?'in progress'+(c.s.people&&c.s.people.length?', '+esc(c.s.people.map(tdFirst).join(', ')):''):'not started',notes].filter(Boolean).join(' · ')}</p><button class="btn primary" type="button" data-go="ck">${c.s?'Continue':'Start'} the ${c.k==='open'?'opening':'closing'} list</button></section>`;
+    else note=row('ck','',c.fb===1?'Read the note left for you':`Read the ${c.fb} notes left for you`,`Lake ${c.lake} · Shift Checklists`)}
+  if(c&&c.k&&c.s&&!c.s.finished)rows.push(ck,walk);else rows.push(walk,ck);
+  /* the inbox: a row, with the Replies badge's number */
+  const inbox=sum(hbInbox),old=sum(hbInboxOld);
+  if(inbox){const k=[],r=sum(hbNeeds),fx=sum(hbFixNew),ci=sum(hbCityNeeds),mi=sum(hbMiscNeeds),mc=sum(hbMissedN);
+    if(r)k.push(r===1?'a renter reply':'renter replies');
+    if(fx)k.push(fx===1?'an “I fixed it” report':'“I fixed it” reports');
+    if(ci&&mi)k.push('City and other emails');else if(ci)k.push(ci===1?'a City email':'City emails');else if(mi)k.push(mi===1?'an email':'other emails');
+    if(mc)k.push(mc===1?'a missed call':'missed calls');
+    const t=k.join(', ');
+    rows.push(`<button class="tdjob wp tdinrow" type="button" data-go="todo" data-lake="${first(hbInbox)}"><b>Answer the inbox</b><small>${t.charAt(0).toUpperCase()+t.slice(1)}${old?` · <span class="red">${old} over a day</span>`:''}</small><span class="tdpill">${HUB_N}</span><span class="chev" aria-hidden="true">›</span></button>`)}
   const calls=sum(hbCallsN);
   if(calls)rows.push(row('calls',first(hbCallsN),`Make ${tdPl(calls,'call','calls')}`,'renters with no email, or whose email bounced',(n=>n?n+' over a day':'')(sum(l=>hbOldParts(l).calls))));
-  const c=tdCk();
-  if(c&&(!F||F===c.lake)&&(c.k||c.fb)){const notes=c.fb?tdPl(c.fb,'note','notes')+' for you':'';
-    rows.push(c.k?row('ck','',`${tdKind(c.k)} checklist`,[`Lake ${c.lake}`,c.s?'in progress'+(c.s.people&&c.s.people.length?', '+esc(c.s.people.map(tdFirst).join(', ')):''):'not started',notes].filter(Boolean).join(' · '))
-      :row('ck','',c.fb===1?'Read the note left for you':`Read the ${c.fb} notes left for you`,`Lake ${c.lake} · Shift Checklists`))}
+  if(note)rows.push(note);
   if(MC&&isMgr())rows.push(row('steps','',esc(MC.title),`${MC.done} of ${MC.total} steps done`));
-  const body=rows.length?rows.join(''):wait?'<p class="tdwait">Checking…</p>':`<div class="tdclear"><b>All caught up</b><span>Nothing is waiting${F?' at Lake '+F:''} right now.</span></div>`;
+  const body=rows.filter(Boolean).length?rows.join(''):wait?'<p class="tdwait">Checking…</p>':`<div class="tdclear"><b>All caught up</b><span>Nothing is waiting${F?' at Lake '+F:''} right now.</span></div>`;
   return `<div class="tdjobs">${body}</div>`+(mo?`<p class="tdnum"><button class="linkbtn" type="button" data-go="glance">${esc(mo)} numbers</button></p>`:'');
 }
 /** Layout F2: a computer. */
@@ -2110,7 +2155,8 @@ $('#lakesw').innerHTML='<button type="button" data-lakeset="all">Both</button><b
 $('#start').addEventListener('click',e=>{
   const b=e.target.closest('[data-lakeset]');if(!b)return;SET.lake=b.dataset.lakeset;saveSet();renderSettings();renderMods();
 });
-if(TD_PHONE.addEventListener)TD_PHONE.addEventListener('change',()=>renderMods());   // turning a phone or resizing a window across 1000 px
+if(TD_PHONE.addEventListener)TD_PHONE.addEventListener('change',()=>renderMods());
+window.addEventListener('resize',()=>{if(!$('#start').hidden)tdCountdown()});   // turning a phone or resizing a window across 1000 px
 /* ---------- the menu and the phone's bottom tabs ---------- */
 /** Which screens show the menu and the tabs, and which item is the current one. Called by show(). */
 function navSync(id){
