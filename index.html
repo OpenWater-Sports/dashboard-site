@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"18125b7c001b",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"6ccf64e7cca2",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -760,6 +760,10 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
 @keyframes lasun{0%{transform:translateY(46%)}100%{transform:none}}
 @keyframes latext{0%{clip-path:inset(0 100% 0 0);opacity:0}100%{clip-path:inset(0 0 0 0);opacity:1}}
 .pin-title{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;margin:6px 0 16px}
+.sinnote{margin:8px 2px 0;font-size:14px;line-height:1.4;color:var(--muted);border-left:4px solid var(--tag);padding:2px 0 2px 10px}
+.sinnote b{color:var(--ink)}
+.sintag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid currentColor;border-radius:3px;padding:0 5px;margin-left:6px;opacity:.85}
+#regbox .seg{margin:0}#regq{margin:0 0 8px;font-size:14.5px;color:var(--muted)}#regq b{color:var(--ink)}
 .pin-dots{display:flex;gap:18px;margin-bottom:8px;min-height:15px}
 .pin-dots.many{gap:11px}
 .pin-sub{margin:-10px 0 14px;font-size:14.5px;color:var(--muted);max-width:30ch;min-height:1.3em}
@@ -883,6 +887,8 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
       <div class="set">Photos<div class="seg mini two" id="s-cam"><button data-v="app">In-app camera</button><button data-v="phone">Phone camera</button></div></div>
       <div class="set">Calling back from this device<div class="seg mini two" id="s-desk"><button data-v="no">Off (personal)</button><button data-v="yes">On (front-desk phone)</button></div></div>
       <p class="sethint">The in-app camera sends photos straight to Drive and saves nothing on the phone.</p>
+      <div class="set" id="s-stayrow">Stay signed in on this device<div class="seg mini two" id="s-stay"><button data-v="no">Off</button><button data-v="yes">On</button></div></div>
+      <p class="sethint" id="s-stayhint">Only on a device nobody else uses.</p>
       <div class="set">Summary emails<div class="seg mini two" id="s-summary"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
       <p class="sethint">After each batch of drafts or emails, save a summary draft in that lake’s Gmail. This one applies to everyone, not just this phone.</p>
       <div class="set">Appearance<div class="seg mini" id="s-theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="auto">Match phone</button></div></div>
@@ -1026,6 +1032,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
     </div>
     <div id="sectionsbox" hidden>
       <div id="monthline"></div>
+      <div id="sinline"></div>
       <div class="presence" id="homewho" hidden></div>
       <div class="h2">Walk a section</div>
       <div class="sections" id="sections"></div>
@@ -1083,6 +1090,13 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
         <div class="ddone" id="decaldone" hidden>
           <span class="dtick" aria-hidden="true">✓</span><span class="dv" id="decalval"></span><button class="btn small quiet" id="decalchange" type="button">Change</button>
         </div>
+      </div>
+
+      <!-- Asked only while the lake is on a stand-in report (2.11): the boat is the test of whether the renter is still the same -->
+      <div id="regbox" class="decal" hidden>
+        <div class="dhead"><span class="slbl">Registration on the boat</span><span class="dneed" id="regneed">Needed before you save</span></div>
+        <p id="regq"></p>
+        <div class="seg" id="regm"><button type="button" data-r="Y">Yes</button><button type="button" data-r="N">No</button><button type="button" data-r="?">Can’t see</button></div>
       </div>
 
       <div class="vbox" id="violbox">
@@ -1170,7 +1184,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.10.1',APP_UPDATED='Dec 1, 2026';
+const APP_VERSION='2.13',APP_UPDATED='Dec 2, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1233,7 +1247,11 @@ function splash(ready){
   }catch(e){const el=$('#splash');if(el)el.hidden=true}
 }
 // Per-phone settings
-const SET=Object.assign({name:'',lake:'all',order:'up',def:'Y',codes:'num',theme:'light',cam:'app',desk:'no'},store.get('ow-settings',{}));
+const SET=Object.assign({name:'',lake:'all',order:'up',def:'Y',codes:'num',theme:'light',cam:'app',desk:'no',stay:'no'},store.get('ow-settings',{}));
+/* "Stay signed in on this device" (SET.stay, 2.10.2): on a device nobody else uses, the 30-minute idle sign-out doesn't run.
+   The admin can turn the whole option off for everyone (ALLOW_STAY, from the server at sign-in); then it is hidden and ignored. */
+var ALLOW_STAY=true;
+const stayOn=()=>ALLOW_STAY&&SET.stay==='yes';
 function saveSet(){store.set('ow-settings',SET);applySet()}
 function applySet(){
   if(SET.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=SET.theme;
@@ -1263,8 +1281,16 @@ async function loadHome(reuse){
   renderHome();
   if((HOME.pending||savesSinceSync)&&!syncing)syncSoon();
 }
+/** The lakes on a stand-in report right now ({Draper: {month, from, arrived, ...}}), from getHome. */
+const sinAny=l=>(HOME&&HOME.standin&&HOME.standin[l])||null;
+const sinOf=l=>{const s=sinAny(l);return s&&s.kind!=='city'?s:null};
+/** A lake whose City report has a newer version waiting to be reconciled (2.13). */
+const newerOf=l=>{const s=sinAny(l);return s&&s.kind==='city'?s:null};
+const sinLakes=()=>['Draper','Hefner'].filter(sinOf);
+/** One sentence per lake on a stand-in, for the sections screen. */
+function sinNotes(){return sinLakes().map(l=>{const s=sinOf(l);return `<p class="sinnote"><b>Lake ${l} is on a stand-in report</b> for ${esc(s.month.split(' ')[0])}, made from ${esc(s.from||'last month’s report')}. ${s.early?'Early notices are allowed for boats whose registration was confirmed; its other notices, follow-ups and calls are on hold.':'Its notices, follow-ups and calls are on hold.'} ${s.closed?'':s.arrived?`<b>The City’s ${esc(s.arrived.month.split(' ')[0])} report has arrived</b>; the app keeps using the stand-in until an admin reconciles it.`:'The City’s report hasn’t arrived yet.'}</p>`}).join('')+['Draper','Hefner'].filter(newerOf).map(l=>`<p class="sinnote"><b>A newer version of the City’s report has arrived for Lake ${l}</b> (${esc(newerOf(l).arrived.name)}). The app keeps using ${esc(newerOf(l).name)}, and Lake ${l}’s notices, follow-ups and calls are on hold, until an admin reconciles it.</p>`).join('')}
 function renderHome(){
-  renderPending();
+  renderPending();$('#sinline').innerHTML=sinNotes();
   if(HOME.sections.length){
     $('#sectionsbox').hidden=false;
     const w=HOME.waiting||{},wl=Object.keys(w),mo=HOME.month.split(' ')[0];
@@ -1321,7 +1347,7 @@ function renderStall(){
   $('#stallview').hidden=false;$('#gridview').hidden=true;$('#gridbtn').textContent='Stalls';$('#secdone').hidden=true;$('#violsheet').hidden=true;
   updateProgress();ping(false);
   $('#code').textContent=code(r);
-  $('#onfile').innerHTML=r.temp?`<b>Trespasser</b>Unrented stall. Goes on the Trespassing tab.`:
+  $('#onfile').innerHTML=r.temp?(SEC.standin?`<b>Possible new renter</b>No renter for this stall on the stand-in report. For a boat, record the decal, any violations and photos, so nobody has to walk back when the City’s report arrives.`:`<b>Trespasser</b>Unrented stall. Goes on the Trespassing tab.`):
     `<b>${esc(r.name||'No renter on file')}</b>${esc(SEC.type)} stall · Lake ${esc(SEC.lake)}${r.repeat?`<br><span class="repeatbadge">${esc(repeatText(r.repeat))}</span>`:''}${r.done?`<br><span class="donebadge">${r.fromReport?'Already in report':'Saved this month'}</span>${byline(r)}`:''}`;
   // What the report has for this stall. "Last month" only shows when last month's report was found, so it never guesses.
   const facts=r.temp?[]:[['Registration',r.reg||'None'],['Permit on file',r.permit||'None']];
@@ -1329,7 +1355,7 @@ function renderStall(){
   $('#sfacts').hidden=!facts.length;$('#sfacts').innerHTML=facts.map(([a,b])=>`<div><span class="slbl">${a}</span><b>${esc(b)}</b></div>`).join('');
   // Start from what was saved this round, otherwise blank.
   const sv=r.saved;
-  form={status:r.temp?'X':(sv?sv.status:SET.def),permit:sv?sv.permit:'',codes:sv&&sv.codes?String(sv.codes).split(',').map(Number):[],note:sv?sv.note:'',auto:{},kind:r.temp?'Boat':'',typing:false};
+  form={status:r.temp?'X':(sv?sv.status:SET.def),permit:sv?sv.permit:'',codes:sv&&sv.codes?String(sv.codes).split(',').map(Number):[],note:sv?sv.note:'',auto:{},kind:r.temp?'Boat':'',typing:false,regm:(sv&&sv.regm)||''};
   form.permit0=form.permit;
   $('#note').value=form.note||'';$('#treg').value='';$('#tdesc').value='';
   renderForm();loadPics(r);
@@ -1338,18 +1364,28 @@ function renderStall(){
 }
 /** The permit decal counts as answered once it's a real date or "Not visible". A boat can't be saved until it is. */
 function decalAnswered(){return form.permit==='Not visible'||!!permitInfo(form.permit)}
-function decalNeeded(){return form.status==='Y'&&!decalAnswered()}
+/* On a stand-in report (SEC.standin, 2.11) the renter list is last month's, so two things are added to the walk:
+   - an occupied stall asks whether the registration on the boat matches the one on file (Yes / No / Can't see), and can't be saved without an answer;
+   - a boat in a stall with no renter (the trespasser card) also takes the decal and violations: it may be a new renter the City hasn't told us about. */
+const sinTres=()=>!!(SEC&&SEC.standin)&&form.status==='X'&&form.kind==='Boat';
+const regAsked=()=>!!(SEC&&SEC.standin)&&form.status==='Y'&&!((list[idx]||{}).temp);
+const regNeeded=()=>regAsked()&&!form.regm;
+function decalNeeded(){return (form.status==='Y'||sinTres())&&!decalAnswered()}
 /** The permit already in the report, as YY-MM, for the one-tap "Still 27-06" button ('' if it isn't a date). */
 function onFilePermit(r){const m=String((r&&r.permit)||'').trim().match(/^(\d{2})-(\d{1,2})$/);return m&&permitInfo(m[0])?m[1]+'-'+m[2].padStart(2,'0'):''}
-function flashDecal(){const d=$('#permitbox');d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');d.scrollIntoView({behavior:'smooth',block:'center'})}
+function flashDecal(sel){const d=$(sel||'#permitbox');d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');d.scrollIntoView({behavior:'smooth',block:'center'})}
 function renderForm(){
   const r=list[idx]||{};
   document.querySelectorAll('#status button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===form.status)));
-  const tres=form.status==='X';$('#tresbox').hidden=!tres;$('#status').hidden=tres;$('#violbox').hidden=tres;
-  document.querySelectorAll('#tkind button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===form.kind)));$('#permitbox').hidden=form.status==='N'||form.status==='T'||form.status==='X';
+  const tres=form.status==='X';$('#tresbox').hidden=!tres;$('#status').hidden=tres;$('#violbox').hidden=tres&&!sinTres();
+  document.querySelectorAll('#tkind button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===form.kind)));$('#permitbox').hidden=form.status==='N'||form.status==='T'||(form.status==='X'&&!sinTres());
   // The decal: three ways to answer (still the date on file, a new date, not visible), then a line showing the answer.
   const ans=decalAnswered(),typing=form.typing&&form.permit!=='Not visible',pi=permitInfo(form.permit),still=onFilePermit(r);
-  $('#permitbox').classList.toggle('need',form.status==='Y'&&!ans);$('#decalneed').hidden=ans&&!typing;
+  $('#permitbox').classList.toggle('need',(form.status==='Y'||sinTres())&&!ans);$('#decalneed').hidden=ans&&!typing;
+  // The registration question (stand-in reports only).
+  const rq=regAsked();$('#regbox').hidden=!rq;$('#regbox').classList.toggle('need',rq&&!form.regm);$('#regneed').hidden=!!form.regm;
+  $('#regq').innerHTML=r.reg?`On file: <b>${esc(r.reg)}</b>. Does the registration on the boat match?`:'No registration is on file for this stall. If the boat shows one, tap No; if you can’t tell, tap Can’t see.';
+  document.querySelectorAll('#regm button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===form.regm)));
   $('#decalask').hidden=ans||typing;$('#decaltype').hidden=!typing;$('#decaldone').hidden=!ans||typing;
   $('#stillbtn').hidden=!still;$('#stillbtn').textContent='Still '+still;$('#decalask').classList.toggle('two',!still);
   if(document.activeElement!==$('#permit'))$('#permit').value=form.permit==='Not visible'?'':(form.permit||'');
@@ -1386,7 +1422,7 @@ function byline(r){
 /** "2026-11-18 15:42" -> "Nov 18, 3:42 PM" */
 function fmtAt(t){const m=String(t).match(/^\d{4}-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);if(!m)return t;const h=+m[3];return `${MONTHS[+m[1]-1]} ${+m[2]}, ${h%12||12}:${m[4]} ${h<12?'AM':'PM'}`}
 function stampNow(d){d=d||new Date();const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`}
-function formSig(){return JSON.stringify([form.status,form.permit,form.codes.join(','),$('#note').value.trim(),$('#treg').value.trim(),$('#tdesc').value.trim(),form.kind])}
+function formSig(){return JSON.stringify([form.regm||'',form.status,form.permit,form.codes.join(','),$('#note').value.trim(),$('#treg').value.trim(),$('#tdesc').value.trim(),form.kind])}
 /** Before moving away from a stall: offers to save it if something changed. Returns false to stay put. */
 function leaveStall(){
   if(!list[idx]||$('#stallview').hidden&&$('#gridview').hidden||formSig()===formStart)return true;
@@ -1555,20 +1591,21 @@ $('#saving').addEventListener('click',()=>{
 async function initOutbox(){await obOpen();(await obAll()).sort((a,b)=>a.created-b.created).forEach(j=>{j.wait=0;queue.push(j)});updSaving()}
 
 /* ---------- saving ---------- */
-function payload(){const r=list[idx];return {monthKey:HOME.monthKey,lake:SEC.lake,stall:r.stall,type:SEC.type,status:form.status,permit:form.status==='N'||form.status==='T'||form.status==='X'?null:(form.permit||''),codes:form.codes.slice(),note:$('#note').value.trim(),reg:$('#treg').value.trim().toUpperCase(),desc:$('#tdesc').value.trim(),kind:form.status==='X'?form.kind:'',by:SET.name}}
+function payload(){const r=list[idx];return {monthKey:HOME.monthKey,lake:SEC.lake,stall:r.stall,type:SEC.type,status:form.status,permit:form.status==='N'||form.status==='T'||(form.status==='X'&&!sinTres())?null:(form.permit||''),regMatch:regAsked()?form.regm:'',codes:form.codes.slice(),note:$('#note').value.trim(),reg:$('#treg').value.trim().toUpperCase(),desc:$('#tdesc').value.trim(),kind:form.status==='X'?form.kind:'',by:SET.name}}
 function saveCurrent(){
   const r=list[idx];if(!r)return false;
   if(!form.status){$('#walkmsg').textContent='Pick what’s in the stall first.';return false}
-  if(form.status==='Y'&&form.permit&&form.permit!=='Not visible'&&form.permit!==form.permit0){
+  if((form.status==='Y'||sinTres())&&form.permit&&form.permit!=='Not visible'&&form.permit!==form.permit0){
     if(!permitInfo(form.permit)){$('#walkmsg').textContent='Finish the permit date as YY-MM (like 26-04), or tap Not visible.';$('#permit').focus();return false}
     if(/^\d{2}-\d$/.test(form.permit))applyPermit(form.permit.replace('-','-0'));   // 26-1 -> 26-01, and adds code 1 if expired
   }
   if(decalNeeded()){$('#walkmsg').textContent='Answer the permit decal first: the date on it, or Not visible.';flashDecal();return false}
+  if(regNeeded()){$('#walkmsg').textContent='Answer the registration question first: does the registration on the boat match the one on file?';flashDecal('#regbox');return false}
   if(needsPhoto()){$('#walkmsg').textContent='This stall has violations, so it needs at least one photo before you move on.';$('#photobtn').focus();return false}
   $('#walkmsg').textContent='';
   const p=payload();
   // Update the local copy right away so the walk keeps moving.
-  r.done=true;r.fromReport=false;if(!r.temp)r.saved={status:p.status,permit:p.permit||'',codes:p.codes.join(','),note:p.note,by:p.by,at:stampNow()};
+  r.done=true;r.fromReport=false;if(!r.temp)r.saved={status:p.status,permit:p.permit||'',codes:p.codes.join(','),note:p.note,by:p.by,at:stampNow(),regm:p.regMatch||''};
   enqueue({id:newId('s'),kind:'save',key:p.lake+p.type+p.stall+(p.status==='X'?'X':''),created:Date.now(),label:code(r),p});
   formStart=formSig();
   return true;
@@ -1592,6 +1629,7 @@ $('#stillbtn').addEventListener('click',()=>{const p=onFilePermit(list[idx]);if(
 $('#newdatebtn').addEventListener('click',()=>{form.typing=true;renderForm();$('#permit').focus()});
 $('#decalback').addEventListener('click',()=>{form.typing=false;applyPermit('')});
 $('#decalchange').addEventListener('click',()=>{form.typing=false;applyPermit('')});
+$('#regm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;form.regm=b.dataset.r;$('#walkmsg').textContent='';renderForm();updNext()});
 $('#violadd').addEventListener('click',()=>{$('#violsheet').hidden=false});
 $('#violdone').addEventListener('click',()=>{$('#violsheet').hidden=true});
 $('#violsheet').addEventListener('click',e=>{if(e.target.id==='violsheet')$('#violsheet').hidden=true});
@@ -1606,6 +1644,7 @@ $('#nextsecbtn').addEventListener('click',()=>{const x=nextSection();if(!leaveSt
 $('#nonebtn').addEventListener('click',()=>{form.typing=false;$('#walkmsg').textContent='';applyPermit('Not visible')});
 $('#next').addEventListener('click',()=>{
   if(decalNeeded()){$('#walkmsg').textContent='Answer the permit decal first: the date on it, or Not visible.';flashDecal();return}
+  if(regNeeded()){$('#walkmsg').textContent='Answer the registration question first: does the registration on the boat match the one on file?';flashDecal('#regbox');return}
   if(form.status&&needsPhoto()){$('#photobtn').click();return}   // a violation needs a photo: this button takes it
   if(!saveCurrent())return;
   if(idx<list.length-1){idx++;renderStall()}
@@ -1891,6 +1930,10 @@ function renderMods(){
       inv+=tl('inv',both(l=>waits(l)?0:S(l).reduce((a,y)=>a+y.total-y.done,0)),'Stalls still to check',null,'calm');
       LAKES.filter(l=>S(l).length&&waits(l)).forEach(l=>{inv+=dl('inv',`Waiting for the ${mo} report`,'its stalls can be walked once it’s in Drive','calm',false,0,l)});
     }
+    ['Draper','Hefner'].filter(newerOf).forEach(l=>{const adm=ROLE==='admin';inv+=dl(adm?'team':'inv','A newer City report has arrived',adm?'reconcile it in Team and admin':'an admin needs to reconcile it',adm?'':'calm',false,0,l)});
+    sinLakes().forEach(l=>{const s=sinOf(l),adm=ROLE==='admin';
+      if(s.arrived)inv+=dl(adm?'team':'inv','The City’s '+esc(s.arrived.month.split(' ')[0])+' report has arrived',adm?'reconcile it in Team and admin':'an admin needs to reconcile it',adm?'':'calm',false,0,l);
+      inv+=dl('inv','On a stand-in report',s.early?'early notices allowed; the rest is on hold':'notices, follow-ups and calls are on hold','calm',false,0,l)});
     if(st)inv+=tl('mail',both(l=>(st[l]||{}).needEmail||0),'Need a notice')+tl('mail',both(l=>(st[l]||{}).drafted||0),'Drafted, not sent');
     else if(HOME&&HOME.toEmail)inv+=tl('mail',both(l=>HOME.toEmail[l]||0),'Need a notice');
     // month-end steps: the ones about notices, replies and calls already have their own tile above
@@ -1950,7 +1993,7 @@ function renderGlance(){
   // the four cards
   const card=(go,name,big,line,body,badge)=>`<section class="gcard"><button class="gc-head" type="button" data-go="${go}"><b>${name}${badge?`<span class="hb-badge">${badge}</span>`:''}</b><span class="gc-big${/^[\d…–]/.test(big)?'':' word'}">${big}</span><span class="gc-line">${line}</span><span class="gc-open">Open</span></button><div class="gc-body">${body}</div></section>`;
   const invBody=LAKES.map((l,i)=>{const x=inv[i];if(!x.t)return '';
-    return `<div class="gc-lake"><span class="gc-ln">${lakeBadge(l)}Lake ${l}</span><b>${x.wait?'Waiting':x.d+' of '+x.t}</b><span class="bar${!x.wait&&x.d>=x.t?' full':''}"><i style="width:${x.wait?0:100*x.d/x.t}%"></i></span><small>${x.wait?'Waiting for the '+esc(mo)+' report':x.f+' with violations'+(x.r?` (${x.r} repeat)`:'')}</small></div>`}).join('')+`<p class="gl-links">${linkHtml}</p>`;
+    return `<div class="gc-lake"><span class="gc-ln">${lakeBadge(l)}Lake ${l}</span><b>${x.wait?'Waiting':x.d+' of '+x.t}</b><span class="bar${!x.wait&&x.d>=x.t?' full':''}"><i style="width:${x.wait?0:100*x.d/x.t}%"></i></span><small>${x.wait?'Waiting for the '+esc(mo)+' report':x.f+' with violations'+(x.r?` (${x.r} repeat)`:'')}${sinOf(l)?' · <b>stand-in report</b>':''}</small></div>`}).join('')+`<p class="gl-links">${linkHtml}</p>`;
   const ld=l=>!!H.lists[l],anyHub=LAKES.some(ld)||H.overdue||H.fix||H.missed,oldN=LAKES.map(l=>anyHub?Object.values(hbOldParts(l)).reduce((a,b)=>a+b,0):null);
   const rRows=[['Renter replies',LAKES.map(l=>ld(l)?hbNeeds(l):null),1],['City emails',LAKES.map(l=>ld(l)?hbCityNeeds(l):null),1],['Other emails',LAKES.map(l=>ld(l)?hbMiscNeeds(l):null),1],['Calls to make',LAKES.map(l=>H.overdue?hbCallsN(l):null),1],['Over a day',oldN,2]];
   const hubN=hbAction('Draper')+hbAction('Hefner'),oldT=sum(oldN);
@@ -1963,7 +2006,7 @@ function renderGlance(){
   const iv=LS.map(l=>inv[ix(l)]).filter(x=>x.t),act=iv.filter(x=>!x.wait);
   const ckLake=h&&/hefner/i.test(h.locName)?'Hefner':'Draper',ckL=F||ckLake,ckHas=h&&ckL===ckLake&&h.ready,ckOther=h&&ckL!==ckLake&&h.locs.some(x=>x.ready&&new RegExp(ckL,'i').test(x.name));
   const ckNow=ckHas?(!(h.shifts.open&&h.shifts.open.finished)?part('open'):!(h.shifts.close&&h.shifts.close.finished)?part('close'):'Done for today'):'';
-  $('#gcards').innerHTML=card('inv','Stall Inventory',act.length?sum(act.map(x=>x.d))+' of '+sum(act.map(x=>x.t)):iv.length?'Waiting':'–',act.length?'stalls checked':iv.length?'for the '+esc(mo)+' report':'',invBody)
+  $('#gcards').innerHTML=card('inv','Stall Inventory',act.length?sum(act.map(x=>x.d))+' of '+sum(act.map(x=>x.t)):iv.length?'Waiting':'–',act.length?'stalls checked'+(LS.some(sinOf)?' · stand-in':''):iv.length?'for the '+esc(mo)+' report':'',invBody)
     +card('mail','Violation Notices',st?String(need||noRep):'…',st?(need?'need a notice':'emailed, no reply')+(toCall?` · ${toCall} to call`:''):'Counting…',table(nRows))
     +card('hub','Replies &amp; Calls',anyHub?String(hubF):'…',anyHub?(oldF?`<span class="oldword">${oldF} over a day</span>`:hubF?'waiting':'nothing waiting'):'Checking…',table(rRows),hubN)
     +card('ck','Shift Checklists',h?(ckHas?ckNow:ckOther?'Open to see':'Posted list'):'…',h?lakeBadge(ckL)+' Lake '+ckL:'Checking…',ckBody);
@@ -1999,6 +2042,7 @@ function renderStats(){
   if(sum('calls'))next.push(`<span><b>${sum('calls')}</b> ${sum('calls')===1?'needs':'need'} a phone call (no email, or it bounced). <button class="btn small" type="button" id="gocalls">Calls to make</button></span>`);
   if(sum('remindPeople'))next.push(`<span><b>${sum('remindPeople')}</b> ${sum('remindPeople')===1?'renter is':'renters are'} due a follow-up. <button class="btn small" type="button" id="gofollow">Follow-ups due</button></span>`);
   if(sum('tests'))next.push(`<span class="muted">${sum('tests')} test stall${sum('tests')===1?' isn’t':'s aren’t'} counted here (first name TEST). Create drafts still drafts ${sum('tests')===1?'it':'them'}.</span>`);
+  lakes.filter(l=>S.lakes[l].standin).forEach(l=>next.push(`<span><b>${esc(S.lakes[l].standin)}</b></span>`));
   const errs=lakes.filter(l=>S.lakes[l].error).map(l=>`Lake ${l}: ${nice(S.lakes[l].error)}`);
   if(errs.length)next.push(`<span class="muted">Some numbers may be off. ${esc(errs.join(' '))}</span>`);
   if(next.length)html+=`<div class="next">${next.join('')}</div>`;
@@ -2012,12 +2056,13 @@ $('#mstats').addEventListener('click',e=>{
   if(e.target.id==='gofollow'){H.show='follow';openHub()}
 });
 /* ---------- start screen ---------- */
-const SETS=[['#s-lake','lake'],['#s-order','order'],['#s-default','def'],['#s-theme','theme'],['#s-cam','cam'],['#s-desk','desk']];
+const SETS=[['#s-lake','lake'],['#s-order','order'],['#s-default','def'],['#s-theme','theme'],['#s-cam','cam'],['#s-desk','desk'],['#s-stay','stay']];
 /** This person's sign-in link, and the same details put in the address bar so a bookmark or home-screen icon made now keeps them. */
 /** Puts the name (never the passcode) in the address bar, so a bookmark or home-screen icon made now remembers who it is. */
 function keepLink(){try{if(BOOT.url&&validName(SET.name))google.script.history.replace(null,{me:SET.name})}catch(e){}}
 function renderSettings(){
   $('#s-name').textContent=SET.name||'';
+  $('#s-stayrow').hidden=$('#s-stayhint').hidden=!ALLOW_STAY;
 
   SETS.forEach(([sel,k])=>document.querySelectorAll(sel+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===SET[k]))));
   const sum=HOME&&HOME.summaryDrafts!==undefined?(HOME.summaryDrafts?'on':'off'):'';
@@ -2073,6 +2118,7 @@ document.addEventListener('click',e=>{
   else if(k==='inv')loadHome(true);
   else if(k==='ck')$('#ckbtn').click();
   else if(k==='hub')$('#hubbtn').click();
+  else if(k==='team')$('#teambtn').click();
   else{if(lake&&lake!==H.lake){H.lake=lake;H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null}H.show=k;openHub()}   // todo, calls or follow: that tab, at the lake that has them
 });
 async function startScreen(){
@@ -2132,7 +2178,7 @@ $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').hidde
 
 /* ---------- violations need a photo ---------- */
 function needsPhoto(){const r=list[idx];return !!r&&form.status!=='X'&&form.codes.length>0&&photoCount(r)===0}
-function updNext(){const b=$('#next'),dec=decalNeeded(),need=!dec&&!!form.status&&needsPhoto();b.classList.toggle('wait',dec);b.classList.toggle('primary',!dec);b.textContent=dec?'Decal first':need?'Take the photo':(idx>=list.length-1?'Save':'Save and next')}
+function updNext(){const b=$('#next'),dec=decalNeeded(),rg=!dec&&regNeeded(),need=!dec&&!rg&&!!form.status&&needsPhoto();b.classList.toggle('wait',dec||rg);b.classList.toggle('primary',!dec&&!rg);b.textContent=dec?'Decal first':rg?'Registration first':need?'Take the photo':(idx>=list.length-1?'Save':'Save and next')}
 
 /* ---------- in-app camera: photos go from the app to Drive, nothing is saved in the phone's photos ---------- */
 let camStream=null,camShots=0;
@@ -2266,7 +2312,7 @@ function idleTouch(){idleLast=Date.now();const w=$('#idlewarn');if(!w.hidden)w.h
 ['pointerdown','keydown','wheel','touchstart','scroll','input'].forEach(ev=>window.addEventListener(ev,idleTouch,{passive:true,capture:true}));
 function idleCheck(){
   const w=$('#idlewarn');
-  if(!PASS){w.hidden=true;idleLast=Date.now();return}   // not signed in: nothing to do
+  if(!PASS||stayOn()){w.hidden=true;idleLast=Date.now();return}   // not signed in, or this device stays signed in: nothing to do
   const left=IDLE_MS-(Date.now()-idleLast);
   if(left<=0){
     if(queue.length){w.hidden=false;w.innerHTML='<b>Still uploading</b>This device will sign out once its photos and saves are in.';return}
@@ -2419,7 +2465,7 @@ function showLogin(){PASS='';ROLE='';signInStart()}
 async function signInStart(){
   if(!DEVPASS){pinStart('team');return}
   pinStart('team');$('.pin').classList.add('busy');pinBusy=true;$('#pintitle').textContent='One moment…';$('#pinsub').textContent='';
-  try{const r=await call('appCheck','~'+DEVPASS,DEV);PEOPLE=r.people||[];PINLEN=r.pinLen||4;TEAM=r.team||[];
+  try{const r=await call('appCheck','~'+DEVPASS,DEV);PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false;TEAM=r.team||[];
     const mine=PEOPLE.find(p=>samePerson(p.name,SET.name));
     if(mine&&mine.pin&&!signNote)pinStart('pin',mine.name);else showSignin()}   // a phone only one person uses goes straight to their PIN
   catch(e){if(/PASSCODE/.test(err(e))){DEVPASS='';store.set('ow-devpass','')}   // the team passcode changed: this device is set up again
@@ -2444,7 +2490,7 @@ async function checkPin(){
     if(k.mode==='team'){
       const r=await call('appCheck',withDev(typed),DEV);
       if(r.device&&r.device!==DEVPASS){DEVPASS=r.device;store.set('ow-devpass',DEVPASS)}
-      TEAMPIN=typed;PEOPLE=r.people||[];PINLEN=r.pinLen||4;TEAM=r.team||[];
+      TEAMPIN=typed;PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false;TEAM=r.team||[];
       if(k.guest)guestIn(k.guest);else showSignin();
     }else if(k.mode==='pin'){
       const r=await call('appProfSignIn',signPass(),k.name,typed);
@@ -2464,7 +2510,7 @@ async function checkPin(){
 }
 /** The names again, freshly loaded (after a reset, an Allow, or a refusal). */
 async function signInStartList(){
-  try{const r=await call('appCheck',signPass(),DEV);PEOPLE=r.people||[];PINLEN=r.pinLen||4}catch(e){}
+  try{const r=await call('appCheck',signPass(),DEV);PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false}catch(e){}
   showSignin();
 }
 $('#pinback').addEventListener('click',()=>{signNote='';signInStartList()});
@@ -2654,7 +2700,7 @@ function hbRenderAll(){hbRenderList();hbRenderThread()}
 function hbRenderList(){hbRenderTop();hbRenderRows();$('#hb-app').classList.toggle('reading',!!(H.openId||H.stall||H.call||H.fixr||H.mc))}
 function hbRenderTopRep(){const b=$('#hb-toprep');if(!b)return;const r=hbReport(H.lake);b.hidden=!r;if(r){b.textContent=`📊 Lake ${H.lake} report`;b.dataset.openrep=H.lake;b.title=r.name}}
 function hbRenderTop(){hbRenderTopRep();
-  $('#hb-lakes').innerHTML=['Draper','Hefner'].map(l=>{const n=hbAction(l);return `<button data-hl="${l}" aria-pressed="${l===H.lake}">Lake ${l}${n?`<span class="hb-badge">${n}</span>`:''}</button>`}).join('');
+  $('#hb-lakes').innerHTML=['Draper','Hefner'].map(l=>{const n=hbAction(l);return `<button data-hl="${l}" aria-pressed="${l===H.lake}">Lake ${l}${sinOf(l)?'<span class="sintag">stand-in</span>':''}${n?`<span class="hb-badge">${n}</span>`:''}</button>`}).join('');
   // Four tabs (2.7; eleven chips before). To do is everything waiting on staff, Calls is both phone lists, Follow up is
   // renters who haven't answered, and All mail is everything else, with its own small filters.
   H.show={needs:'todo',missed:'calls',remind:'follow',overdue:'follow'}[H.show]||H.show;   // the lists' names before 2.7
