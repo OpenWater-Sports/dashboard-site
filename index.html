@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"ba96a9cf81e5",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"52846727fb18",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -562,6 +562,18 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
 }
 @media (min-width:1000px){:root[data-theme="dark"] .tdband{background:var(--surface);color:var(--ink)}:root[data-theme="dark"] .tdband p{color:var(--muted)}:root[data-theme="dark"] .tdwave .f{fill:var(--surface)}}
 @media (min-width:1000px) and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tdband{background:var(--surface);color:var(--ink)}:root:not([data-theme="light"]) .tdband p{color:var(--muted)}:root:not([data-theme="light"]) .tdwave .f{fill:var(--surface)}}
+/* the second Send (2.16) */
+.sendsheet{position:fixed;inset:0;z-index:45;background:rgba(8,18,28,.55);display:flex;align-items:flex-end;justify-content:center}.sendsheet[hidden]{display:none}
+.ss-in{width:100%;max-width:560px;max-height:94vh;overflow-y:auto;background:var(--paper);border-radius:10px 10px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.ss-in b.ss-t{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px;margin:0 0 8px}
+.ss-conf{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 10px}.ss-conf td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}.ss-conf td:first-child{color:var(--muted);width:118px;padding-right:10px}
+.ss-warn{font-size:14.5px;margin:4px 0 14px;line-height:1.4}.ss-acts{display:flex;flex-direction:column;gap:8px}.ss-acts .btn{min-height:48px}
+@media (min-width:1000px){body.hasnav .sendsheet{left:232px}.sendsheet{align-items:center}.ss-in{border-radius:10px}}
+/* the end of the walk (2.16): a lake is walked and has notices to send */
+.ntw{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px 16px;margin:0 0 12px}
+.ntw-k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.ntw h3{margin:3px 0 4px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px;line-height:1.1}
+.ntw p{margin:0 0 10px;font-size:14px;color:var(--muted);line-height:1.4}.ntw .btn{width:100%;min-height:50px}
 .idlewarn{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;width:min(92vw,520px);background:var(--ink);color:var(--paper,#fff);border-radius:6px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:15px;line-height:1.4;text-align:center}
 .idlewarn b{display:block;font-size:16px;margin-bottom:2px}
 .monthcard{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--tag);border-radius:4px;padding:12px 14px;margin-top:6px}
@@ -891,24 +903,8 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
   </div></div>
 
   <!-- email renters -->
-  <div id="mail" hidden>
-    <div class="card">
-      <p style="margin-top:0" class="muted">Pick a lake, then either make Gmail drafts to review first, or send the emails right away. Every stall with violations that hasn’t been contacted gets one, with its photos attached. Draper emails come from the Lake Draper Gmail and Hefner emails from the Lake Hefner Gmail.</p>
-      <div class="set" style="margin-bottom:12px">Lake<div class="seg mini" id="m-lake"><button data-v="Draper">Draper</button><button data-v="Hefner">Hefner</button><button data-v="all">Both</button></div></div>
-      <p class="signer" id="signer"></p>
-      <div class="mstats" id="mstats" hidden></div>
-      <p class="signer" id="mailtodo" hidden></p>
-      <p class="muted" id="mailpending" hidden></p>
-      <p class="muted" id="autolog"></p>
-      <div class="row">
-        <button class="btn" id="preview">Preview</button>
-        <button class="btn primary" id="drafts">Create drafts</button>
-        <button class="btn danger" id="sendemails">Send emails</button>
-        <button class="btn" id="logsent">Log sent emails</button>
-      </div>
-      <pre class="out" id="out" hidden></pre>
-    </div>
-  </div>
+  <!-- Violation Notices (2.16): drawn by the Notices file, loaded the first time it opens -->
+  <div id="mail" hidden></div>
 
   <!-- email signature -->
   <div id="sig" hidden>
@@ -980,8 +976,8 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
       <li>Unrented stall with a boat or trailer in it? Tap <b>+ Trespasser</b>.</li>
       <li>Saved stalls and photos wait safely on the phone until they reach Drive, even with no signal. They go into the report by themselves every few minutes. Don’t edit the report by hand while someone is walking.</li>
       <li><b>Replies &amp; Calls</b> shows each lake’s inbox: renters’ replies (linked to their stall), mail from the City, and emails that couldn’t be delivered. The <b>To do</b> tab lists everything waiting on us; Calls, Follow up and All mail hold the rest. Pick a response or write your own; replies go out from the lake’s address, signed with your name. Anything waiting on us for a day or more gets a red “Over a day” tag. After a new month’s report appears, last month’s past-deadline stalls stay on Past deadline, marked as not needing follow-up: the new walk rechecks them and the new notice follows up. It updates by itself every minute, so it can stay open.</li>
-      <li><b>Violation Notices</b>: pick a lake, then <b>Create drafts</b> to review them in Gmail first, or <b>Send emails</b> to send them now. Send emails sends drafts you’ve already reviewed first and asks you to type SEND before anything goes out. Both run in the background, so you can close the app while they finish. Sent emails are logged in the report by themselves.</li>
-      <li><b>Follow-ups due</b> (in Replies &amp; Calls, on each lake’s Follow up tab) lists renters who haven’t written back, been reached by phone, or fixed anything within 10 days of their notice. <b>Send follow-ups</b> sends each one a short reminder as a reply to their notice, with the same deadline, after you type SEND. Each renter gets one at most, and it’s logged in the report.</li>
+      <li><b>Violation Notices</b>: one row per lake. <b>Review and send</b> lists every email that would go out, stall by stall; switch off any you want to hold this month and read any email first. <b>Send</b> then shows what’s about to go, and a second <b>Send</b> sends them. Sending runs in the background, so you can close the app while it finishes. Sent emails are logged in the report by themselves.</li>
+      <li><b>Follow-ups due</b> (in Replies &amp; Calls, on each lake’s Follow up tab) lists renters who haven’t written back, been reached by phone, or fixed anything within 10 days of their notice. <b>Send follow-ups</b> shows who gets one, and a second <b>Send</b> sends each a short reminder as a reply to their notice, with the same deadline. Each renter gets one at most, and it’s logged in the report.</li>
     </ol>
   </div></div>
 
@@ -1028,6 +1024,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
       <div id="monthline"></div>
       <div id="sinline"></div>
       <div class="presence" id="homewho" hidden></div>
+      <div id="ntwalk"></div>
       <div class="h2">Walk a section</div>
       <div class="sections" id="sections"></div>
     </div>
@@ -1138,6 +1135,8 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
 </div>
 
 <div id="splash" aria-hidden="true" hidden></div>
+<!-- the second Send (2.16): what is about to go out, then Send or Back. Violation Notices and Follow-ups due share it. -->
+<div class="sendsheet" id="sendsheet" hidden><div class="ss-in"></div></div>
 <div class="footer" id="footer" hidden>
   <div class="saving" id="saving"></div>
   <div class="in">
@@ -1178,7 +1177,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.15.2',APP_UPDATED='Dec 2, 2026';
+const APP_VERSION='2.16',APP_UPDATED='Dec 2, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1284,7 +1283,7 @@ const sinLakes=()=>['Draper','Hefner'].filter(sinOf);
 /** One sentence per lake on a stand-in, for the sections screen. */
 function sinNotes(){return sinLakes().map(l=>{const s=sinOf(l);return `<p class="sinnote"><b>Lake ${l} is on a stand-in report</b> for ${esc(s.month.split(' ')[0])}, made from ${esc(s.from||'last month’s report')}. ${s.early?'Early notices are allowed for boats whose registration was confirmed; its other notices, follow-ups and calls are on hold.':'Its notices, follow-ups and calls are on hold.'} ${s.closed?'':s.arrived?`<b>The City’s ${esc(s.arrived.month.split(' ')[0])} report has arrived</b>; the app keeps using the stand-in until an admin reconciles it.`:'The City’s report hasn’t arrived yet.'}</p>`}).join('')+['Draper','Hefner'].filter(newerOf).map(l=>`<p class="sinnote"><b>A newer version of the City’s report has arrived for Lake ${l}</b> (${esc(newerOf(l).arrived.name)}). The app keeps using ${esc(newerOf(l).name)}, and Lake ${l}’s notices, follow-ups and calls are on hold, until an admin reconciles it.</p>`).join('')}
 function renderHome(){
-  renderPending();$('#sinline').innerHTML=sinNotes();
+  renderPending();$('#sinline').innerHTML=sinNotes();$('#ntwalk').innerHTML=ntWalkCards();
   if(HOME.sections.length){
     $('#sectionsbox').hidden=false;
     const w=HOME.waiting||{},wl=Object.keys(w),mo=HOME.month.split(' ')[0];
@@ -1690,121 +1689,43 @@ $('#sections').addEventListener('click',e=>{const b=e.target.closest('.sec');if(
 window.addEventListener('beforeunload',e=>{if(!OB.db&&queue.length){e.preventDefault();e.returnValue=''}});
 window.addEventListener('online',()=>{queue.forEach(j=>{if(j.state!=='failed')j.wait=0});pump()});
 
-/* ---------- email renters ---------- */
-function mailLakes(){return MAILLAKE==='all'?['Draper','Hefner']:[MAILLAKE]}
-function renderMailLake(){document.querySelectorAll('#m-lake button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===MAILLAKE)))}
-$('#m-lake').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAILLAKE=b.dataset.v;renderMailLake()});
-/** Runs one server call per lake, one after another, so each lake gets Google's full time limit. */
-async function outreach(fn,label,btn,argsFor){
-  const o=$('#out'),lakes=mailLakes(),parts=[];o.hidden=false;btn.disabled=true;
-  try{
-    for(const l of lakes){
-      o.textContent=(parts.length?parts.join('\n\n')+'\n\n':'')+label+(lakes.length>1?' (Lake '+l+')':'')+'…';
-      let t;try{t=await call(fn,PASS,...argsFor(l))}catch(e){t='Didn’t finish: '+err(e)}
-      parts.push(lakes.length>1&&fn!=='appLogSent'?'LAKE '+l.toUpperCase()+'\n'+t:t);
-    }
-    o.textContent=parts.join('\n\n');
-  }finally{btn.disabled=false}
+/* ---------- Violation Notices (2.16): its screen and review are in the Notices file, loaded the first time they open ---------- */
+async function ntLoad(){
+  if(typeof ntOpen==='function')return true;
+  try{const html=ckUnpack(await call('appNoticesUi',PASS)),box=document.createElement('div');box.innerHTML=html;
+    const scripts=[...box.querySelectorAll('script')];scripts.forEach(x=>x.remove());[...box.childNodes].forEach(n=>document.head.appendChild(n));
+    scripts.forEach(x=>{const el=document.createElement('script');el.textContent=x.textContent;document.body.appendChild(el)});return typeof ntOpen==='function'}
+  catch(e){if(/PASSCODE/.test(err(e))){showLogin();return false}$('#mail').innerHTML='<p class="msg">Violation Notices didn’t open: '+esc(err(e))+'</p>';return false}
 }
-$('#preview').addEventListener('click',e=>outreach('appPreviewDrafts','Checking what would be drafted',e.currentTarget,l=>[SET.name,l]));
-$('#drafts').addEventListener('click',()=>{
-  if(!(SET.name||'').trim()){const o=$('#out');o.hidden=false;o.textContent='Sign in with your name first. It signs every email.';return}
-  if(!confirm(`Create Gmail drafts for ${MAILLAKE==='all'?'both lakes':'Lake '+MAILLAKE}? Every stall with violations that hasn’t been contacted gets one.`))return;
-  startJobs('draft',mailLakes());
-});
-$('#logsent').addEventListener('click',e=>outreach('appLogSent','Checking the Sent folder',e.currentTarget,l=>[l]).then(()=>loadStats(true)));
-
-/** Send emails: counts first, shows exactly what would go out, and only sends after you type SEND. */
-$('#sendemails').addEventListener('click',async e=>{
-  const btn=e.currentTarget,o=$('#out'),lakes=mailLakes(),counts=[];
-  if(!(SET.name||'').trim()){o.hidden=false;o.textContent='Sign in with your name first. It signs every email.';return}
-  o.hidden=false;btn.disabled=true;
-  try{for(const l of lakes){o.textContent='Counting what would be sent'+(lakes.length>1?' (Lake '+l+')':'')+'…';counts.push([l,await call('appSendCount',PASS,SET.name,l)])}}
-  catch(x){o.textContent='Couldn’t count the emails, so nothing was sent: '+err(x);btn.disabled=false;return}
-  finally{btn.disabled=false}
-  const n=c=>c.drafts+c.fresh;
-  const lines=counts.map(([l,c])=>`Lake ${l}: ${n(c)} email${n(c)===1?'':'s'} (${c.drafts} already in Drafts, ${c.fresh} new)${n(c)>c.quota?`. Gmail allows only ${c.quota} more today, so the rest wait until tomorrow`:''}`);
-  const left=counts.filter(([,c])=>c.left.length).map(([l,c])=>`Lake ${l} drafts that won’t be sent:\n  ${c.left.join('\n  ')}`);
-  const total=counts.reduce((a,[,c])=>a+n(c),0);
-  o.textContent=lines.join('\n')+(left.length?'\n\n'+left.join('\n\n'):'');
-  if(!total){o.textContent+='\n\nNothing to send. Every stall with violations has already been contacted or emailed.';return}
-  const typed=prompt(`${lines.join('\n')}\n\nThese go straight to renters and can’t be unsent. Type SEND to send ${total} email${total===1?'':'s'}.`);
-  if(String(typed||'').trim().toUpperCase()!=='SEND'){o.textContent+='\n\nNot sent.';return}
-  startJobs('send',counts.filter(([,c])=>n(c)>0).map(([l])=>l));   // only the lakes that have something to send
-});
-
-/* ---------- drafting and sending run in the background; the app just shows progress ---------- */
-// Starting takes a couple of seconds. Google then works through the batch in parts until it's done,
-// even if this screen or the app is closed. Reopening Email renters picks the progress back up.
-const JOBS={};let pollLakes=[],pollTimer=null,fresh={},logged={};
-const running=j=>!!j&&(j.state==='queued'||j.state==='running');
-function jobLine(l,j){
-  if(!j)return `Lake ${l}: checking…`;
-  const what=j.mode==='send'?'emails sent':'drafts made',prog=j.total!=null?`${j.done} of ${j.total}`:`${j.done||0}`;
-  if(j.state==='queued')return `Lake ${l}: starting (this can take up to a minute)…`;
-  if(j.state==='running')return `Lake ${l}: ${j.mode==='send'?'sending':'making drafts'}… ${prog}`;
-  if(j.state==='stuck')return `Lake ${l}: stopped unexpectedly after ${j.done||0} ${what}. Tap ${j.mode==='send'?'Send emails':'Create drafts'} again to finish the rest. Nothing is sent twice.`;
-  if(j.state==='error')return `Lake ${l}: didn’t finish. ${j.error||''}`;
-  const early=j.stopped&&!/time limit/.test(j.stopped)?` Stopped early because of ${j.stopped}; tap ${j.mode==='send'?'Send emails':'Create drafts'} again tomorrow for the rest.`:'';
-  return `Lake ${l}: done, ${j.done} ${what}.${early}`;
+/** Opens Violation Notices: its summary, or (lake given) straight into that lake's review. */
+async function openNotices(lake){
+  show('mail');if(typeof ntOpen!=='function')$('#mail').innerHTML='<p class="muted">Opening Violation Notices…</p>';
+  if(await ntLoad())ntOpen(lake);
+  if(!H.lists.Draper||!H.lists.Hefner)hubBadge();
 }
-function renderJobs(){
-  if(!pollLakes.length)return;
-  const o=$('#out'),parts=[pollLakes.map(l=>jobLine(l,JOBS[l])).join('\n')];
-  pollLakes.forEach(l=>{const j=JOBS[l];if(fresh[l]&&j&&j.state==='done'&&j.summary)parts.push(`LAKE ${l.toUpperCase()}\n${j.summary}`);if(typeof logged[l]==='string')parts.push(logged[l])});
-  o.hidden=false;o.textContent=parts.join('\n\n');
-  const busy=pollLakes.some(l=>running(JOBS[l])),noName=!(SET.name||'').trim();
-  $('#drafts').disabled=busy||noName;$('#sendemails').disabled=busy||noName;
+$('#mailbtn').addEventListener('click',()=>openNotices());
+/**
+ * The second Send (2.16), in place of typing SEND: a sheet with what's about to go out (o.title, o.rows [[label, html]],
+ * o.warn html, o.go button text). Resolves true for Send, false for Back. Notices and Follow-ups due share it.
+ */
+function sendSheet(o){
+  const s=$('#sendsheet');s.querySelector('.ss-in').innerHTML=`<b class="ss-t">${esc(o.title)}</b><table class="ss-conf">${o.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td></tr>`).join('')}</table><p class="ss-warn">${o.warn}</p><p class="ss-warn ss-prog" hidden></p><div class="ss-acts"><button class="btn primary" type="button" data-ss="go">${esc(o.go)}</button><button class="btn" type="button" data-ss="back">${esc(o.back||'Back')}</button></div>`;
+  s.hidden=false;
+  return new Promise(res=>{s.onclick=e=>{const b=e.target.closest('[data-ss]');if(!b&&e.target!==s)return;s.onclick=null;const go=!!b&&b.dataset.ss==='go';if(!go)s.hidden=true;res(go)}});
 }
-async function pollJobs(){
-  clearTimeout(pollTimer);if($('#mail').hidden||!pollLakes.length)return;
-  for(const l of pollLakes){
-    try{
-      JOBS[l]=await call('appEmailStatus',PASS,l);
-      const j=JOBS[l];
-      if(fresh[l]&&j&&j.state==='done'&&j.mode==='send'&&!logged[l]){   // log the sent emails in the report right away
-        logged[l]=true;
-        call('appLogSent',PASS,l).then(t=>{logged[l]=t;renderJobs()}).catch(()=>{logged[l]=`Lake ${l}: the sent emails will be logged in the report within 30 minutes.`;renderJobs()});
-      }
-    }catch(e){/* no signal for a moment: try again on the next check */}
-  }
-  renderJobs();
-  if(pollLakes.some(l=>running(JOBS[l])))pollTimer=setTimeout(pollJobs,5000);
-  else if(!statsAfterJob){statsAfterJob=true;setTimeout(()=>loadStats(true),4000)}   // the batch finished: update the numbers
+/** Progress in the sheet after Send (its buttons go); sendSheetClose() takes it away. */
+function sendSheetSay(t){const s=$('#sendsheet'),p=s.querySelector('.ss-prog'),a=s.querySelector('.ss-acts');if(a)a.hidden=true;if(p){p.hidden=false;p.textContent=t}}
+function sendSheetClose(){$('#sendsheet').hidden=true}
+/** Stall Inventory's sections screen: a card for each lake that's walked and has notices to send (not held, not sent). */
+function ntWalkCards(){
+  const st=STATS&&STATS.lakes;if(!st||!HOME||!HOME.sections)return '';
+  return ['Draper','Hefner'].filter(l=>SET.lake==='all'||!SET.lake||SET.lake===l).map(l=>{
+    const x=HOME.sections.filter(y=>y.lake===l),s=st[l]||{},n=(s.needEmail||0)+(s.drafted||0);
+    if(!x.length||x.some(y=>y.waiting||y.done<y.total)||!n||s.blocked)return '';
+    const nl=s.needList||[],list=nl.map(i=>esc(i.key)+' '+esc(i.what)).join(' · ')+(nl.length&&n>nl.length?' · and '+(n-nl.length)+' more':'');
+    return `<section class="ntw"><div class="ntw-k">Lake ${l} is walked</div><h3>${n} stall${n===1?' needs':'s need'} a notice</h3>${list?`<p>${list}</p>`:''}<button class="btn primary" type="button" data-ntw="${l}">Review and send</button></section>`}).join('');
 }
-async function startJobs(mode,lakes){
-  pollLakes=lakes;fresh={};logged={};statsAfterJob=false;lakes.forEach(l=>{fresh[l]=true;JOBS[l]=null});renderJobs();
-  for(const l of lakes){try{JOBS[l]=await call('appStartEmails',PASS,SET.name,l,mode)}catch(e){JOBS[l]={state:'error',mode,error:err(e)}}renderJobs()}
-  pollTimer=setTimeout(pollJobs,4000);
-}
-/** When Email renters opens: shows anything still running, or finished in the last two hours. */
-async function checkJobs(){
-  const lakes=['Draper','Hefner'],got={};
-  for(const l of lakes){try{got[l]=await call('appEmailStatus',PASS,l)}catch(e){}}
-  if($('#mail').hidden||pollLakes.some(l=>running(JOBS[l])))return;
-  const recent=lakes.filter(l=>{const j=got[l];return j&&(running(j)||j.state==='stuck'||Date.now()-(j.finished||j.updated||0)<2*3600*1000)});
-  if(!recent.length)return;
-  pollLakes=recent;fresh={};logged={};recent.forEach(l=>{JOBS[l]=got[l]});renderJobs();
-  if(recent.some(l=>running(JOBS[l])))pollTimer=setTimeout(pollJobs,5000);
-}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#mail').hidden&&pollLakes.some(l=>running(JOBS[l])))pollJobs()});
-function renderSigner(){
-  const n=(SET.name||'').trim(),el=$('#signer');
-  el.innerHTML=n?`Emails will be signed by <b>${esc(n)}</b>.`:`<b>Sign in with your name before creating drafts.</b> <button class="btn small" id="gosettings" type="button">Sign in</button>`;
-  el.classList.toggle('need',!n);$('#drafts').disabled=!n;$('#sendemails').disabled=!n;
-}
-$('#signer').addEventListener('click',e=>{if(e.target.id==='gosettings')showSignin()});
-$('#mailbtn').addEventListener('click',()=>{
-  show('mail');MAILLAKE=SET.lake||'all';renderMailLake();renderSigner();if(STATS)renderStats();loadStats(true);
-  if(!H.lists.Draper||!H.lists.Hefner)hubBadge().then(()=>{if(STATS&&!$('#mail').hidden)renderStats()});
-  if(!pollLakes.some(l=>running(JOBS[l]))){$('#out').hidden=true;pollLakes=[]}
-  checkJobs();
-  const n=HOME&&HOME.pending;$('#mailpending').hidden=!n;
-  if(n)$('#mailpending').textContent=`${n} saved stall${n===1?' isn’t':'s aren’t'} in the report yet. They’ll be copied in before any drafts are made.`;
-  const a=HOME&&HOME.autoLog;
-  $('#autolog').textContent='Sent emails are logged in the report by themselves every 30 minutes, 7 AM to 9 PM, as the date with N, which changes to Y once the renter writes back.'
-    +(a?` Last check: ${fmtAt(a.at)}${a.n?`, ${a.n} stall${a.n===1?'':'s'} logged`:''}.${a.note?' '+nice(a.note):''}`:'');
-});
+$('#home').addEventListener('click',e=>{const b=e.target.closest('[data-ntw]');if(b)openNotices(b.dataset.ntw)});
 
 /**
  * The start-of-month checklist: shown from the 20th, until next month's reports are in Drive and the app moves on.
@@ -2078,44 +1999,16 @@ async function loadStats(force){
   try{return await loadStats_(force)}finally{if(STATS&&H.badgeDone)snapSave()}
 }
 async function loadStats_(force){
-  if(statsBusy)return;statsBusy=true;const el=$('#mstats');
-  if(!STATS){el.hidden=false;el.innerHTML='<div class="next muted">Counting this month’s stalls…</div>'}
-  try{STATS=await call('appEmailStats',PASS,!!force);renderStats()}
-  catch(e){if(!STATS){el.innerHTML=`<div class="next muted">Couldn’t load the numbers: ${esc(err(e))}</div>`}}
+  if(statsBusy)return;statsBusy=true;
+  try{STATS=await call('appEmailStats',PASS,!!force);renderStats()}catch(e){/* the screens keep the last numbers */}
   finally{statsBusy=false}
 }
+/** New numbers: Today, Violation Notices' summary and the walk-end card catch up. */
 function renderStats(){
-  const S=STATS,el=$('#mstats');if(!S)return;
-  const lakes=Object.keys(S.lakes),v=(l,k)=>(S.lakes[l]||{})[k]||0,sum=k=>lakes.reduce((a,l)=>a+v(l,k),0);
-  const replies=l=>H.lists[l]?hbNeeds(l):null;
-  // Each stall is counted once, in the step it's at. Rows that are zero for every lake are left out, except the main three.
-  const rows=[['violations','Stalls with violations',0,1],['needEmail','Still need an email',1,1],['drafted','Drafted, not sent yet',1,0],['sentNotLogged','Sent, not logged yet',1,0],
-    ['calls','Need a phone call',1,0],['callsHeld','Phone call paused',0,0],['awaiting','Emailed, no reply yet',0,1],['remindDue','  Follow-up due',1,0],['reminded','  Follow-up sent',0,0],['replied','Replied or reached',0,1],['fixed','Marked fixed',0,0],['repeat','Also flagged last month',0,0]].filter(r=>r[3]||sum(r[0]));
-  const td=(n,act)=>`<td class="${act&&n?'act':''}">${n}</td>`;
-  let html=`<table><thead><tr><th>${esc(S.month)}</th>${lakes.map(l=>`<th>${esc(l)}</th>`).join('')}${lakes.length>1?'<th>Total</th>':''}</tr></thead><tbody>`
-    +rows.map(([k,label,act])=>`<tr class="${k==='violations'?'total':''}"><td${/^ /.test(label)?' style="padding-left:24px"':''}>${label.trim()}</td>${lakes.map(l=>td(v(l,k),act)).join('')}${lakes.length>1?td(sum(k),act):''}</tr>`).join('');
-  if(lakes.every(l=>replies(l)!=null)){const r=lakes.map(replies),t=r.reduce((a,b)=>a+b,0);html+=`<tr><td>Replies to answer</td>${r.map(n=>td(n,1)).join('')}${lakes.length>1?td(t,1):''}</tr>`}
-  html+='</tbody></table>';
-  const next=[];
-  if(sum('needEmail'))next.push(`<span><b>${sum('needEmail')}</b> stall${sum('needEmail')===1?' still needs':'s still need'} an email: use Create drafts or Send emails below.</span>`);
-  if(sum('drafted'))next.push(`<span><b>${sum('drafted')}</b> ${sum('drafted')===1?'is':'are'} drafted in Gmail and not sent yet. Send emails sends ${sum('drafted')===1?'it':'them'}.</span>`);
-  if(sum('sentNotLogged'))next.push(`<span><b>${sum('sentNotLogged')}</b> sent but not in the report yet: tap Log sent emails, or wait up to 30 minutes.</span>`);
-  if(sum('calls'))next.push(`<span><b>${sum('calls')}</b> ${sum('calls')===1?'needs':'need'} a phone call (no email, or it bounced). <button class="btn small" type="button" id="gocalls">Calls to make</button></span>`);
-  if(sum('remindPeople'))next.push(`<span><b>${sum('remindPeople')}</b> ${sum('remindPeople')===1?'renter is':'renters are'} due a follow-up. <button class="btn small" type="button" id="gofollow">Follow-ups due</button></span>`);
-  if(sum('tests'))next.push(`<span class="muted">${sum('tests')} test stall${sum('tests')===1?' isn’t':'s aren’t'} counted here (first name TEST). Create drafts still drafts ${sum('tests')===1?'it':'them'}.</span>`);
-  lakes.filter(l=>S.lakes[l].standin).forEach(l=>next.push(`<span><b>${esc(S.lakes[l].standin)}</b></span>`));
-  const errs=lakes.filter(l=>S.lakes[l].error).map(l=>`Lake ${l}: ${nice(S.lakes[l].error)}`);
-  if(errs.length)next.push(`<span class="muted">Some numbers may be off. ${esc(errs.join(' '))}</span>`);
-  if(next.length)html+=`<div class="next">${next.join('')}</div>`;
-  html+=`<div class="foot"><span>Updated ${new Date(S.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}. Saved stalls count once they’re in the report.</span><button type="button" id="statsrefresh">Refresh</button></div>`;
-  el.hidden=false;el.innerHTML=html;$('#mailtodo').hidden=true;
   renderMods();
+  if(typeof ntRender==='function'&&!$('#mail').hidden)ntRender();
+  if(!$('#home').hidden&&HOME&&HOME.sections)$('#ntwalk').innerHTML=ntWalkCards();
 }
-$('#mstats').addEventListener('click',e=>{
-  if(e.target.id==='statsrefresh')loadStats(true);
-  if(e.target.id==='gocalls'){H.show='calls';openHub();if(!H.overdue)hbLoadOverdue(false)}
-  if(e.target.id==='gofollow'){H.show='follow';openHub()}
-});
 /* ---------- start screen ---------- */
 const SETS=[['#s-lake','lake'],['#s-order','order'],['#s-default','def'],['#s-theme','theme'],['#s-cam','cam'],['#s-desk','desk'],['#s-stay','stay']];
 /** This person's sign-in link, and the same details put in the address bar so a bookmark or home-screen icon made now keeps them. */
@@ -2924,19 +2817,21 @@ async function hbRemindPreview(){
   try{H.rmOut=(await call('appReminders',PASS,SET.name,l)).text}catch(x){H.rmOut='Couldn’t get the preview: '+err(x)}
   if(H.show==='follow'&&H.lake===l)hbRenderRows();
 }
-/** Counts first, shows who'd get one, and only sends after you type SEND. One lake at a time (the one on screen). */
+/** Counts first, shows who'd get one, then the second Send (2.16: no more typing SEND). One lake at a time (the one on screen). The count's token goes with the send, so a list that changed since sends nothing. */
 async function hbRemindSend(){
   const l=H.lake;H.rmOutLake=l;
   if(!(SET.name||'').trim()){H.rmOut='Sign in with your name first. It signs every follow-up.';hbRenderRows();return}
-  if(typeof pollLakes!=='undefined'&&pollLakes.some(x=>running(JOBS[x]))){H.rmOut='Violation emails are still being made or sent. Send follow-ups once that’s done.';hbRenderRows();return}
   H.rmSending=true;H.rmOut='Checking who’s due a follow-up…';hbRenderRows();
   let c;try{c=await call('appReminders',PASS,SET.name,l)}catch(x){H.rmSending=false;H.rmOut='Couldn’t check, so nothing was sent: '+err(x);hbRenderRows();return}
   H.rmOut=c.text;H.rmSending=false;hbRenderRows();
   if(!c.n)return;
-  const typed=prompt(`Lake ${l}: ${c.n} follow-up${c.n===1?'':'s'} (${c.stalls} stall${c.stalls===1?'':'s'}).\n\nThese go straight to renters and can’t be unsent. Type SEND to send ${c.n} follow-up${c.n===1?'':'s'}.`);
-  if(String(typed||'').trim().toUpperCase()!=='SEND'){H.rmOut+='\n\nNot sent.';hbRenderRows();return}
+  const go=await sendSheet({title:`Send ${c.n} follow-up${c.n===1?'':'s'}?`,go:`Send ${c.n} follow-up${c.n===1?'':'s'}`,
+    rows:[['From',esc(HB_LAKE[l].email)],['Signed',esc(SET.name)],['To',`${c.n} renter${c.n===1?'':'s'}, ${c.stalls} stall${c.stalls===1?'':'s'}`],['Deadline','each notice’s own deadline']],
+    warn:'Follow-ups can’t be unsent. They’re logged in the report as soon as they go.'});
+  if(!go){H.rmOut+='\n\nNot sent.';hbRenderRows();return}
+  sendSheetClose();
   H.rmSending=true;H.rmOut=`Lake ${l}: sending ${c.n} follow-up${c.n===1?'':'s'}… (about a second each; keep the app open)`;hbRenderRows();
-  try{H.rmOut=await call('appSendReminders',PASS,SET.name,l)}catch(x){H.rmOut=`Lake ${l}: didn’t finish. ${err(x)} Tap Send follow-ups again; nobody gets two.`}
+  try{H.rmOut=await call('appSendReminders',PASS,SET.name,l,c.token)}catch(x){const m=err(x);H.rmOut=/^CHANGED: /.test(m)?`Lake ${l}: nothing was sent. ${m.replace(/^CHANGED: /,'')}`:`Lake ${l}: didn’t finish. ${m} Tap Send follow-ups again; nobody gets two.`}
   finally{H.rmSending=false;delete H.remind[l];hbLoadRemind(l,true);loadStats(true);hbRenderRows()}
 }
 $('#hub').addEventListener('click',e=>{
