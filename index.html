@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"af4d1526c96c",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"45306f9f4b0d",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -33,6 +33,9 @@ window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakV
   /** Network trouble reads like Google's own ("NetworkError: Connection failure..."), so the page's isNetErr() spots it
    *  and the outbox keeps the item for later instead of showing it as a real error. */
   function netErr(why) { var e = new Error('NetworkError: Connection failure (' + (why || 'no answer') + ')'); e.owNet = true; return e; }
+  /** 2.19.1: the internet works but Google answered with an error (or not at all). Still reads as "no signal" to the page, and
+   *  owServer lets the outbox count these: after 3 in a row it sets the item aside and sends the rest. */
+  function srvErr(why) { var e = netErr(why); e.owServer = true; return e; }
   function realErr(msg) { var e = new Error(msg); e.name = 'ScriptError'; return e; }
 
   // Google stops any call after 6 minutes, so past 7 nothing is still running there. Without this, a request that hangs
@@ -43,7 +46,7 @@ window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakV
   function pageErr(t) {
     var words = String(t || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
     if (/maximum execution time/i.test(words)) return realErr('Google stopped this because it took too long. Try again.');
-    return netErr('the server is unavailable right now' + (words ? '; Google said: ' + words : ''));
+    return srvErr('the server is unavailable right now' + (words ? '; Google said: ' + words : ''));
   }
 
   /** Runs one server function. quiet = nobody waits for the answer (like the "I'm leaving" ping on close). */
@@ -55,7 +58,7 @@ window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakV
     var timer = ac ? setTimeout(function () { late = true; ac.abort(); }, S.timeout || TIMEOUT) : null;
     if (ac) opts.signal = ac.signal;
     return fetch(S.api, opts).then(function (res) {
-      if (!res.ok) throw netErr('the server answered ' + res.status);
+      if (!res.ok) throw srvErr('the server answered ' + res.status);
       return res.text();
     }).then(function (t) {
       clearTimeout(timer);
@@ -66,7 +69,7 @@ window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakV
     }, function (e) {
       // The request never got there, was cut off partway through the answer, or timed out: all "no signal" to the page.
       clearTimeout(timer);
-      throw e && e.owNet ? e : netErr(late ? 'timed out' : (e && e.message) || String(e));
+      throw e && e.owNet ? e : late ? srvErr('Google didn’t answer within 7 minutes') : netErr((e && e.message) || String(e));
     });
   }
 
@@ -731,6 +734,7 @@ body.hubwide .wrap{max-width:1180px}
 .hb-sig .l .nm{color:#3D7E8F;font-weight:bold;font-size:12px}.hb-sig .l .b{font-weight:bold}.hb-sig .l .gap{margin-top:4px}.hb-sig .l .em{text-transform:none}
 details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--teal)}
 .hb-status{font-size:14px;color:var(--muted)}.hb-status.err{color:var(--warn)}
+.owwait{display:block;margin:10px auto 0;font-weight:600}.owfoot{width:100%;margin:0;border:0;background:transparent;color:var(--ink);text-decoration:underline;font:inherit;font-size:13.5px;padding:2px 0 6px;cursor:pointer}
 .hb-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:4px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);z-index:50}
 .hb-card{padding:12px;display:flex;flex-direction:column;gap:10px}
 .hb-fxpics{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.hb-fxpics button{padding:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;width:110px;height:110px;cursor:zoom-in;background:var(--well)}.hb-fxpics img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1056,6 +1060,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
     <p class="msg" id="signinmsg"></p>
     <button class="btn primary" id="signinbtn">Continue</button>
     <div id="signask" hidden></div>
+    <button class="btn owwait" id="owwait2" type="button" hidden style="margin-top:10px"></button>
   </div>
 
   <!-- passcode -->
@@ -1073,6 +1078,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
         <span></span><button type="button" data-d="0">0</button><button type="button" class="pin-del" id="pindel" aria-label="Delete">⌫</button>
       </div>
       <button class="signout pin-back" id="pinback" type="button" hidden>Not you? Pick another name</button>
+      <button class="signout pin-back owwait" id="owwait1" type="button" hidden></button>
       <p class="appver"></p>
     </div>
   </div>
@@ -1200,10 +1206,18 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
 </div>
 
 <div id="splash" aria-hidden="true" hidden></div>
+<div class="sheet" id="owcopy" hidden><div class="sheetin">
+  <div class="sheethead"><b>What’s waiting on this phone</b><button class="btn small" id="owclose" type="button">Close</button></div>
+  <p class="muted" style="margin:0 0 8px;font-size:14px">Send this to Tyler as a backup. Nothing is removed from the phone, and it all keeps trying to send.</p>
+  <textarea class="field" id="owtext" readonly rows="10" style="width:100%;box-sizing:border-box;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" id="owshare" type="button">Share…</button><button class="btn" id="owcopybtn" type="button">Copy</button></div>
+  <p class="msg" id="owmsg"></p>
+</div></div>
 <!-- the second Send (2.16): what is about to go out, then Send or Back. Violation Notices and Follow-ups due share it. -->
 <div class="sendsheet" id="sendsheet" hidden><div class="ss-in"></div></div>
 <div class="footer" id="footer" hidden>
   <div class="saving" id="saving"></div>
+  <button class="owwait owfoot" id="owwait3" type="button" hidden></button>
   <div class="in">
     <button class="btn" id="prev">Back</button>
     <button class="btn" id="skip">Next</button>
@@ -1247,7 +1261,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.19',APP_UPDATED='Dec 3, 2026';
+const APP_VERSION='2.19.1',APP_UPDATED='Dec 3, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1631,8 +1645,12 @@ async function pump(){
     }catch(e){
       if(/PASSCODE/.test(err(e))){curJob=null;busy=false;showLogin();return}
       j.tries=(j.tries||0)+1;
+      // 2.19.1: Google answered with an error (or didn't answer) while this phone has internet: after 3 in a row the item is
+      // set aside, kept on this phone, and everything behind it goes on. Tapping the saving bar tries it again.
+      const refused=!!(e&&e.owServer)&&navigator.onLine!==false;j.refused=refused?(j.refused||0)+1:0;
+      if(refused&&j.refused>=3){j.state='failed';j.aside=true;j.error='Google kept refusing it ('+err(e).replace(/^NetworkError: Connection failure \(|\)$/g,'')+')';jobFailed(j)}
       // No signal: keep trying, waiting longer each time. A real error: try 3 times, then wait for someone to tap retry.
-      if(!isNetErr(e)&&j.tries>=3){j.state='failed';j.error=err(e);jobFailed(j)}
+      else if(!isNetErr(e)&&j.tries>=3){j.state='failed';j.error=err(e);jobFailed(j)}
       else j.wait=Date.now()+Math.min(60000,2000*2**Math.min(j.tries,5));
       await obPut(j);
     }
@@ -1661,7 +1679,8 @@ function updSaving(){
   const s=$('#saving'),fails=queue.filter(j=>j.state==='failed'),waiting=queue.length-fails.length,stalled=queue.some(j=>j.state!=='failed'&&j.tries);
   const bad=!!lastSync&&!syncing&&lastSync.failed;
   s.classList.toggle('err',fails.length>0||(bad&&syncFails>=3));
-  s.textContent=fails.length?`${fails.length} item${fails.length>1?'s':''} couldn’t save (${fails[0].label}: ${fails[0].error}). Tap here to try again.`
+  owWaitBtns();
+  s.textContent=fails.length?`${fails.length} item${fails.length>1?'s':''} couldn’t save and ${fails.length>1?'are':'is'} kept on this phone (${fails[0].label}: ${fails[0].error}). Everything else keeps sending. Tap here to try ${fails.length>1?'them':'it'} again.`
     :waiting?(stalled?`${waiting} waiting for signal. ${OB.db?'They’re safe on this phone and send by themselves.':'Keep the app open until they send.'}`:`Saving ${waiting}…`)
     :syncing?'All saved. Copying into the report…'
     :bad&&syncFails>=3?'Saved, but not in the report. See the sections screen.'
@@ -1670,9 +1689,36 @@ function updSaving(){
 }
 $('#saving').addEventListener('click',()=>{
   const f=queue.filter(j=>j.state==='failed');if(!f.length)return;
-  f.forEach(j=>{j.state='';j.tries=0;j.wait=0;delete j.error;obPut(j);
+  f.forEach(j=>{j.state='';j.tries=0;j.refused=0;j.aside=false;j.wait=0;delete j.error;obPut(j);
     if(j.kind==='photo'){const r=rowForJob(j);const ph=r&&pics(r).find(p=>p.jobId===j.id);if(ph){ph.state='up';if(list[idx]===r)renderStrip()}}});
   updSaving();pump();
+});
+/**
+ * 2.19.1: everything waiting on this phone, as text someone can send (a backup before anything else touches the phone).
+ * Saves with every field the server needs; photos by stall (the pictures themselves stay on the phone). Nothing is removed.
+ */
+function owWaitingText(){
+  const t=x=>x?new Date(x).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  const saves=queue.filter(j=>j.kind==='save'),pics=queue.filter(j=>j.kind!=='save');
+  const L=['OpenWater outbox backup','From: '+(SET.name||'(not signed in)')+' · '+t(Date.now())+' · version '+APP_VERSION,
+    'Waiting: '+queue.length+' ('+saves.length+' stall save'+(saves.length===1?'':'s')+', '+pics.length+' photo'+(pics.length===1?'':'s')+')',''];
+  queue.slice().sort((a,b)=>(a.created||0)-(b.created||0)).forEach((j,i)=>{
+    const p=j.p||{},st=j.state==='failed'?(j.aside?'set aside':'needs a retry'):j.tries?'retrying':'waiting';
+    const head=(i+1)+'. '+(j.kind==='save'?'Save':j.kind==='ckphoto'?'Checklist photo':'Photo')+' '+(j.label||p.code||((p.lake||'')+' '+(p.type||'')+' '+(p.stall||'')))+' · '+t(j.created)+' · '+st+(j.tries?' ('+j.tries+' tries)':'')+(j.error?' · '+j.error:'');
+    L.push(head);
+    if(j.kind==='save')L.push(JSON.stringify(p));
+    else L.push('(the photo itself stays on this phone)');
+  });
+  return L.join('\n');
+}
+function owWaitBtns(){const n=queue.length;['#owwait1','#owwait2','#owwait3'].forEach(s=>{const b=$(s);if(b){b.hidden=!n;b.textContent='Copy what’s waiting on this phone ('+n+')'}})}
+function owCopyOpen(){const s=$('#owcopy');$('#owtext').value=owWaitingText();$('#owmsg').textContent='';$('#owshare').hidden=!navigator.share;s.hidden=false}
+document.addEventListener('click',e=>{
+  if(e.target.closest('.owwait')){owCopyOpen();return}
+  if(e.target.id==='owclose'||e.target.id==='owcopy'){$('#owcopy').hidden=true;return}
+  if(e.target.id==='owshare'){navigator.share({title:'OpenWater outbox backup',text:$('#owtext').value}).then(()=>{$('#owmsg').textContent='Shared.'}).catch(x=>{if(!x||x.name!=='AbortError')$('#owmsg').textContent='Couldn’t share: tap Copy instead.'});return}
+  if(e.target.id==='owcopybtn'){const ta=$('#owtext'),done=()=>{$('#owmsg').textContent='Copied. Paste it into a text or email to Tyler.'};
+    (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(ta.value):Promise.reject()).then(done).catch(()=>{ta.focus();ta.select();try{document.execCommand('copy');done()}catch(x){$('#owmsg').textContent='Select the text above and copy it.'}})}
 });
 async function initOutbox(){await obOpen();(await obAll()).sort((a,b)=>a.created-b.created).forEach(j=>{j.wait=0;queue.push(j)});updSaving()}
 

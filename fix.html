@@ -25,6 +25,9 @@ window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakV
   /** Network trouble reads like Google's own ("NetworkError: Connection failure..."), so the page's isNetErr() spots it
    *  and the outbox keeps the item for later instead of showing it as a real error. */
   function netErr(why) { var e = new Error('NetworkError: Connection failure (' + (why || 'no answer') + ')'); e.owNet = true; return e; }
+  /** 2.19.1: the internet works but Google answered with an error (or not at all). Still reads as "no signal" to the page, and
+   *  owServer lets the outbox count these: after 3 in a row it sets the item aside and sends the rest. */
+  function srvErr(why) { var e = netErr(why); e.owServer = true; return e; }
   function realErr(msg) { var e = new Error(msg); e.name = 'ScriptError'; return e; }
 
   // Google stops any call after 6 minutes, so past 7 nothing is still running there. Without this, a request that hangs
@@ -35,7 +38,7 @@ window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakV
   function pageErr(t) {
     var words = String(t || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
     if (/maximum execution time/i.test(words)) return realErr('Google stopped this because it took too long. Try again.');
-    return netErr('the server is unavailable right now' + (words ? '; Google said: ' + words : ''));
+    return srvErr('the server is unavailable right now' + (words ? '; Google said: ' + words : ''));
   }
 
   /** Runs one server function. quiet = nobody waits for the answer (like the "I'm leaving" ping on close). */
@@ -47,7 +50,7 @@ window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakV
     var timer = ac ? setTimeout(function () { late = true; ac.abort(); }, S.timeout || TIMEOUT) : null;
     if (ac) opts.signal = ac.signal;
     return fetch(S.api, opts).then(function (res) {
-      if (!res.ok) throw netErr('the server answered ' + res.status);
+      if (!res.ok) throw srvErr('the server answered ' + res.status);
       return res.text();
     }).then(function (t) {
       clearTimeout(timer);
@@ -58,7 +61,7 @@ window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakV
     }, function (e) {
       // The request never got there, was cut off partway through the answer, or timed out: all "no signal" to the page.
       clearTimeout(timer);
-      throw e && e.owNet ? e : netErr(late ? 'timed out' : (e && e.message) || String(e));
+      throw e && e.owNet ? e : late ? srvErr('Google didn’t answer within 7 minutes') : netErr((e && e.message) || String(e));
     });
   }
 
