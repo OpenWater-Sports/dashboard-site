@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"ba14374d98a0",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"c16dc94139c1",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -797,6 +797,9 @@ body.hubwide .wrap{max-width:1180px}
 #who .wcard>section{padding:34px 36px 30px}#who .wcard>section+section{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border-left:1px solid #C2CCD4}
 #who .wcard .wpeople{justify-content:flex-start}#who .wcard .wpad{grid-template-columns:repeat(3,64px);column-gap:22px;justify-content:center;max-width:none;width:auto}#who .wcard .wkey{width:64px;height:64px;font-size:24px}#who .wcard .wkey.q{font-size:14px}
 #who .wlogo{display:flex;align-items:center;gap:10px}#who .wlogo img{height:44px;width:auto}
+#who .wfoot.mid{flex:1 0 auto;align-self:stretch;width:100%;margin-top:0;padding-top:18px;flex-direction:column;justify-content:center;gap:6px}
+#who .wlogo.big{width:60%;max-width:340px;justify-content:center;gap:4%}#who .wlogo.big img{height:auto}#who .wlogo.big img:first-child{width:30%}#who .wlogo.big img:last-child{width:66%}
+#who .wver{margin:8px 0 0;font-size:12.5px;color:#4E5E6E;text-align:center}#who .wcard .wlogo img{height:56px}#who .wcard .wver{text-align:left;margin-top:14px}
 @media (max-width:999px){#who .wcard{display:block;margin:0;border-radius:0}}
 </style>
 </head>
@@ -1277,7 +1280,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.27.1',APP_UPDATED='Dec 4, 2026';
+const APP_VERSION='2.27.2',APP_UPDATED='Dec 4, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -2014,7 +2017,8 @@ const wRand=n=>crypto.getRandomValues(new Uint8Array(n));
 function whoStart(){const R=wRecent();WSEL='';WOTHER='';WMODE=!wShared()&&!wDesk()&&R.length===1?'me':'pick';if(WMODE==='me')WSEL=R[0];whoRender();show('who')}
 function wDay(){return new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
 function wSky(){return `<svg class="wsky" viewBox="0 0 390 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><circle cx="312" cy="92" r="40" fill="#E4870E"/><path d="M0 132 C 60 118, 120 118, 180 130 S 300 144, 390 128 V200 H0 Z" fill="#D2E2EA"/><path d="M0 132 C 60 118, 120 118, 180 130 S 300 144, 390 128" fill="none" stroke="#3D7E8F" stroke-width="3"/><path d="M0 160 C 70 146, 140 148, 200 160 S 320 172, 390 156" fill="none" stroke="#2C6676" stroke-width="3"/><path d="M0 188 C 80 174, 150 176, 210 188 S 330 200, 390 184" fill="none" stroke="#24506A" stroke-width="3"/></svg>`}
-const wLogo=()=>`<span class="wlogo"><img src="${typeof LOGO_M!=='undefined'?LOGO_M:''}" alt=""><img src="${BRAND_IMG.word}" alt="OpenWater Sports"></span>`;
+const wVer=()=>`<p class="wver">Version ${esc(APP_VERSION)} · ${esc(APP_UPDATED)}</p>`;   // 2.27.2: same as the rest of the app
+const wLogo=big=>`<span class="wlogo${big?' big':''}"><img src="${typeof LOGO_M!=='undefined'?LOGO_M:''}" alt=""><img src="${BRAND_IMG.word}" alt="OpenWater Sports"></span>`;
 function wPad(){const k=d=>`<button class="wkey" type="button" data-wd="${d}">${d}</button>`;
   return `<div class="wdots" id="wdots" role="img" aria-label="${pin.length} of ${pinLen} digits entered">${'<i></i>'.repeat(pinLen)}</div><div class="wpad">${[1,2,3,4,5,6,7,8,9].map(k).join('')}<button class="wkey q" type="button" data-wd="forgot">Forgot?</button>${k(0)}<button class="wkey q" type="button" data-wd="del" aria-label="Delete a digit"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="#173957" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12 9l6 6M18 9l-6 6"/></svg></button></div><p class="wmsg" id="wmsg" aria-live="polite"></p>${wDesk()?'<p style="margin:10px 0 0;font-size:13.5px;color:#4E5E6E">Or type it on the keyboard</p>':''}`}
 function wPeople(){const R=wRecent();
@@ -2027,22 +2031,22 @@ function whoRender(msg){
   if(WMODE==='offer'){el.innerHTML=`<div class="wtop"><p class="wdate">${esc(day)}</p><div style="display:flex;align-items:center;gap:14px;margin-top:58px">${wFace(WSEL)}<div><h1 style="margin:0">You’re in, ${esc(wFirst(WSEL))}</h1><p style="margin:4px 0 0;color:#4E5E6E">Signed in with your PIN</p></div></div></div>
       <div class="wsheet tall" style="margin-top:110px;align-items:stretch">${wSky()}<h2 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-size:30px">Use Face ID next time?</h2>
       <div style="margin-top:14px"><div class="wpt">✓ <span>Opens straight to your Dashboard, no PIN to type</span></div><div class="wpt">✓ <span>Only on this phone. Your PIN still works everywhere</span></div><div class="wpt" style="border-bottom:1px solid #DCE3E8">✓ <span>Turn it off any time in My profile</span></div></div>
-      <div style="margin-top:auto;padding-top:20px"><button class="wpri" type="button" data-wa="faceon">Turn on Face ID</button><button class="wsec" type="button" data-wa="facenot">Not now</button></div><p class="wmsg" id="wmsg">${esc(msg||'')}</p></div>`;return}
+      <div class="wfoot mid" style="align-items:center">${wLogo(true)}</div><div style="padding-top:20px"><button class="wpri" type="button" data-wa="faceon">Turn on Face ID</button><button class="wsec" type="button" data-wa="facenot">Not now</button></div><p class="wmsg" id="wmsg">${esc(msg||'')}</p>${wVer()}</div>`;return}
   if(WMODE==='me'){const f=wFaceGet(WSEL)&&FACE_OK&&!wShared(),padOn=KP.mode==='pin'&&samePerson(KP.name,WSEL);
     el.innerHTML=padOn?`<div class="wtop"><p class="wdate">${esc(day)}</p><div style="display:flex;align-items:center;gap:14px;margin-top:40px">${wFace(WSEL)}<div><h1 style="margin:0">Hi ${esc(wFirst(WSEL))}</h1>${lake?`<p style="margin:4px 0 0;color:#4E5E6E">${esc(lake)}</p>`:''}</div></div></div>`:`<div class="wtop"><p class="wdate">${esc(day)}</p><div style="margin-top:84px">${wFace(WSEL,'xl')}</div><h1 class="big">Hi ${esc(wFirst(WSEL))}</h1>${lake?`<p style="margin:6px 0 0;font-size:16px;color:#4E5E6E">${esc(lake)}</p>`:''}</div>`;
     el.innerHTML+=`
       <div class="wsheet" style="margin-top:${KP.mode==='pin'&&samePerson(KP.name,WSEL)?'100':'150'}px">${wSky()}${KP.mode==='pin'&&samePerson(KP.name,WSEL)?`<p class="wq">Enter your PIN</p>${wPad()}`:`${f?'<button class="wpri" type="button" data-wa="face">Unlock with Face ID</button>':''}<button class="${f?'wsec':'wpri'}" type="button" data-wa="pin">${f?'Use my PIN instead':'Enter my PIN'}</button>`}
-      <div style="text-align:center;margin-top:8px"><button class="wlnk" type="button" data-wa="notme">Not ${esc(wFirst(WSEL))}? Pick another name</button></div><p class="wmsg" id="wmsg">${esc(msg||'')}</p><div class="wfoot">${wLogo()}</div></div>`;wDots();return}
+      <div style="text-align:center;margin-top:8px"><button class="wlnk" type="button" data-wa="notme">Not ${esc(wFirst(WSEL))}? Pick another name</button></div><p class="wmsg" id="wmsg">${esc(msg||'')}</p><div class="wfoot mid">${wLogo(true)}${wVer()}</div></div>`;wDots();return}
   const other=WMODE==='other',match=other&&WOTHER.trim().length>=2?PEOPLE.find(p=>p.name.toLowerCase().split(/\s+/).some(w=>w.startsWith(WOTHER.trim().toLowerCase().split(/\s+/)[0]))&&p.name.toLowerCase().includes(WOTHER.trim().toLowerCase().split(/\s+/).slice(-1)[0])):null;
   const otherHtml=`<label class="wq" for="wname" style="align-self:flex-start;margin-bottom:8px">Type your name</label><input class="wfield" id="wname" autocomplete="off" autocapitalize="words" value="${esc(WOTHER)}" placeholder="First name">
     ${match?`<div class="wpeople" style="margin-top:14px;justify-content:flex-start"><button class="wpp" type="button" data-wp="${esc(match.name)}">${wFace(match.name)}${esc(match.name)}</button></div>`:WOTHER.trim().length>=2?'<p style="margin:12px 0 0;color:#4E5E6E">No one by that name yet. Keep typing, or tap I’m new here.</p>':''}
     <div style="display:flex;justify-content:space-between;width:100%;margin-top:14px"><button class="wlnk" type="button" data-wa="back">‹ Back</button><button class="wlnk" type="button" data-wa="new">I’m new here</button></div>`;
   const padHtml=sel?`<p class="wq">${esc(wFirst(sel.name))}, enter your PIN</p>${wPad()}`:'';
   if(wDesk()){el.innerHTML=`<svg class="wsky desk" viewBox="0 0 1280 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle cx="1205" cy="150" r="58" fill="#E4870E"/><path d="M0 230 C 200 200, 400 200, 600 226 S 1000 262, 1280 222 V760 H0 Z" fill="#D2E2EA"/><path d="M0 230 C 200 200, 400 200, 600 226 S 1000 262, 1280 222" fill="none" stroke="#3D7E8F" stroke-width="3"/><path d="M0 300 C 220 270, 420 272, 620 296 S 1020 330, 1280 292" fill="none" stroke="#2C6676" stroke-width="3"/><path d="M0 370 C 240 340, 440 342, 640 366 S 1040 400, 1280 362" fill="none" stroke="#24506A" stroke-width="3"/></svg>
-      <div class="wcard"><section aria-label="Who is working">${wLogo()}<h1 style="margin:26px 0 8px;font-size:40px">Who’s working?</h1><p class="wdate" style="margin:0 0 22px">${esc((W_TODAY?'Lake '+W_TODAY.lake+' front desk · ':'')+day)}</p>${other?otherHtml:wPeople()}${wTodayHtml()}</section>
+      <div class="wcard"><section aria-label="Who is working">${wLogo()}<h1 style="margin:26px 0 8px;font-size:40px">Who’s working?</h1><p class="wdate" style="margin:0 0 22px">${esc((W_TODAY?'Lake '+W_TODAY.lake+' front desk · ':'')+day)}</p>${other?otherHtml:wPeople()}${wTodayHtml()}${wVer()}</section>
       <section aria-label="${sel?'Enter PIN for '+esc(wFirst(sel.name)):'Enter PIN'}">${sel?`${wFace(sel.name)}<h2 style="margin:12px 0 0;font-family:'Barlow Condensed',sans-serif;font-size:30px">Hi ${esc(wFirst(sel.name))}</h2><p style="margin:4px 0 0;color:#4E5E6E">Enter your PIN</p>${wPad()}`:'<p style="color:#4E5E6E;font-size:16px;text-align:center">Tap your face to sign in.</p>'}<p class="wmsg">${esc(msg||'')}</p></section></div>`;wDots();return}
   el.innerHTML=`<div class="wtop"><p class="wdate">${esc((lake?lake+' · ':'')+day)}</p><h1>Who’s working?</h1></div>
-    <div class="wsheet" style="margin-top:96px">${wSky()}${other?otherHtml:wPeople()+(sel?'<div class="wline"></div>'+padHtml:'')}<p class="wmsg" id="wmsg">${esc(msg||'')}</p>${sel||other?'':`<div class="wfoot">${wLogo()}</div>`}</div>`;
+    <div class="wsheet" style="margin-top:96px">${wSky()}${other?otherHtml:wPeople()+(sel?'<div class="wline"></div>'+padHtml:'')}<p class="wmsg" id="wmsg">${esc(msg||'')}</p>${sel||other?`<div class="wfoot">${wVer()}</div>`:`<div class="wfoot mid">${wLogo(true)}${wVer()}</div>`}</div>`;
   wDots();if(other)setTimeout(()=>{const i=$('#wname');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},30);
 }
 function wDots(){const d=$('#wdots');if(!d)return;d.querySelectorAll('i').forEach((x,i)=>x.classList.toggle('on',i<pin.length));d.setAttribute('aria-label',pin.length+' of '+pinLen+' digits entered')}
