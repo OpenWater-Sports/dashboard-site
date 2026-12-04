@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"e0d98ed0c27a",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"f247e2456ab6",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1298,7 +1298,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.30',APP_UPDATED='Dec 4, 2026';
+const APP_VERSION='2.30.1',APP_UPDATED='Dec 4, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -2076,17 +2076,24 @@ function whoDraw(msg){
     el.innerHTML+=`
       <div class="wsheet" style="margin-top:${KP.mode==='pin'&&samePerson(KP.name,WSEL)?'100':'150'}px">${wSky()}${KP.mode==='pin'&&samePerson(KP.name,WSEL)?`<p class="wq">Enter your PIN</p>${wPad()}`:`${f?'<button class="wpri" type="button" data-wa="face">Unlock with Face ID</button>':''}<button class="${f?'wsec':'wpri'}" type="button" data-wa="pin">${f?'Use my PIN instead':'Enter my PIN'}</button>`}
       <div style="text-align:center;margin-top:8px"><button class="wlnk" type="button" data-wa="notme">Not ${esc(wFirst(WSEL))}? Pick another name</button></div><p class="wmsg" id="wmsg">${esc(msg||'')}</p><div class="wfoot mid">${wLogo(true)}${wVer()}</div></div>`;wDots();return}
-  const other=WMODE==='other',match=other&&WOTHER.trim().length>=2?PEOPLE.find(p=>p.name.toLowerCase().split(/\s+/).some(w=>w.startsWith(WOTHER.trim().toLowerCase().split(/\s+/)[0]))&&p.name.toLowerCase().includes(WOTHER.trim().toLowerCase().split(/\s+/).slice(-1)[0])):null;
+  const other=WMODE==='other';
   const otherHtml=`<label class="wq" for="wname" style="align-self:flex-start;margin-bottom:8px">Type your name</label><input class="wfield" id="wname" autocomplete="off" autocapitalize="words" value="${esc(WOTHER)}" placeholder="First name">
-    ${match?`<div class="wpeople" style="margin-top:14px;justify-content:flex-start"><button class="wpp" type="button" data-wp="${esc(match.name)}">${wFace(match.name)}${esc(match.name)}</button></div>`:WOTHER.trim().length>=2?'<p style="margin:12px 0 0;color:#4E5E6E">No one by that name yet. Keep typing, or choose I’m new here.</p>':''}
+    <div id="wmatch" aria-live="polite" style="width:100%">${wMatchHtml()}</div>
     <div style="display:flex;justify-content:space-between;width:100%;margin-top:14px"><button class="wlnk" type="button" data-wa="back">‹ Back</button><button class="wlnk" type="button" data-wa="new">I’m new here</button></div>`;
   const padHtml=sel?`<p class="wq">${esc(wFirst(sel.name))}, enter your PIN</p>${wPad()}`:'';
   if(wDesk()){el.innerHTML=`${wSkyDesk()}<div class="wcard"><section aria-label="Who is working">${wLogo()}<h1 style="margin:26px 0 8px;font-size:40px">Who’s working?</h1><p class="wdate" style="margin:0 0 22px">${esc((W_TODAY?'Lake '+W_TODAY.lake+' front desk · ':'')+day)}</p>${other?otherHtml:wPeople()}${wTodayHtml()}${wVer()}</section>
-      <section aria-label="${sel?'Enter PIN for '+esc(wFirst(sel.name)):'Enter PIN'}">${sel?`${wFace(sel.name)}<h2 style="margin:12px 0 0;font-family:'Barlow Condensed',sans-serif;font-size:30px">Hi ${esc(wFirst(sel.name))}</h2><p style="margin:4px 0 0;color:#4E5E6E">Enter your PIN</p>${wPad()}`:`<p class="wq" style="margin-bottom:6px">Pick your name to sign in.</p>${wPad(true)}`}<p class="wmsg">${esc(msg||'')}</p></section></div>`;wDots();return}
+      <section aria-label="${sel?'Enter PIN for '+esc(wFirst(sel.name)):'Enter PIN'}">${sel?`${wFace(sel.name)}<h2 style="margin:12px 0 0;font-family:'Barlow Condensed',sans-serif;font-size:30px">Hi ${esc(wFirst(sel.name))}</h2><p style="margin:4px 0 0;color:#4E5E6E">Enter your PIN</p>${wPad()}`:`<p class="wq" style="margin-bottom:6px">Pick your name to sign in.</p>${wPad(true)}`}<p class="wmsg">${esc(msg||'')}</p></section></div>`;wDots();if(other)wNameFocus();return}
   el.innerHTML=`<div class="wtop"><p class="wdate">${esc((lake?lake+' · ':'')+day)}</p><h1>Who’s working?</h1></div>
     <div class="wsheet" style="margin-top:96px">${wSky()}${other?otherHtml:wPeople()+(sel?'<div class="wline"></div>'+padHtml:'')}<p class="wmsg" id="wmsg">${esc(msg||'')}</p>${sel||other?`<div class="wfoot">${wVer()}</div>`:`<div class="wfoot mid">${wLogo(true)}${wVer()}</div>`}</div>`;
-  wDots();if(other)setTimeout(()=>{const i=$('#wname');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},30);
+  wDots();if(other)wNameFocus();
 }
+/** 2.30.1: the cursor into the name box, in the same tap that opened it (an iPhone only opens its keyboard then), and once more just after. */
+function wNameFocus(){const fo=()=>{const i=$('#wname');if(i&&document.activeElement!==i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}};fo();setTimeout(fo,30)}
+/* 2.30.1: Someone else. The name box is drawn once; while someone types, only the match list under it changes (wMatchShow),
+   so the box keeps its focus and an iPhone keeps its keyboard. Matching uses the team list already on this device. */
+function wMatch(){const t=WOTHER.trim().toLowerCase();if(t.length<2)return null;const w=t.split(/\s+/);return PEOPLE.find(p=>p.name.toLowerCase().split(/\s+/).some(x=>x.startsWith(w[0]))&&p.name.toLowerCase().includes(w[w.length-1]))||null}
+function wMatchHtml(){const m=wMatch();return m?`<div class="wpeople" style="margin-top:14px;justify-content:flex-start"><button class="wpp" type="button" data-wp="${esc(m.name)}">${wFace(m.name)}${esc(m.name)}</button></div>`:WOTHER.trim().length>=2?'<p style="margin:12px 0 0;color:#4E5E6E">No one by that name yet. Keep typing, or choose I’m new here.</p>':''}
+function wMatchShow(){const box=$('#wmatch');if(!box){whoRender();return}const h=wMatchHtml();if(box.innerHTML!==h)box.innerHTML=h}
 function wDots(){const d=$('#wdots');if(!d)return;d.querySelectorAll('i').forEach((x,i)=>x.classList.toggle('on',i<pin.length));d.setAttribute('aria-label',pin.length+' of '+pinLen+' digits entered')}
 function wPick(name){const p=PEOPLE.find(x=>samePerson(x.name,name));if(!p)return;WMODE=WMODE==='me'?'me':'pick';WOTHER='';
   if(!p.pin){WSEL='';return pickPerson(p)}
@@ -2120,7 +2127,7 @@ $('#who').addEventListener('click',e=>{
   else if(w==='back'){WMODE='pick';whoRender()}else if(w==='new'){WMODE='pick';showSignin()}
   else if(w==='faceon')wFaceOn();else if(w==='facenot'){const no=store.get('ow-facenot',{})||{};no[WSEL.toLowerCase()]=Date.now();store.set('ow-facenot',no);splash(startScreen())}
 });
-$('#who').addEventListener('input',e=>{if(e.target.id==='wname'){WOTHER=e.target.value;whoRender()}});
+$('#who').addEventListener('input',e=>{if(e.target.id==='wname'){WOTHER=e.target.value;wMatchShow()}});   // 2.30.1: never redraws the box being typed in
 
 /* ---------- the keypad: the team passcode, your PIN, or choosing a PIN ---------- */
 /* This device's pass from the server (appCheck gives it after the right team passcode; kept on the device). It shows the
