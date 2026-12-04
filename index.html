@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"e3583ff33608",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"b722ae846592",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1285,7 +1285,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.28.3',APP_UPDATED='Dec 4, 2026';
+const APP_VERSION='2.29',APP_UPDATED='Dec 4, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1386,7 +1386,7 @@ let MAILLAKE='all';
 
 /* ---------- screens ---------- */
 function show(id){['start','who','signin','login','home','mail','walk','hub','sig','ck','team'].forEach(s=>{const el=$('#'+s);if(el)el.hidden=s!==id});   // a missing screen (like the checklists, if their file isn't there) never stops the rest
-  document.body.classList.toggle('sigwide',id==='sig');$('#footer').hidden=id!=='walk';
+  document.body.classList.toggle('sigwide',id==='sig');document.body.classList.toggle('teamwide',id==='team');$('#footer').hidden=id!=='walk';
   document.body.classList.toggle('walking',id==='walk');{const lb=$('#loadbar');if(lb)lb.classList.toggle('on',id==='start'&&LOADN>0)}document.body.classList.toggle('onstart',id==='start');document.body.classList.toggle('onlogin',id==='login');navSync(id);document.body.classList.toggle('hubwide',id==='hub');
   if(id!=='walk'&&id!=='hub'&&typeof HB_RET!=='undefined'&&HB_RET){HB_RET=null;const wr=$('#walkret');if(wr)wr.hidden=true}
   if(id!=='hub'&&typeof H!=='undefined'){clearTimeout(H.timer);H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null}
@@ -1756,7 +1756,7 @@ document.addEventListener('click',e=>{
 async function cityRow(i){
   const r=((HOME&&HOME.cityPick)||[])[i];if(!r)return;
   if(r.kind==='saved'||r.kind==='mismatch'){try{const x=await call('appCityPickDismiss',PASS,r.key);HOME.cityPick=x.rows;renderMods()}catch(e){alert('Didn’t work: '+err(e))}return}   // 2.21.1: Dismiss
-  if(r.kind==='due'){$('#teambtn').click();return}
+  if(r.kind==='due'){window.TM_SEC='settings';$('#teambtn').click();return}   // 2.29: straight to Reports, Due dates
   if(r.kind!=='hand'){alert(r.text+'.\n\n'+(r.sub||''));return}
   const mon=r.sub.replace(/^Looks like Lake \w+, /,'').replace(/ \(.*$/,'');
   let use=null;
@@ -2005,7 +2005,7 @@ function signedIn(r){PASS='~'+DEVPASS+'~'+r.session;ROLE=r.role;TEAMPIN='';SET.n
    flow. One person on a phone: "Hi <name>" with Face ID (when it's on) or the PIN. Face ID only unlocks a sign-in this
    phone earned with a PIN (see appProfFaceOn on the server); never on a shared device (the front desk). */
 const WFACE=['#173957','#9A5A08','#2C6676','#3D7E8F','#7A5BA8','#2F7D5B','#A14A2F','#4A6A8A'];
-const wColor=n=>{let h=2166136261;for(const c of String(n).trim().toLowerCase()){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return WFACE[h%WFACE.length]};
+const wColor=n=>{let h=2166136261;for(const c of String(n).trim().toLowerCase()){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,0x2c1b3c6d)>>>0;h^=h>>>12;h=Math.imul(h,0x297a2d39)>>>0;h^=h>>>15;return WFACE[(h>>>0)%WFACE.length]};   // 2.29: mixed more, so a small team doesn't share one colour
 const wIni=n=>{const p=String(n||'').trim().split(/\s+/).filter(Boolean);return ((p[0]||'')[0]||'').toUpperCase()+(p.length>1?(p[p.length-1][0]||'').toUpperCase():'')};
 const wFace=(n,cls)=>`<span class="wface${cls?' '+cls:''}" style="background:${wColor(n)}" aria-hidden="true">${esc(wIni(n))}</span>`;
 const wFirst=n=>String(n||'').trim().split(/\s+/)[0]||'';
