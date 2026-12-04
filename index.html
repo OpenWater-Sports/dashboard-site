@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"c0c60e3b966a",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"83326cf8207d",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -676,7 +676,7 @@ body.hubwide .wrap{max-width:1180px}
 .pin-title{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;margin:6px 0 16px}
 .sinnote{margin:8px 2px 0;font-size:14px;line-height:1.4;color:var(--muted);border-left:4px solid var(--tag);padding:2px 0 2px 10px}
 .sinnote b{color:var(--ink)}
-#regbox .seg{margin:0}#regm.regpick{display:flex;flex-wrap:wrap}#regm.regpick button{flex:1 1 40%;min-height:44px}#regm small{font-weight:500}#regq{margin:0 0 8px;font-size:14.5px;color:var(--muted)}#regq b{color:var(--ink)}
+#decalask{display:grid;grid-template-columns:1fr 1fr;gap:6px}#decalask .btn{min-height:46px}#decalask #stillbtn{grid-column:1/-1}#permitmon{font:inherit;font-size:17px;min-height:46px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}#decal4,#boat2c4{margin-top:8px}#boat2box .seg{margin:8px 0 0}#boat2box .field{margin:8px 0 0}#boat2add{margin:0 0 10px}#regbox .seg{margin:0}#regm.regpick{display:flex;flex-wrap:wrap}#regm.regpick button{flex:1 1 40%;min-height:44px}#regm small{font-weight:500}#regq{margin:0 0 8px;font-size:14.5px;color:var(--muted)}#regq b{color:var(--ink)}
 .pin-dots{display:flex;gap:18px;margin-bottom:8px;min-height:15px}
 .pin-dots.many{gap:11px}
 .pin-sub{margin:-10px 0 14px;font-size:14.5px;color:var(--muted);max-width:30ch;min-height:1.3em}
@@ -1042,15 +1042,23 @@ body.hubwide .wrap{max-width:1180px}
       <div id="permitbox" class="decal">
         <div class="dhead"><span class="slbl">Permit decal</span><span class="dneed" id="decalneed">Needed before you save</span></div>
         <div class="dask" id="decalask">
-          <button class="btn" id="stillbtn" type="button"></button><button class="btn" id="newdatebtn" type="button">New date</button><button class="btn" id="nonebtn" type="button">Not visible</button>
+          <button class="btn" id="stillbtn" type="button"></button><button class="btn" id="newdatebtn" type="button">Enter date</button><button class="btn" id="nodecalbtn" type="button">No decal on boat</button><button class="btn" id="nonebtn" type="button">Can’t see it</button><button class="btn" id="coveredbtn" type="button">Covered, can’t check</button>
         </div>
         <div class="dtype" id="decaltype" hidden>
-          <input id="permit" inputmode="numeric" placeholder="YY-MM, like 27-06" aria-label="Permit expiration, year and month" maxlength="5" autocomplete="off">
+          <input id="permitmon" type="month" aria-label="Permit expiration, month and year"><input id="permit" inputmode="numeric" placeholder="YY-MM, like 27-06" aria-label="Permit expiration, year and month" maxlength="5" autocomplete="off">
           <button class="btn small quiet" id="decalback" type="button">Cancel</button>
         </div>
         <div class="ddone" id="decaldone" hidden>
           <span class="dtick" aria-hidden="true">✓</span><span class="dv" id="decalval"></span><button class="btn small quiet" id="decalchange" type="button">Change</button>
         </div>
+        <button class="btn small" id="decal4" type="button" hidden>Add code 4 (No City permit)</button>
+      </div>
+      <div id="boat2box" class="decal" hidden>
+        <div class="dhead"><span class="slbl">Another boat in this stall</span><button class="btn small quiet" id="boat2x" type="button">Remove</button></div>
+        <input class="field" id="boat2reg" placeholder="Its registration, like OK 1234 AB" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <div class="seg" id="boat2d"><button type="button" data-d="date">Decal date</button><button type="button" data-d="none">No decal</button><button type="button" data-d="cant">Can’t see it</button></div>
+        <input class="field" id="boat2mon" type="month" aria-label="Its decal, month and year" hidden>
+        <button class="btn small" id="boat2c4" type="button" hidden>Add code 4 (No City permit)</button>
       </div>
 
       <!-- Asked only while the lake is on a stand-in report (2.11): the boat is the test of whether the renter is still the same -->
@@ -1065,6 +1073,7 @@ body.hubwide .wrap{max-width:1180px}
         <input class="field" id="boatreg" placeholder="The number on the boat, like OK 1234 AB" autocomplete="off" autocapitalize="characters" spellcheck="false">
       </div>
 
+      <button class="btn small" id="boat2add" type="button" hidden>+ Another boat in this stall</button>
       <div class="vbox" id="violbox">
         <div class="vhead"><span class="slbl" id="viollbl">Violations</span><button class="btn small" id="violadd" type="button">+ Add violation</button></div>
         <div class="vnone" id="violnone">None</div>
@@ -1087,7 +1096,7 @@ body.hubwide .wrap{max-width:1180px}
     <div id="viewer" class="viewer" hidden>
       <div class="vtop"><span id="vname"></span><button class="btn small" id="vclose">Close</button></div>
       <div class="vimg"><img id="vimg" alt=""></div>
-      <div class="vbot"><button class="btn" id="vprev">‹</button><button class="btn" id="vdel">Delete photo</button><button class="btn" id="vnext">›</button></div>
+      <div class="vbot"><button class="btn" id="vprev">‹</button><button class="btn" id="vrot" type="button">Rotate ↻</button><button class="btn" id="vdel">Delete photo</button><button class="btn" id="vnext">›</button></div>
     </div>
     <div id="camview" class="cam" hidden>
       <video id="camvid" autoplay playsinline muted></video>
@@ -1227,7 +1236,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.25',APP_UPDATED='Dec 4, 2026';
+const APP_VERSION='2.26',APP_UPDATED='Dec 4, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1362,7 +1371,12 @@ function pics(r){return r.pics||[]}
 function photoCount(r){return pics(r).filter(p=>p.state!=='err').length||(r.photos||0)}
 /** A small JPEG of an image or canvas, for the photo strip. Full-size photos aren't kept in memory. */
 function thumbOf(src,w,h){const s=Math.min(1,240/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.7)}
-function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();
+/* 2.26: a photo keeps the way it was taken (the camera's orientation tag): createImageBitmap with imageOrientation
+   'from-image' where the browser has it, otherwise the image element, which follows the tag in current browsers. */
+async function shrink(file){if(window.createImageBitmap){try{const bm=await createImageBitmap(file,{imageOrientation:'from-image'});const s=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();return {data:c.toDataURL('image/jpeg',0.82).split(',')[1],thumb:thumbOf(c,c.width,c.height)}}catch(e){/* the image element below */}}return shrinkImg(file)}
+/** A photo (a data URL) turned a quarter turn: dir 1 clockwise, -1 the other way. Resolves {data (base64 JPEG), thumb, url}. */
+function rotPhoto(src,dir){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.height;c.height=img.width;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(dir*Math.PI/2);x.drawImage(img,-img.width/2,-img.height/2);const url=c.toDataURL('image/jpeg',0.86);res({data:url.split(',')[1],thumb:thumbOf(c,c.width,c.height),url})};img.onerror=()=>rej(new Error('That photo couldn’t be read.'));img.src=src})}
+function shrinkImg(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();
   img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res({data:c.toDataURL('image/jpeg',0.82).split(',')[1],thumb:thumbOf(c,c.width,c.height)})};
   img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('That photo couldn’t be read.'))};img.src=url})}
 
@@ -1392,8 +1406,8 @@ async function obDataUrl(id){const j=queue.find(x=>x.id===id);const d=(j&&j.data
 const queue=[];let busy=false,curJob=null,pumpTimer=null;
 const newId=k=>k+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 async function enqueue(job,data){
-  if(job.kind==='save')   // a newer save of the same stall replaces one still waiting
-    for(const o of queue.filter(j=>j.kind==='save'&&j.key===job.key&&j!==curJob&&j.state!=='failed')){queue.splice(queue.indexOf(o),1);await obDel(o.id)}   // (2.20: never one that was set aside)
+  if(job.kind==='save'||job.kind==='tres')   // a newer save of the same stall (or answer for the same boat, 2.26) replaces one still waiting
+    for(const o of queue.filter(j=>j.kind===job.kind&&j.key===job.key&&j!==curJob&&j.state!=='failed')){queue.splice(queue.indexOf(o),1);await obDel(o.id)}   // (2.20: never one that was set aside)
   if(OB.db){await obPut(job);if(data&&!(await obPutData(job.id,data)))job.data=data}else if(data)job.data=data;
   queue.push(job);saveMirror();updSaving();pump();
 }
