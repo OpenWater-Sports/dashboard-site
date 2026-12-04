@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"93db1b7d3e9f",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"c0c60e3b966a",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -676,7 +676,7 @@ body.hubwide .wrap{max-width:1180px}
 .pin-title{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;margin:6px 0 16px}
 .sinnote{margin:8px 2px 0;font-size:14px;line-height:1.4;color:var(--muted);border-left:4px solid var(--tag);padding:2px 0 2px 10px}
 .sinnote b{color:var(--ink)}
-#regbox .seg{margin:0}#regq{margin:0 0 8px;font-size:14.5px;color:var(--muted)}#regq b{color:var(--ink)}
+#regbox .seg{margin:0}#regm.regpick{display:flex;flex-wrap:wrap}#regm.regpick button{flex:1 1 40%;min-height:44px}#regm small{font-weight:500}#regq{margin:0 0 8px;font-size:14.5px;color:var(--muted)}#regq b{color:var(--ink)}
 .pin-dots{display:flex;gap:18px;margin-bottom:8px;min-height:15px}
 .pin-dots.many{gap:11px}
 .pin-sub{margin:-10px 0 14px;font-size:14.5px;color:var(--muted);max-width:30ch;min-height:1.3em}
@@ -1227,7 +1227,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.24',APP_UPDATED='Dec 4, 2026';
+const APP_VERSION='2.25',APP_UPDATED='Dec 4, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
