@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"b722ae846592",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"e0d98ed0c27a",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -458,6 +458,9 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
 .gl-note{color:var(--muted)}
 .linkbtn{border:0;background:transparent;color:var(--teal);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
 .sheetin.tall{max-height:92vh;overflow-y:auto}
+.mswitch{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.trl-lake .mswitch,.trk-h .mswitch{min-height:28px;padding:0 9px;font-size:13px}.trl-lake b{white-space:nowrap}
+.tdbandr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.tdlook{min-height:38px}
 #monthsheet .monthcard{border:0;padding:0;margin:0;background:transparent}
 /* the full "at a glance" table: a sheet, opened from the phone's Menu */
 .glance{position:fixed;inset:0;z-index:20;background:rgba(8,18,28,.55);display:none;align-items:flex-end}
@@ -871,7 +874,7 @@ body.hubwide .wrap{max-width:1180px}
   <div id="start" hidden>
     <div class="tdband">
       <div><h2 id="tdhello"></h2><p id="tddate"></p></div>
-      <div class="lakesw" id="lakesw" role="group" aria-label="Lake today"></div>
+      <div class="tdbandr"><button class="btn small tdlook" type="button" data-hist="search">Look up a renter or stall</button><div class="lakesw" id="lakesw" role="group" aria-label="Lake today"></div></div>
       <svg class="tdwave" viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="M0 0 V14 C 120 7, 240 7, 360 13 S 600 21, 720 14 S 960 7, 1080 12 S 1170 16, 1200 13 V0 Z"/><path class="l" d="M0 14 C 120 7, 240 7, 360 13 S 600 21, 720 14 S 960 7, 1080 12 S 1170 16, 1200 13" vector-effect="non-scaling-stroke"/></svg>
     </div>
     <div id="tdmain"></div>
@@ -916,6 +919,10 @@ body.hubwide .wrap{max-width:1180px}
   <!-- Violation Notices (2.16): drawn by the Notices file, loaded the first time it opens -->
   <div id="mail" hidden></div>
 
+  <!-- 2.30: a past month (read-only) and the renter / stall lookup, drawn by the History area -->
+  <div id="past" hidden></div>
+  <div id="lookup" hidden></div>
+
   <!-- email signature -->
   <div id="sig" hidden>
     <div class="sg-grid">
@@ -949,7 +956,7 @@ body.hubwide .wrap{max-width:1180px}
 
   <!-- follow-ups -->
   <div id="hub" hidden>
-    <div class="hb-top"><div class="hb-lakes" id="hb-lakes" role="group" aria-label="Lake inbox"></div><button class="btn small" type="button" id="hb-toprep" hidden>Open the report</button><span class="hb-live" id="hb-live"></span></div>
+    <div class="hb-top"><div class="hb-lakes" id="hb-lakes" role="group" aria-label="Lake inbox"></div><button class="btn small" type="button" data-hist="search">Renter history</button><button class="btn small" type="button" id="hb-toprep" hidden>Open the report</button><span class="hb-live" id="hb-live"></span></div>
     <div class="hb-app" id="hb-app">
       <section class="hb-pane hb-list" aria-label="Inbox">
         <div class="hb-tabs" id="hb-tabs" role="group" aria-label="Lists"></div>
@@ -1224,13 +1231,19 @@ function err(e){return nice((e&&e.message)||String(e))}
    AREA_STUBS lists the functions the rest of the page calls in each area. Until the area is in, each of those names is a
    stand-in that loads the area and then calls the real one; the area's own function then replaces the stand-in.
    tools/check-basics.js checks every name here exists in its area. A new area: see "Where new features go" in docs/HANDOFF.md. */
-const AREA_NAMES={Dashboard:'the Dashboard',Inventory:'Stall Inventory',Replies:'Replies & Calls',Me:'Settings'};
+const AREA_NAMES={Dashboard:'the Dashboard',Inventory:'Stall Inventory',Replies:'Replies & Calls',Me:'Settings',History:'Past months'};
 const AREA_STUBS={
   Dashboard:["ckHomeNow","renderMods","tdCk","tdDesk","tdInboxRows","tdInv","tdOldest","tdOpenItem","tdTeam"],
   Inventory:["closeCam","leaveStall","loadHome","ntWalkCards","openSection","renderHome","renderStall","renderStrip"],
   Replies:["hbFire","hbFixPhotos","hbOpen","hbRenderAll","hbReturn","hbViewers","openHub"],
-  Me:["openMe","openSig","renderSettings"]
+  Me:["openMe","openSig","renderSettings"],
+  History:["histOpen","histSearch","pastOpen","pastPick"]
 };
+/* 2.30: the month button on Stall Inventory, Violation Notices, Reports and the Dashboard's tracker (tab: inv, mail or rep),
+   and the lookup buttons (data-hist: 'search', or a lake and stall key). Their screens are in the History area. */
+function mswitch(tab,label){const m=label||(typeof HOME!=='undefined'&&HOME&&HOME.month)||'';return m?'<button class="mswitch" type="button" data-mswitch="'+tab+'" aria-label="Change month, now '+esc(m)+'">'+esc(m)+' <span aria-hidden="true">▾</span></button>':''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mswitch]');if(b){e.preventDefault();e.stopPropagation();pastPick(b.dataset.mswitch,b);return}
+  const h=e.target.closest('[data-hist]');if(h){e.preventDefault();e.stopPropagation();if(h.dataset.hist==='search')histSearch('');else histOpen({lake:h.dataset.lake||'',key:h.dataset.hist,phone:h.dataset.phone||'',name:h.dataset.name||''})}},true);
 const AREA_P={},AREA_IN={};
 /** The packed file for one area: from the website's own copy when there is one, otherwise from the server. */
 function areaGet(n){
@@ -1285,7 +1298,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.29',APP_UPDATED='Dec 4, 2026';
+const APP_VERSION='2.30',APP_UPDATED='Dec 4, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1385,12 +1398,12 @@ let form={}, formStart='';   // current stall's entries, and how they looked whe
 let MAILLAKE='all';
 
 /* ---------- screens ---------- */
-function show(id){['start','who','signin','login','home','mail','walk','hub','sig','ck','team'].forEach(s=>{const el=$('#'+s);if(el)el.hidden=s!==id});   // a missing screen (like the checklists, if their file isn't there) never stops the rest
+function show(id){['start','who','signin','login','home','mail','walk','hub','sig','ck','team','past','lookup'].forEach(s=>{const el=$('#'+s);if(el)el.hidden=s!==id});   // a missing screen (like the checklists, if their file isn't there) never stops the rest
   document.body.classList.toggle('sigwide',id==='sig');document.body.classList.toggle('teamwide',id==='team');$('#footer').hidden=id!=='walk';
   document.body.classList.toggle('walking',id==='walk');{const lb=$('#loadbar');if(lb)lb.classList.toggle('on',id==='start'&&LOADN>0)}document.body.classList.toggle('onstart',id==='start');document.body.classList.toggle('onlogin',id==='login');navSync(id);document.body.classList.toggle('hubwide',id==='hub');
   if(id!=='walk'&&id!=='hub'&&typeof HB_RET!=='undefined'&&HB_RET){HB_RET=null;const wr=$('#walkret');if(wr)wr.hidden=true}
   if(id!=='hub'&&typeof H!=='undefined'){clearTimeout(H.timer);H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null}
-  $('#backstart').hidden=!(id==='home'||id==='mail'||id==='hub'||id==='sig'||id==='ck'||id==='team');$('#apptitle').textContent=id==='team'?'Team and admin':id==='ck'?'Shift Checklists':id==='sig'?'Email Signature':id==='mail'?'Violation Notices':id==='hub'?'Replies & Calls':id==='home'||id==='walk'?'Stall Inventory':id==='start'?hiText():'Dashboard';window.scrollTo(0,0);setTimeout(()=>ping(true),50)}
+  $('#backstart').hidden=!(id==='home'||id==='mail'||id==='hub'||id==='sig'||id==='ck'||id==='team'||id==='past'||id==='lookup');document.body.classList.toggle('pastwide',id==='past'||id==='lookup');$('#apptitle').textContent=id==='past'?'Past month':id==='lookup'?'Renter history':id==='team'?'Team and admin':id==='ck'?'Shift Checklists':id==='sig'?'Email Signature':id==='mail'?'Violation Notices':id==='hub'?'Replies & Calls':id==='home'||id==='walk'?'Stall Inventory':id==='start'?hiText():'Dashboard';window.scrollTo(0,0);setTimeout(()=>ping(true),50)}
 /** The lakes on a stand-in report right now ({Draper: {month, from, arrived, ...}}), from getHome. */
 const sinAny=l=>(HOME&&HOME.standin&&HOME.standin[l])||null;
 const sinOf=l=>{const s=sinAny(l);return s&&s.kind!=='city'?s:null};
