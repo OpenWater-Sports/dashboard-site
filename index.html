@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"83326cf8207d",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"f23bf88e745a",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -484,7 +484,7 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
   body.hasnav .top .brand-mark,body.hasnav .top .co{display:none}
   body.hasnav .footer{left:232px}
   body.onstart .topband,.navclose,.navphone,.menubtn,.tabs,.lakesw{display:none!important}
-  body.onstart .wrap{max-width:1120px;padding-top:0}
+  body.onstart .wrap{max-width:1360px;padding-top:0;padding-bottom:12px}
 }
 /* Today (2.14): on a phone, one row per job (layout E); on a computer, Replies & Calls full width and three panels (layout F2). No coloured tiles or strips: red text only for "over a day". */
 .ico{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
@@ -528,7 +528,9 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
 @media (min-width:1000px){
   /* the header (2.15, "G1, water line"): the band spans the whole area right of the menu and its wave is the bottom edge */
   .tdband{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 28px;background:#F6F8F9;color:#173957;margin:0 calc(50% - var(--pagew,100%)/2 + 116px) 46px;padding:30px calc(var(--pagew,100%)/2 - 50% - 116px) 6px}
-  .tdband h2{font-size:40px}.tdband p{font-size:15.5px;color:#5D6D7D;margin-top:4px}
+  .tdband{align-items:center;padding-top:12px;padding-bottom:8px;margin-bottom:20px}.tdband>div:first-child{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}   /* 2.27: one slim line, about 56 px with the wave */
+  .tdband h2{font-size:27px;line-height:1.2}.tdband p{font-size:15.5px;color:#5D6D7D;margin:0}.tdband p::before{content:"· "}.tddot{display:none}
+  .tdwave{height:18px}
   .tdwave{display:block;position:absolute;left:0;right:0;top:100%;width:100%;height:28px}
   .tdwave .f{fill:#F6F8F9}.tdwave .l{fill:none;stroke:#3D7E8F;stroke-width:2.5}
   .tdslim{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 8px 7px 14px;margin:0 0 8px;font-size:15px}
@@ -615,9 +617,9 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
 /* A thin bar across the top while the start screen is catching up (no spinner, no cover) */
 .loadbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .4s}
 .loadbar.on{opacity:1}
-.loadbar::before{content:"";position:absolute;top:0;bottom:0;left:-35%;width:35%;background:var(--teal);border-radius:2px;animation:loadslide 1.2s ease-in-out infinite}
+.loadbar::before{content:"";position:absolute;top:0;bottom:0;left:-35%;width:35%;background:var(--teal);border-radius:2px;}.loadbar.on::before{animation:loadslide 1.2s ease-in-out infinite}   /* 2.27: the bar only moves while it shows (it ran unseen on every screen) */
 @keyframes loadslide{0%{left:-35%}100%{left:100%}}
-@media (prefers-reduced-motion:reduce){.loadbar::before{animation-duration:3s}}
+@media (prefers-reduced-motion:reduce){.loadbar.on::before{animation-duration:3s}}
 /* follow-ups */
 body.hubwide .wrap{max-width:1180px}
 .hb-badge{font-family:"Barlow Condensed",sans-serif;font-size:15px;font-weight:700;background:var(--tag);color:var(--tag-ink);border-radius:3px;padding:0 7px;min-width:22px;text-align:center}
@@ -676,7 +678,7 @@ body.hubwide .wrap{max-width:1180px}
 .pin-title{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;margin:6px 0 16px}
 .sinnote{margin:8px 2px 0;font-size:14px;line-height:1.4;color:var(--muted);border-left:4px solid var(--tag);padding:2px 0 2px 10px}
 .sinnote b{color:var(--ink)}
-#decalask{display:grid;grid-template-columns:1fr 1fr;gap:6px}#decalask .btn{min-height:46px}#decalask #stillbtn{grid-column:1/-1}#permitmon{font:inherit;font-size:17px;min-height:46px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}#decal4,#boat2c4{margin-top:8px}#boat2box .seg{margin:8px 0 0}#boat2box .field{margin:8px 0 0}#boat2add{margin:0 0 10px}#regbox .seg{margin:0}#regm.regpick{display:flex;flex-wrap:wrap}#regm.regpick button{flex:1 1 40%;min-height:44px}#regm small{font-weight:500}#regq{margin:0 0 8px;font-size:14.5px;color:var(--muted)}#regq b{color:var(--ink)}
+.covtick{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0 6px;font-size:15px}.covtick[hidden]{display:none}.covtick input{width:22px;height:22px}#decalask{display:grid;grid-template-columns:1fr 1fr;gap:6px}#decalask .btn{min-height:46px}#decalask #stillbtn{grid-column:1/-1}#permitmon{font:inherit;font-size:17px;min-height:46px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}#decal4,#boat2c4{margin-top:8px}#boat2box .seg{margin:8px 0 0}#boat2box .field{margin:8px 0 0}#boat2add{margin:0 0 10px}#regbox .seg{margin:0}#regm.regpick{display:flex;flex-wrap:wrap}#regm.regpick button{flex:1 1 40%;min-height:44px}#regm small{font-weight:500}#regq{margin:0 0 8px;font-size:14.5px;color:var(--muted)}#regq b{color:var(--ink)}
 .pin-dots{display:flex;gap:18px;margin-bottom:8px;min-height:15px}
 .pin-dots.many{gap:11px}
 .pin-sub{margin:-10px 0 14px;font-size:14.5px;color:var(--muted);max-width:30ch;min-height:1.3em}
@@ -760,6 +762,42 @@ body.hubwide .wrap{max-width:1180px}
 .meh{font-family:"Barlow Condensed",sans-serif;font-size:20px;margin:16px 0 8px}
 .mecard .msg.ok{color:var(--ok)}
 .mecard .btn{align-self:flex-start;margin-top:4px}
+
+/* 2.27: sign-in (design T1 to T4): a light sky, the sun and water lines (decoration only), white panels, round faces and keys */
+#who{position:fixed;inset:0;z-index:45;overflow:auto;background:#E3EDF2;color:#173957;font-family:Barlow,sans-serif}#who[hidden]{display:none}@media (max-width:999px){#who:not([hidden]){display:flex;flex-direction:column}#who .wtop{flex:none}}
+#who .wsky{position:absolute;left:0;bottom:calc(100% - 28px);width:100%;height:190px;z-index:-1;pointer-events:none}#who .wsky.desk{position:fixed;top:0;bottom:auto;height:100%}
+#who .wtop{position:relative;padding:34px 28px 0}#who .wdate{margin:0;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#4E5E6E}
+#who h1{margin:10px 0 0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:38px;line-height:1}#who h1.big{font-size:46px;margin-top:16px}
+#who .wsheet{position:relative;margin-top:150px;flex:1 0 auto;box-sizing:border-box;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -6px 24px rgba(23,57,87,.08);padding:22px 24px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+#who .wsheet.tall{margin-top:60px}
+#who .wpri{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:60px;border:0;border-radius:14px;background:#173957;color:#fff;font:inherit;font-size:18px;font-weight:600;cursor:pointer}
+#who .wsec{display:block;width:100%;min-height:52px;margin-top:12px;border:1px solid #C2CCD4;border-radius:14px;background:#fff;color:#173957;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+#who .wlnk{min-height:44px;padding:0 12px;border:0;background:none;color:#2C6373;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+#who .wface{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;color:#fff;font-size:19px;font-weight:700;box-sizing:border-box}
+#who .wface.xl{width:72px;height:72px;font-size:25px}
+#who .wpeople{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%}
+#who .wpp{display:flex;flex-direction:column;align-items:center;gap:6px;width:78px;min-height:44px;padding:4px 0;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#173957;cursor:pointer}
+#who .wpp[aria-pressed="true"] .wface{outline:3px solid #E4870E;outline-offset:3px}
+#who .wpp .wface.add{background:#fff;border:2px dashed #6B7B8A;color:#4E5E6E;font-size:24px}
+#who .wline{width:100%;height:1px;background:#DCE3E8;margin:16px 0 14px}
+#who .wq{margin:0;font-size:16px;font-weight:600;text-align:center}
+#who .wdots{display:flex;gap:16px;margin:12px 0 16px}#who .wdots i{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #173957;box-sizing:border-box}#who .wdots i.on{background:#173957}
+#who .wdots.shake{animation:pinshake .4s}
+#who .wpad{display:grid;grid-template-columns:repeat(3,70px);justify-content:space-between;row-gap:10px;width:100%;max-width:290px}
+#who .wkey{width:70px;height:70px;border-radius:50%;border:1px solid #C2CCD4;background:#fff;font:inherit;font-size:26px;font-weight:500;color:#173957;cursor:pointer}
+#who .wkey.q{border:0;background:none;font-size:14px;font-weight:600;color:#2C6373}
+#who .wmsg{min-height:1.3em;margin:8px 0 0;color:#B23A12;font-weight:600;text-align:center}
+#who .wfoot{margin-top:auto;padding-top:18px;display:flex;align-items:center;justify-content:center;gap:8px}#who .wfoot img{height:30px;width:auto}
+#who .wfield{width:100%;min-height:52px;box-sizing:border-box;padding:10px 14px;border:1px solid #C2CCD4;border-radius:14px;font:inherit;font-size:18px;color:#173957;background:#fff}
+#who .wpt{display:flex;gap:12px;padding:11px 0;border-top:1px solid #DCE3E8;font-size:15.5px;line-height:1.35;color:#33475A;width:100%}
+#who .wtoday{margin-top:24px;padding:14px 16px;border-radius:14px;background:#EEF3F6;border:1px solid #C2CCD4;width:100%;box-sizing:border-box}
+#who .wtoday p{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#4E5E6E}
+#who .wrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #C2CCD4;font-size:15px}#who .wrow span{color:#4E5E6E}#who .wrow b{font-weight:600;text-align:right}
+#who .wcard{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);max-width:1000px;margin:max(40px,calc(50vh - 320px)) auto;background:#F6F8F9;border-radius:22px;overflow:hidden;box-shadow:0 18px 48px rgba(23,57,87,.14)}
+#who .wcard>section{padding:34px 36px 30px}#who .wcard>section+section{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border-left:1px solid #C2CCD4}
+#who .wcard .wpeople{justify-content:flex-start}#who .wcard .wpad{grid-template-columns:repeat(3,64px);column-gap:22px;justify-content:center;max-width:none;width:auto}#who .wcard .wkey{width:64px;height:64px;font-size:24px}#who .wcard .wkey.q{font-size:14px}
+#who .wlogo{display:flex;align-items:center;gap:10px}#who .wlogo img{height:44px;width:auto}
+@media (max-width:999px){#who .wcard{display:block;margin:0;border-radius:0}}
 </style>
 </head>
 <body>
@@ -945,7 +983,9 @@ body.hubwide .wrap{max-width:1180px}
     </ol>
   </div></div>
 
-  <!-- sign in -->
+  <!-- sign in (2.27: faces, Someone else, Face ID; drawn by whoRender) -->
+  <div id="who" hidden></div>
+  <!-- sign in: a new name (I'm new here) -->
   <div id="signin" hidden class="card">
     <p style="margin-top:0"><b>Who’s using the app?</b><br><span class="muted">Tap your name, then enter your own PIN. Your name shows who completed each stall and signs any emails you send.</span></p>
     <div class="team" id="teamlist" hidden></div>
@@ -1042,7 +1082,7 @@ body.hubwide .wrap{max-width:1180px}
       <div id="permitbox" class="decal">
         <div class="dhead"><span class="slbl">Permit decal</span><span class="dneed" id="decalneed">Needed before you save</span></div>
         <div class="dask" id="decalask">
-          <button class="btn" id="stillbtn" type="button"></button><button class="btn" id="newdatebtn" type="button">Enter date</button><button class="btn" id="nodecalbtn" type="button">No decal on boat</button><button class="btn" id="nonebtn" type="button">Can’t see it</button><button class="btn" id="coveredbtn" type="button">Covered, can’t check</button>
+          <button class="btn" id="stillbtn" type="button"></button><button class="btn" id="newdatebtn" type="button">Enter date</button><button class="btn" id="nodecalbtn" type="button">No decal on boat</button><button class="btn" id="nonebtn" type="button">Can’t see it</button>
         </div>
         <div class="dtype" id="decaltype" hidden>
           <input id="permitmon" type="month" aria-label="Permit expiration, month and year"><input id="permit" inputmode="numeric" placeholder="YY-MM, like 27-06" aria-label="Permit expiration, year and month" maxlength="5" autocomplete="off">
@@ -1086,6 +1126,7 @@ body.hubwide .wrap{max-width:1180px}
           <button class="btn photo" type="button" id="photobtn">Take a photo</button>
           <div class="strip" id="strip"></div>
         </div>
+        <label class="covtick" id="covtick" hidden><input type="checkbox" id="covchk"> Boat is covered</label>
         <input class="field" id="note" placeholder="Note (optional)" autocomplete="off">
         <input type="file" id="cam" accept="image/*" capture="environment" hidden>
         <input type="file" id="lib" accept="image/*" hidden multiple>
@@ -1160,7 +1201,7 @@ const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov',
 (function(){const r=document.documentElement;let w=-1;const set=()=>{const c=r.clientWidth;if(c!==w){w=c;r.style.setProperty('--pagew',c+'px')}};set();window.addEventListener('resize',set);
   const watch=()=>{if(window.ResizeObserver){const ro=new ResizeObserver(set);ro.observe(r);if(document.body)ro.observe(document.body)}set()};   // the body narrows when a scrollbar appears
   if(document.body)watch();else document.addEventListener('DOMContentLoaded',watch);
-  setInterval(set,400)})();   // and a cheap re-check, for browsers that only report the change late
+  if(!window.ResizeObserver)setInterval(set,400)})();   // a re-check only for browsers without ResizeObserver (2.27: it woke the phone 2.5 times a second)
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function call(fn,...args){return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args))}
 /** An error in plain words. Gmail's daily limit gets its own explanation. */
@@ -1236,7 +1277,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.26',APP_UPDATED='Dec 4, 2026';
+const APP_VERSION='2.27',APP_UPDATED='Dec 4, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1336,7 +1377,7 @@ let form={}, formStart='';   // current stall's entries, and how they looked whe
 let MAILLAKE='all';
 
 /* ---------- screens ---------- */
-function show(id){['start','signin','login','home','mail','walk','hub','sig','ck','team'].forEach(s=>{const el=$('#'+s);if(el)el.hidden=s!==id});   // a missing screen (like the checklists, if their file isn't there) never stops the rest
+function show(id){['start','who','signin','login','home','mail','walk','hub','sig','ck','team'].forEach(s=>{const el=$('#'+s);if(el)el.hidden=s!==id});   // a missing screen (like the checklists, if their file isn't there) never stops the rest
   document.body.classList.toggle('sigwide',id==='sig');$('#footer').hidden=id!=='walk';
   document.body.classList.toggle('walking',id==='walk');{const lb=$('#loadbar');if(lb)lb.classList.toggle('on',id==='start'&&LOADN>0)}document.body.classList.toggle('onstart',id==='start');document.body.classList.toggle('onlogin',id==='login');navSync(id);document.body.classList.toggle('hubwide',id==='hub');
   if(id!=='walk'&&id!=='hub'&&typeof HB_RET!=='undefined'&&HB_RET){HB_RET=null;const wr=$('#walkret');if(wr)wr.hidden=true}
@@ -1655,7 +1696,7 @@ const BRAND_IMG={  word:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAmAAAAC0C
 function firstName(){let p='';try{p=ME&&ME.me&&ME.me.pref||''}catch(x){}return p||(SET.name||'').trim().split(' ')[0]}   // My profile's preferred first name (2.18)
 const hiText=()=>{const f=firstName();return f?'Hi '+f:'Dashboard'};
 function renderHello(){
-  const f=firstName();$('#tdhello').textContent=f?'Hi '+f+'.':'Dashboard';
+  const f=firstName();$('#tdhello').innerHTML=f?'Hi '+esc(f)+'<span class="tddot">.</span>':'Dashboard';   // 2.27: no full stop in a computer's one-line greeting
   renderCard();$('#signout').hidden=!SET.name;
   $('#tddate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   renderMods();
@@ -1831,7 +1872,7 @@ function renderWho(){
     el.innerHTML=names.length?'<span><span class="dot"></span>Also on: '+esc(names.join(', '))+'</span>':'';el.title=OTHERS.map(o=>(isMe(o)?'You, in another window':o.name||'Someone')+': '+o.where).join('\n')}
   if(HOME&&!$('#home').hidden)renderHome();
 }
-setInterval(()=>ping(true),45000);
+setInterval(()=>{if(!document.body.classList.contains('walking'))ping(true)},45000);   // 2.27: not during a stall walk, which says where it is when it saves
 // When the app closes, take this session off everyone's list right away (best effort; otherwise it drops off within 2.5 minutes).
 /**
  * Sign out: for a shared phone or the front desk. Forgets the name and passcode on this device and goes back to the
@@ -1900,8 +1941,8 @@ const isMgr=()=>ROLE==='manager'||ROLE==='admin';
 const signPass=()=>(TEAMPIN||'')+'~'+DEVPASS;   // what the sign-in steps send: the passcode if it was just typed, and this device's pass
 const samePerson=(a,b)=>String(a||'').trim().replace(/\s+/g,' ').toLowerCase()===String(b||'').trim().replace(/\s+/g,' ').toLowerCase();
 function showSignin(){
-  const tl=$('#teamlist'),names=PEOPLE.filter(p=>validName(p.name));
-  tl.hidden=$('#teamnew').hidden=!names.length;
+  const tl=$('#teamlist'),names=[];   // 2.27: never the whole team list here (Someone else finds a name; this is for a new one)
+  tl.hidden=$('#teamnew').hidden=true;
   tl.innerHTML=names.map(p=>`<button type="button" data-name="${esc(p.name)}"><span>${esc(p.name)}</span>${p.pin?'':'<small>choose a PIN</small>'}</button>`).join('');
   const mine=PEOPLE.some(p=>samePerson(p.name,SET.name)),p=mine?[]:String(SET.name||'').trim().split(/\s+/);   // a guest's name from last time is filled in
   $('#first').value=p.length>1?p.slice(0,-1).join(' '):'';$('#last').value=p.length>1?p[p.length-1]:'';$('#signinmsg').textContent=signNote;signNote='';
@@ -1945,7 +1986,98 @@ async function guestIn(name){
     startScreen();hbToast(r.sent?'Your request was sent. You’re using the app as a guest for now.':'You’re using the app as a guest until the admin adds you.')}
   catch(e){const m=err(e);if(/PASSCODE/.test(m)){TEAMPIN='';pinStart('team','',null,name);return}$('#signinmsg').textContent=m}
 }
-function signedIn(r){PASS='~'+DEVPASS+'~'+r.session;ROLE=r.role;TEAMPIN='';SET.name=r.name;ME=null;setFromServer(r);saveSet();splash(startScreen());loadMe()}
+function signedIn(r){PASS='~'+DEVPASS+'~'+r.session;ROLE=r.role;TEAMPIN='';SET.name=r.name;ME=null;setFromServer(r);saveSet();wRecentAdd(r.name);$('#who').hidden=true;
+  if(KP.mode==='pin'&&wOfferMaybe(r.name)){loadMe();return}   // 2.27: Face ID next time? (after a PIN, on a phone that can)
+  splash(startScreen());loadMe()}
+
+
+/* ---------- 2.27: sign-in (Tyler's approved design, T1 to T4) ----------
+   Each device shows only the people who signed in on it lately (the admin's setting, 14 days to start), as faces.
+   "Someone else" types a name: one match at a time after two letters, never the whole list. "I'm new here" is the guest
+   flow. One person on a phone: "Hi <name>" with Face ID (when it's on) or the PIN. Face ID only unlocks a sign-in this
+   phone earned with a PIN (see appProfFaceOn on the server); never on a shared device (the front desk). */
+const WFACE=['#173957','#9A5A08','#2C6676','#3D7E8F','#7A5BA8','#2F7D5B','#A14A2F','#4A6A8A'];
+const wColor=n=>{let h=2166136261;for(const c of String(n).trim().toLowerCase()){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return WFACE[h%WFACE.length]};
+const wIni=n=>{const p=String(n||'').trim().split(/\s+/).filter(Boolean);return ((p[0]||'')[0]||'').toUpperCase()+(p.length>1?(p[p.length-1][0]||'').toUpperCase():'')};
+const wFace=(n,cls)=>`<span class="wface${cls?' '+cls:''}" style="background:${wColor(n)}" aria-hidden="true">${esc(wIni(n))}</span>`;
+const wFirst=n=>String(n||'').trim().split(/\s+/)[0]||'';
+let W_TODAY=null,W_DAYS=14,WMODE='pick',WSEL='',WOTHER='',FACE_OK=false;
+try{if(window.PublicKeyCredential&&window.top===window&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v=>{FACE_OK=!!v}).catch(()=>{})}catch(e){}
+const wShared=()=>SET.desk==='yes',wDesk=()=>matchMedia('(min-width:1000px)').matches;
+function wRecent(){const all=store.get('ow-recent',[])||[],cut=Date.now()-W_DAYS*864e5;return all.filter(x=>x&&x.at>cut&&PEOPLE.some(p=>samePerson(p.name,x.name))).sort((a,b)=>b.at-a.at).map(x=>PEOPLE.find(p=>samePerson(p.name,x.name)).name)}
+function wRecentAdd(n){const all=(store.get('ow-recent',[])||[]).filter(x=>x&&!samePerson(x.name,n));all.unshift({name:n,at:Date.now()});store.set('ow-recent',all.slice(0,30))}
+const wFaceGet=n=>(store.get('ow-face',{})||{})[String(n).toLowerCase()]||null;
+function wFaceSet(n,v){const f=store.get('ow-face',{})||{};if(v)f[String(n).toLowerCase()]=v;else delete f[String(n).toLowerCase()];store.set('ow-face',f)}
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>Uint8Array.from(atob(String(s).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const wRand=n=>crypto.getRandomValues(new Uint8Array(n));
+function whoStart(){const R=wRecent();WSEL='';WOTHER='';WMODE=!wShared()&&!wDesk()&&R.length===1?'me':'pick';if(WMODE==='me')WSEL=R[0];whoRender();show('who')}
+function wDay(){return new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
+function wSky(){return `<svg class="wsky" viewBox="0 0 390 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><circle cx="312" cy="92" r="40" fill="#E4870E"/><path d="M0 132 C 60 118, 120 118, 180 130 S 300 144, 390 128 V200 H0 Z" fill="#D2E2EA"/><path d="M0 132 C 60 118, 120 118, 180 130 S 300 144, 390 128" fill="none" stroke="#3D7E8F" stroke-width="3"/><path d="M0 160 C 70 146, 140 148, 200 160 S 320 172, 390 156" fill="none" stroke="#2C6676" stroke-width="3"/><path d="M0 188 C 80 174, 150 176, 210 188 S 330 200, 390 184" fill="none" stroke="#24506A" stroke-width="3"/></svg>`}
+const wLogo=()=>`<span class="wlogo"><img src="${typeof LOGO_M!=='undefined'?LOGO_M:''}" alt=""><img src="${BRAND_IMG.word}" alt="OpenWater Sports"></span>`;
+function wPad(){const k=d=>`<button class="wkey" type="button" data-wd="${d}">${d}</button>`;
+  return `<div class="wdots" id="wdots" role="img" aria-label="${pin.length} of ${pinLen} digits entered">${'<i></i>'.repeat(pinLen)}</div><div class="wpad">${[1,2,3,4,5,6,7,8,9].map(k).join('')}<button class="wkey q" type="button" data-wd="forgot">Forgot?</button>${k(0)}<button class="wkey q" type="button" data-wd="del" aria-label="Delete a digit"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="#173957" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12 9l6 6M18 9l-6 6"/></svg></button></div><p class="wmsg" id="wmsg" aria-live="polite"></p>${wDesk()?'<p style="margin:10px 0 0;font-size:13.5px;color:#4E5E6E">Or type it on the keyboard</p>':''}`}
+function wPeople(){const R=wRecent();
+  return `<div class="wpeople">${R.map(n=>`<button class="wpp" type="button" data-wp="${esc(n)}" aria-pressed="${samePerson(n,WSEL)}">${wFace(n)}${esc(wFirst(n))}</button>`).join('')}<button class="wpp" type="button" data-wother="1"><span class="wface add" aria-hidden="true">+</span>Someone else</button></div>`}
+function wTodayHtml(){const T=W_TODAY;if(!T||!T.open)return '';const hm=t=>{const h=+t.slice(0,2),m=t.slice(3,5);return (h%12||12)+(m!=='00'?':'+m:'')+' '+(h<12?'AM':'PM')};
+  const st=(x,k)=>!x||!x.has?'No list yet':x.finished?'Done'+(x.people.length?' · '+esc(x.people.join(', ')):''):x.started?'In progress'+(x.people.length?' · '+esc(x.people.join(', ')):''):k==='close'?'Starts '+hm(String(Math.floor((+T.close.slice(0,2)*60+ +T.close.slice(3)-60)/60)).padStart(2,'0')+':'+T.close.slice(3)):'Not started';
+  return `<div class="wtoday"><p>Today</p><div class="wrow" style="border-top:0"><span>Open</span><b>${hm(T.open)} to ${hm(T.close)}</b></div><div class="wrow"><span>Opening list</span><b>${st(T.opening,'open')}</b></div><div class="wrow"><span>Closing list</span><b>${st(T.closing,'close')}</b></div></div>`}
+function whoRender(msg){
+  const el=$('#who'),day=wDay(),lake=SET.lake==='Draper'||SET.lake==='Hefner'?'Lake '+SET.lake:'',sel=WSEL&&PEOPLE.find(p=>samePerson(p.name,WSEL));
+  if(WMODE==='offer'){el.innerHTML=`<div class="wtop"><p class="wdate">${esc(day)}</p><div style="display:flex;align-items:center;gap:14px;margin-top:58px">${wFace(WSEL)}<div><h1 style="margin:0">You’re in, ${esc(wFirst(WSEL))}</h1><p style="margin:4px 0 0;color:#4E5E6E">Signed in with your PIN</p></div></div></div>
+      <div class="wsheet tall" style="margin-top:110px;align-items:stretch">${wSky()}<h2 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-size:30px">Use Face ID next time?</h2>
+      <div style="margin-top:14px"><div class="wpt">✓ <span>Opens straight to your Dashboard, no PIN to type</span></div><div class="wpt">✓ <span>Only on this phone. Your PIN still works everywhere</span></div><div class="wpt" style="border-bottom:1px solid #DCE3E8">✓ <span>Turn it off any time in My profile</span></div></div>
+      <div style="margin-top:auto;padding-top:20px"><button class="wpri" type="button" data-wa="faceon">Turn on Face ID</button><button class="wsec" type="button" data-wa="facenot">Not now</button></div><p class="wmsg" id="wmsg">${esc(msg||'')}</p></div>`;return}
+  if(WMODE==='me'){const f=wFaceGet(WSEL)&&FACE_OK&&!wShared(),padOn=KP.mode==='pin'&&samePerson(KP.name,WSEL);
+    el.innerHTML=padOn?`<div class="wtop"><p class="wdate">${esc(day)}</p><div style="display:flex;align-items:center;gap:14px;margin-top:40px">${wFace(WSEL)}<div><h1 style="margin:0">Hi ${esc(wFirst(WSEL))}</h1>${lake?`<p style="margin:4px 0 0;color:#4E5E6E">${esc(lake)}</p>`:''}</div></div></div>`:`<div class="wtop"><p class="wdate">${esc(day)}</p><div style="margin-top:84px">${wFace(WSEL,'xl')}</div><h1 class="big">Hi ${esc(wFirst(WSEL))}</h1>${lake?`<p style="margin:6px 0 0;font-size:16px;color:#4E5E6E">${esc(lake)}</p>`:''}</div>`;
+    el.innerHTML+=`
+      <div class="wsheet" style="margin-top:${KP.mode==='pin'&&samePerson(KP.name,WSEL)?'100':'150'}px">${wSky()}${KP.mode==='pin'&&samePerson(KP.name,WSEL)?`<p class="wq">Enter your PIN</p>${wPad()}`:`${f?'<button class="wpri" type="button" data-wa="face">Unlock with Face ID</button>':''}<button class="${f?'wsec':'wpri'}" type="button" data-wa="pin">${f?'Use my PIN instead':'Enter my PIN'}</button>`}
+      <div style="text-align:center;margin-top:8px"><button class="wlnk" type="button" data-wa="notme">Not ${esc(wFirst(WSEL))}? Pick another name</button></div><p class="wmsg" id="wmsg">${esc(msg||'')}</p><div class="wfoot">${wLogo()}</div></div>`;wDots();return}
+  const other=WMODE==='other',match=other&&WOTHER.trim().length>=2?PEOPLE.find(p=>p.name.toLowerCase().split(/\s+/).some(w=>w.startsWith(WOTHER.trim().toLowerCase().split(/\s+/)[0]))&&p.name.toLowerCase().includes(WOTHER.trim().toLowerCase().split(/\s+/).slice(-1)[0])):null;
+  const otherHtml=`<label class="wq" for="wname" style="align-self:flex-start;margin-bottom:8px">Type your name</label><input class="wfield" id="wname" autocomplete="off" autocapitalize="words" value="${esc(WOTHER)}" placeholder="First name">
+    ${match?`<div class="wpeople" style="margin-top:14px;justify-content:flex-start"><button class="wpp" type="button" data-wp="${esc(match.name)}">${wFace(match.name)}${esc(match.name)}</button></div>`:WOTHER.trim().length>=2?'<p style="margin:12px 0 0;color:#4E5E6E">No one by that name yet. Keep typing, or tap I’m new here.</p>':''}
+    <div style="display:flex;justify-content:space-between;width:100%;margin-top:14px"><button class="wlnk" type="button" data-wa="back">‹ Back</button><button class="wlnk" type="button" data-wa="new">I’m new here</button></div>`;
+  const padHtml=sel?`<p class="wq">${esc(wFirst(sel.name))}, enter your PIN</p>${wPad()}`:'';
+  if(wDesk()){el.innerHTML=`<svg class="wsky desk" viewBox="0 0 1280 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle cx="1205" cy="150" r="58" fill="#E4870E"/><path d="M0 230 C 200 200, 400 200, 600 226 S 1000 262, 1280 222 V760 H0 Z" fill="#D2E2EA"/><path d="M0 230 C 200 200, 400 200, 600 226 S 1000 262, 1280 222" fill="none" stroke="#3D7E8F" stroke-width="3"/><path d="M0 300 C 220 270, 420 272, 620 296 S 1020 330, 1280 292" fill="none" stroke="#2C6676" stroke-width="3"/><path d="M0 370 C 240 340, 440 342, 640 366 S 1040 400, 1280 362" fill="none" stroke="#24506A" stroke-width="3"/></svg>
+      <div class="wcard"><section aria-label="Who is working">${wLogo()}<h1 style="margin:26px 0 8px;font-size:40px">Who’s working?</h1><p class="wdate" style="margin:0 0 22px">${esc((W_TODAY?'Lake '+W_TODAY.lake+' front desk · ':'')+day)}</p>${other?otherHtml:wPeople()}${wTodayHtml()}</section>
+      <section aria-label="${sel?'Enter PIN for '+esc(wFirst(sel.name)):'Enter PIN'}">${sel?`${wFace(sel.name)}<h2 style="margin:12px 0 0;font-family:'Barlow Condensed',sans-serif;font-size:30px">Hi ${esc(wFirst(sel.name))}</h2><p style="margin:4px 0 0;color:#4E5E6E">Enter your PIN</p>${wPad()}`:'<p style="color:#4E5E6E;font-size:16px;text-align:center">Tap your face to sign in.</p>'}<p class="wmsg">${esc(msg||'')}</p></section></div>`;wDots();return}
+  el.innerHTML=`<div class="wtop"><p class="wdate">${esc((lake?lake+' · ':'')+day)}</p><h1>Who’s working?</h1></div>
+    <div class="wsheet" style="margin-top:96px">${wSky()}${other?otherHtml:wPeople()+(sel?'<div class="wline"></div>'+padHtml:'')}<p class="wmsg" id="wmsg">${esc(msg||'')}</p>${sel||other?'':`<div class="wfoot">${wLogo()}</div>`}</div>`;
+  wDots();if(other)setTimeout(()=>{const i=$('#wname');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},30);
+}
+function wDots(){const d=$('#wdots');if(!d)return;d.querySelectorAll('i').forEach((x,i)=>x.classList.toggle('on',i<pin.length));d.setAttribute('aria-label',pin.length+' of '+pinLen+' digits entered')}
+function wPick(name){const p=PEOPLE.find(x=>samePerson(x.name,name));if(!p)return;WMODE=WMODE==='me'?'me':'pick';WOTHER='';
+  if(!p.pin){WSEL='';return pickPerson(p)}
+  WSEL=p.name;KP={mode:'pin',name:p.name,proof:null,first:'',guest:''};pinLen=p.pin||PINLEN;pin='';pinBusy=false;whoRender()}
+async function wFaceUnlock(){
+  const f=wFaceGet(WSEL);if(!f)return;
+  try{await navigator.credentials.get({publicKey:{challenge:wRand(32),allowCredentials:[{type:'public-key',id:b64d(f.cred)}],userVerification:'required',timeout:60000}})}
+  catch(e){whoRender('Face ID didn’t work. Use your PIN.');return}
+  try{signedIn(await call('appProfFaceUnlock',signPass(),f.key,setInfo()))}
+  catch(e){const m=err(e);if(/FACEOFF/.test(m)){wFaceSet(WSEL,null);whoRender('Face ID was turned off for you on this phone. Use your PIN.')}else if(/PASSCODE/.test(m)){showLogin()}else whoRender('Couldn’t sign in: '+m)}
+}
+async function wFaceOn(){
+  try{const c=await navigator.credentials.create({publicKey:{rp:{name:'OpenWater Sports'},user:{id:wRand(16),name:WSEL,displayName:WSEL},challenge:wRand(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+    const r=await call('appProfFaceOn',PASS);wFaceSet(WSEL,{cred:b64u(c.rawId),key:r.key,at:Date.now()});hbToast('Face ID is on for this phone.')}
+  catch(e){hbToast('Face ID wasn’t turned on. You can try again in My profile.')}
+  splash(startScreen());
+}
+/** Face ID on the phone, offered after a PIN sign-in: true when the offer is showing. */
+function wOfferMaybe(name){if(!FACE_OK||wShared()||wDesk()||wFaceGet(name))return false;const no=store.get('ow-facenot',{})||{};if(no[name.toLowerCase()]&&Date.now()-no[name.toLowerCase()]<30*864e5)return false;
+  WMODE='offer';WSEL=name;whoRender();show('who');return true}
+/** My profile: Turn off Face ID (this phone), and Forget me on this device (also signs out). */
+async function wFaceOff(){try{await call('appProfFaceOff',PASS)}catch(e){}wFaceSet(SET.name,null)}
+async function wForget(){await wFaceOff();store.set('ow-recent',(store.get('ow-recent',[])||[]).filter(x=>x&&!samePerson(x.name,SET.name)));SET.name='';saveSet();signOut&&signOut()}
+$('#who').addEventListener('click',e=>{
+  const p=e.target.closest('[data-wp]');if(p){wPick(p.dataset.wp);return}
+  if(e.target.closest('[data-wother]')){WMODE='other';WSEL='';WOTHER='';whoRender();return}
+  const k=e.target.closest('[data-wd]');if(k){const d=k.dataset.wd;if(d==='forgot'){whoRender('Ask a manager to reset your PIN in Team and admin. You choose a new one the next time you sign in.');return}pinKey(d);return}
+  const a=e.target.closest('[data-wa]');if(!a)return;const w=a.dataset.wa;
+  if(w==='face')wFaceUnlock();else if(w==='pin')wPick(WSEL);else if(w==='notme'){WMODE='pick';WSEL='';KP.mode='';whoRender()}
+  else if(w==='back'){WMODE='pick';whoRender()}else if(w==='new'){WMODE='pick';showSignin()}
+  else if(w==='faceon')wFaceOn();else if(w==='facenot'){const no=store.get('ow-facenot',{})||{};no[WSEL.toLowerCase()]=Date.now();store.set('ow-facenot',no);splash(startScreen())}
+});
+$('#who').addEventListener('input',e=>{if(e.target.id==='wname'){WOTHER=e.target.value;whoRender()}});
 
 /* ---------- the keypad: the team passcode, your PIN, or choosing a PIN ---------- */
 /* This device's pass from the server (appCheck gives it after the right team passcode; kept on the device). It shows the
@@ -1972,13 +2104,13 @@ function showLogin(){PASS='';ROLE='';signInStart()}
 async function signInStart(){
   if(!DEVPASS){pinStart('team');return}
   pinStart('team');$('.pin').classList.add('busy');pinBusy=true;$('#pintitle').textContent='One moment…';$('#pinsub').textContent='';
-  try{const r=await call('appCheck','~'+DEVPASS,DEV);PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false;TEAM=r.team||[];
-    const mine=PEOPLE.find(p=>samePerson(p.name,SET.name));
-    if(mine&&mine.pin&&!signNote)pinStart('pin',mine.name);else showSignin()}   // a phone only one person uses goes straight to their PIN
+  try{const r=await call('appCheck','~'+DEVPASS,DEV);PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false;TEAM=r.team||[];W_TODAY=r.today||null;W_DAYS=r.recentDays||14;
+    {const mine=PEOPLE.find(p=>samePerson(p.name,SET.name));if(mine&&!wRecent().length)wRecentAdd(mine.name)}   // the person who used this phone before 2.27 shows as its face
+    whoStart()}   // 2.27: faces, Someone else; one person on a phone: Hi <name>
   catch(e){if(/PASSCODE/.test(err(e))){DEVPASS='';store.set('ow-devpass','')}   // the team passcode changed: this device is set up again
     pinStart('team');if(!/PASSCODE/.test(err(e)))$('#loginmsg').textContent='Couldn’t reach the app. Check your signal, then enter the team passcode.'}
 }
-function renderPin(){document.querySelectorAll('#pindots i').forEach((d,i)=>d.classList.toggle('on',i<pin.length))}
+function renderPin(){document.querySelectorAll('#pindots i').forEach((d,i)=>d.classList.toggle('on',i<pin.length));if(typeof wDots==='function')wDots()}
 function pinKey(d){
   if(pinBusy)return;
   if(d==='del')pin=pin.slice(0,-1);else if(pin.length<pinLen)pin+=d;
@@ -1988,6 +2120,7 @@ function pinKey(d){
 function pinShake(msg){
   pin='';renderPin();$('.pin').classList.remove('busy');pinBusy=false;
   const dots=$('#pindots');dots.classList.remove('shake');void dots.offsetWidth;dots.classList.add('shake');$('#loginmsg').textContent=msg;
+  const wd=$('#wdots');if(wd&&!$('#who').hidden){wd.classList.remove('shake');void wd.offsetWidth;wd.classList.add('shake');const wm=$('#wmsg')||$('#who .wmsg');if(wm)wm.textContent=msg}
 }
 const PIN_SAYS=m=>/PINLOCK/.test(m)?'Too many wrong tries. This name is paused on this device for 15 minutes.':/PINDAY/.test(m)?'Too many wrong tries today. Ask a manager to clear it in Team and admin.'
   :/MGRCODE/.test(m)?'That’s not the manager code.':/ALLOW/.test(m)?'A manager needs to tap Allow for you first.':/^PIN$/.test(m)?'Wrong PIN. Try again.':m;
@@ -1998,8 +2131,8 @@ async function checkPin(){
     if(k.mode==='team'){
       const r=await call('appCheck',withDev(typed),DEV);
       if(r.device&&r.device!==DEVPASS){DEVPASS=r.device;store.set('ow-devpass',DEVPASS)}
-      TEAMPIN=typed;PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false;TEAM=r.team||[];
-      if(k.guest)guestIn(k.guest);else showSignin();
+      TEAMPIN=typed;PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false;TEAM=r.team||[];W_TODAY=r.today||null;W_DAYS=r.recentDays||14;
+      if(k.guest)guestIn(k.guest);else whoStart();
     }else if(k.mode==='pin'){
       const r=await call('appProfSignIn',signPass(),k.name,typed,setInfo());
       if(r.old){KP={mode:'new',name:k.name,proof:{old:typed},first:'',guest:''};PINLEN=PINLEN||4;pinFace();return}   // their PIN is shorter than PINs are now: choose a new one
@@ -2018,12 +2151,12 @@ async function checkPin(){
 }
 /** The names again, freshly loaded (after a reset, an Allow, or a refusal). */
 async function signInStartList(){
-  try{const r=await call('appCheck',signPass(),DEV);PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false}catch(e){}
-  showSignin();
+  try{const r=await call('appCheck',signPass(),DEV);PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false;W_TODAY=r.today||null;W_DAYS=r.recentDays||14}catch(e){}
+  const note=signNote;signNote='';whoStart();if(note)whoRender(note);
 }
 $('#pinback').addEventListener('click',()=>{signNote='';signInStartList()});
 $('#pinpad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pinKey(b.id==='pindel'?'del':b.dataset.d)});
-document.addEventListener('keydown',e=>{if($('#login').hidden)return;if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del')});
+document.addEventListener('keydown',e=>{const onWho=!$('#who').hidden&&WSEL&&KP.mode==='pin'&&!(e.target&&e.target.id==='wname');if($('#login').hidden&&!onWho)return;if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del')});
 $('#first').addEventListener('keydown',e=>{if(e.key==='Enter')$('#last').focus()});
 $('#last').addEventListener('keydown',e=>{if(e.key==='Enter')signIn()});
 $('#signask').addEventListener('keydown',e=>{if(e.target.id==='signmgr'&&e.key==='Enter'){e.preventDefault();const b=$('#signask [data-sa="mgr"]');if(b)b.click()}});
