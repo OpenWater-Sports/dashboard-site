@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"f247e2456ab6",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"fe86ff9b8f5d",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1298,7 +1298,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.30.1',APP_UPDATED='Dec 4, 2026';
+const APP_VERSION='2.30.2',APP_UPDATED='Dec 4, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1362,7 +1362,7 @@ function splash(ready){
 }
 // Per-phone settings
 const SET_FRESH=store.get('ow-settings',null)==null;   // 2.19: nothing saved on this device (a new phone, or Google's address after an update)
-const SET=Object.assign({name:'',lake:'all',order:'up',def:'Y',codes:'num',theme:'light',cam:'app',desk:'no',stay:'no'},store.get('ow-settings',{}));
+const SET=Object.assign({name:'',lake:'all',order:'up',def:'Y',codes:'num',theme:'light',cam:'app',desk:'no',stay:'no',fd:'no'},store.get('ow-settings',{}));   // fd (2.30.2): 'Draper' or 'Hefner' when a manager set this device as that lake's front desk
 /* "Stay signed in on this device" (SET.stay, 2.10.2): on a device nobody else uses, the 30-minute idle sign-out doesn't run.
    The admin can turn the whole option off for everyone (ALLOW_STAY, from the server at sign-in); then it is hidden and ignored. */
 var ALLOW_STAY=true;
@@ -1372,7 +1372,7 @@ function saveSet(){store.set('ow-settings',SET);applySet();setSync()}
    profile; Calling back and Stay signed in with this device's record on the server. This phone keeps its own copy too, so
    the app works offline; a change it couldn't send yet is sent at the next sign-in (ow-setpend). Guests: this device only. */
 const SET_PERSON=['lake','order','def','cam','theme'];
-function setInfo(){const set={};SET_PERSON.forEach(k=>{set[k]=SET[k]});return {set,dev:{desk:SET.desk,stay:SET.stay},ua:navigator.userAgent||'',fresh:SET_FRESH,pending:!!store.get('ow-setpend',false)}}
+function setInfo(){const set={};SET_PERSON.forEach(k=>{set[k]=SET[k]});return {set,dev:{desk:SET.desk,stay:SET.stay,fd:SET.fd},ua:navigator.userAgent||'',fresh:SET_FRESH,pending:!!store.get('ow-setpend',false)}}
 var setSyncT=0,setSynced='';
 function setSync(){
   let who='';try{who=PASS&&ROLE&&ROLE!=='guest'?ROLE:''}catch(e){who=''}
@@ -1385,8 +1385,8 @@ function setSync(){
 function setFromServer(r){
   if(!r||(!r.set&&!r.dev))return;
   if(r.set)SET_PERSON.forEach(k=>{if(r.set[k]!=null)SET[k]=r.set[k]});
-  if(r.dev){SET.desk=r.dev.desk||'no';SET.stay=r.dev.stay||'no'}
-  store.set('ow-setpend',false);setSynced=JSON.stringify({set:setInfo().set,dev:{desk:SET.desk,stay:SET.stay},ua:navigator.userAgent||''});
+  if(r.dev){SET.desk=r.dev.desk||'no';SET.stay=r.dev.stay||'no';if(r.dev.fd)SET.fd=r.dev.fd}
+  store.set('ow-setpend',false);setSynced=JSON.stringify({set:setInfo().set,dev:setInfo().dev,ua:navigator.userAgent||''});
   if(typeof renderSettings==='function')renderSettings();
   if(r.restored)setTimeout(()=>{try{hbToast(r.restored==='desk'?'Calling back from this device is on again, as it was before the update.':'Stay signed in is on again for this device, as before the update.')}catch(e){}},1500);
 }
@@ -2024,10 +2024,14 @@ const wFace=(n,cls)=>`<span class="wface${cls?' '+cls:''}" style="background:${w
 const wFirst=n=>String(n||'').trim().split(/\s+/)[0]||'';
 let W_TODAY=null,W_DAYS=14,WMODE='pick',WSEL='',WOTHER='',FACE_OK=false,WLOAD=false;
 try{if(window.PublicKeyCredential&&window.top===window&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v=>{FACE_OK=!!v}).catch(()=>{})}catch(e){}
-const wShared=()=>SET.desk==='yes',wDesk=()=>matchMedia('(min-width:1000px)').matches;
+/* 2.30.2: a front desk is a device a manager set as one (SET.fd, Team and admin → App settings); a wide screen alone isn't.
+   A front desk and the front-desk phone (Calling back from this device) are shared: faces, a PIN each time, never Face ID.
+   Any other device is one person's. wDesk() is only about room on the screen (the two-column card, the keyboard). */
+const wFront=()=>SET.fd==='Draper'||SET.fd==='Hefner',wShared=()=>SET.desk==='yes'||wFront(),wDesk=()=>matchMedia('(min-width:1000px)').matches;
+const wBio=()=>{const u=navigator.userAgent||'';return /Windows/i.test(u)?'Windows Hello':/Macintosh/i.test(u)&&!(navigator.maxTouchPoints>1)?'Touch ID':'Face ID'},wDevWord=()=>wDesk()?'computer':'phone';
 function wRecent(){const all=store.get('ow-recent',[])||[],cut=Date.now()-W_DAYS*864e5;
   if(WLOAD)return all.filter(x=>x&&x.at>cut&&x.name).sort((a,b)=>b.at-a.at).map(x=>x.name);   // 2.28.3: while the device is checked, the names this device remembers (the team list isn't here yet)
-  return all.filter(x=>x&&x.at>cut&&PEOPLE.some(p=>samePerson(p.name,x.name))).sort((a,b)=>b.at-a.at).map(x=>PEOPLE.find(p=>samePerson(p.name,x.name)).name)}
+  return all.filter(x=>x&&x.at>cut&&PEOPLE.some(p=>samePerson(p.name,x.name))).sort((a,b)=>b.at-a.at).map(x=>PEOPLE.find(p=>samePerson(p.name,x.name)).name).filter((n,i,a)=>a.indexOf(n)===i)}   // each person once
 function wRecentAdd(n){const all=(store.get('ow-recent',[])||[]).filter(x=>x&&!samePerson(x.name,n));all.unshift({name:n,at:Date.now()});store.set('ow-recent',all.slice(0,30))}
 const wFaceGet=n=>(store.get('ow-face',{})||{})[String(n).toLowerCase()]||null;
 function wFaceSet(n,v){const f=store.get('ow-face',{})||{};if(v)f[String(n).toLowerCase()]=v;else delete f[String(n).toLowerCase()];store.set('ow-face',f)}
@@ -2035,8 +2039,10 @@ const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-')
 const b64d=s=>Uint8Array.from(atob(String(s).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const wRand=n=>crypto.getRandomValues(new Uint8Array(n));
 function whoStart(){KP={mode:'',name:'',proof:null,first:'',guest:''};pin='';pinBusy=false;   // 2.28.3: a fresh start (no PIN pad left over from the last sign-in)
-  const R=wRecent();WSEL='';WOTHER='';WMODE=!wShared()&&!wDesk()&&R.length===1?'me':'pick';if(WMODE==='me')WSEL=R[0];
-  if(WMODE==='pick'&&wDesk()&&R.length===1){const p=PEOPLE.find(x=>samePerson(x.name,R[0]));if(p&&p.pin){WSEL=p.name;KP={mode:'pin',name:p.name,proof:null,first:'',guest:''};pinLen=p.pin||PINLEN;pin='';pinBusy=false}}   // 2.28.2
+  // 2.30.2: one person's phone with one recent person, or one person's computer (the person who used it last): "Hi <name>".
+  // A shared device (a front desk, the front-desk phone): the faces; with exactly one recent person on a computer they're picked (2.28.2).
+  const R=wRecent(),wide=wDesk();WSEL='';WOTHER='';WMODE=!wShared()&&R.length&&(wide||R.length===1)?'me':'pick';if(WMODE==='me')WSEL=R[0];
+  if(wide&&(WMODE==='me'||R.length===1)){const p=PEOPLE.find(x=>samePerson(x.name,R[0]));if(p&&p.pin){WSEL=p.name;KP={mode:'pin',name:p.name,proof:null,first:'',guest:''};pinLen=p.pin||PINLEN;pin='';pinBusy=false}}   // a keyboard is at hand: the PIN pad is ready
   whoRender();show('who')}
 function wDay(){return new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
 function wSky(){return `<svg class="wsky" viewBox="0 0 390 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><circle cx="312" cy="92" r="40" fill="#E4870E"/><path d="M0 132 C 60 118, 120 118, 180 130 S 300 144, 390 128 V200 H0 Z" fill="#D2E2EA"/><path d="M0 132 C 60 118, 120 118, 180 130 S 300 144, 390 128" fill="none" stroke="#3D7E8F" stroke-width="3"/><path d="M0 160 C 70 146, 140 148, 200 160 S 320 172, 390 156" fill="none" stroke="#2C6676" stroke-width="3"/><path d="M0 188 C 80 174, 150 176, 210 188 S 330 200, 390 184" fill="none" stroke="#24506A" stroke-width="3"/></svg>`}
@@ -2050,7 +2056,7 @@ function wPad(off,team){const dis=off?' disabled':'',k=d=>`<button class="wkey" 
   return `<div class="wdots" id="wdots" role="img" aria-label="${pin.length} of ${pinLen} digits entered">${'<i></i>'.repeat(pinLen)}</div><div class="wpad">${[1,2,3,4,5,6,7,8,9].map(k).join('')}${team?'<span></span>':'<button class="wkey q" type="button" data-wd="forgot">Forgot?</button>'}${k(0)}<button class="wkey q" type="button" data-wd="del" aria-label="Delete a digit"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="#173957" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12 9l6 6M18 9l-6 6"/></svg></button></div><p class="wmsg" id="wmsg" aria-live="polite"></p>${wDesk()?'<p style="margin:10px 0 0;font-size:13.5px;color:#4E5E6E">Or type it on the keyboard</p>':''}`}
 function wPeople(){const R=wRecent();
   return `<div class="wpeople">${R.map(n=>`<button class="wpp" type="button" data-wp="${esc(n)}" aria-pressed="${samePerson(n,WSEL)}">${wFace(n)}${esc(wFirst(n))}</button>`).join('')}<button class="wpp wother" type="button" data-wother="1"><span class="wface add" aria-hidden="true">+</span>Someone else</button></div>`}
-function wTodayHtml(){const T=W_TODAY;if(!T||!T.open)return '';const hm=t=>{const h=+t.slice(0,2),m=t.slice(3,5);return (h%12||12)+(m!=='00'?':'+m:'')+' '+(h<12?'AM':'PM')};
+function wTodayHtml(){const T=W_TODAY;if(!wFront()||!T||!T.open||(T.lake&&T.lake!==SET.fd))return '';const hm=t=>{const h=+t.slice(0,2),m=t.slice(3,5);return (h%12||12)+(m!=='00'?':'+m:'')+' '+(h<12?'AM':'PM')};
   const st=(x,k)=>!x||!x.has?'No list yet':x.finished?'Done'+(x.people.length?' · '+esc(x.people.join(', ')):''):x.started?'In progress'+(x.people.length?' · '+esc(x.people.join(', ')):''):k==='close'?'Starts '+hm(String(Math.floor((+T.close.slice(0,2)*60+ +T.close.slice(3)-60)/60)).padStart(2,'0')+':'+T.close.slice(3)):'Not started';
   return `<div class="wtoday"><p>Today</p><div class="wrow" style="border-top:0"><span>Open</span><b>${hm(T.open)} to ${hm(T.close)}</b></div><div class="wrow"><span>Opening list</span><b>${st(T.opening,'open')}</b></div><div class="wrow"><span>Closing list</span><b>${st(T.closing,'close')}</b></div></div>`}
 function whoRender(msg){
@@ -2067,21 +2073,30 @@ function whoDraw(msg){
     else el.innerHTML=`<div class="wtop"><p class="wdate">${esc(day)}</p><h1>Enter the team passcode</h1><p style="margin:6px 0 0;color:#4E5E6E">${sub}</p></div>
       <div class="wsheet" style="margin-top:96px">${wSky()}${wPad(false,true)}${back}<div class="wfoot mid">${wLogo(true)}${wVer()}</div></div>`;
     wDots();if(msg){const w=$('#who .wmsg');if(w)w.textContent=msg}return}
+  if(WMODE==='offer'&&wDesk()){const first=esc(wFirst(WSEL)),bio=wBio();   // 2.30.2
+    el.innerHTML=`${wSkyDesk()}<div class="wcard"><section aria-label="Signed in">${wLogo()}<div style="margin-top:30px">${wFace(WSEL,'xl')}</div><h1 style="margin:14px 0 6px;font-size:40px">You’re in, ${first}</h1><p style="margin:0;color:#4E5E6E">Signed in with your PIN</p>${wVer()}</section>
+      <section aria-label="${bio}" style="align-items:stretch"><h2 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-size:30px">Use ${bio} next time?</h2>
+      <div style="margin-top:14px"><div class="wpt">✓ <span>Opens straight to your Dashboard, no PIN to type</span></div><div class="wpt">✓ <span>Only on this computer. Your PIN still works everywhere</span></div><div class="wpt" style="border-bottom:1px solid #DCE3E8">✓ <span>Turn it off any time in My profile</span></div></div>
+      <div style="padding-top:20px"><button class="wpri" type="button" data-wa="faceon">Turn on ${bio}</button><button class="wsec" type="button" data-wa="facenot">Not now</button></div><p class="wmsg" id="wmsg">${esc(msg||'')}</p></section></div>`;return}
   if(WMODE==='offer'){el.innerHTML=`<div class="wtop"><p class="wdate">${esc(day)}</p><div style="display:flex;align-items:center;gap:14px;margin-top:58px">${wFace(WSEL)}<div><h1 style="margin:0">You’re in, ${esc(wFirst(WSEL))}</h1><p style="margin:4px 0 0;color:#4E5E6E">Signed in with your PIN</p></div></div></div>
-      <div class="wsheet tall" style="margin-top:110px;align-items:stretch">${wSky()}<h2 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-size:30px">Use Face ID next time?</h2>
+      <div class="wsheet tall" style="margin-top:110px;align-items:stretch">${wSky()}<h2 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-size:30px">Use ${wBio()} next time?</h2>
       <div style="margin-top:14px"><div class="wpt">✓ <span>Opens straight to your Dashboard, no PIN to type</span></div><div class="wpt">✓ <span>Only on this phone. Your PIN still works everywhere</span></div><div class="wpt" style="border-bottom:1px solid #DCE3E8">✓ <span>Turn it off any time in My profile</span></div></div>
-      <div class="wfoot mid" style="align-items:center">${wLogo(true)}</div><div style="padding-top:20px"><button class="wpri" type="button" data-wa="faceon">Turn on Face ID</button><button class="wsec" type="button" data-wa="facenot">Not now</button></div><p class="wmsg" id="wmsg">${esc(msg||'')}</p>${wVer()}</div>`;return}
+      <div class="wfoot mid" style="align-items:center">${wLogo(true)}</div><div style="padding-top:20px"><button class="wpri" type="button" data-wa="faceon">Turn on ${wBio()}</button><button class="wsec" type="button" data-wa="facenot">Not now</button></div><p class="wmsg" id="wmsg">${esc(msg||'')}</p>${wVer()}</div>`;return}
   if(WMODE==='me'){const f=wFaceGet(WSEL)&&FACE_OK&&!wShared(),padOn=KP.mode==='pin'&&samePerson(KP.name,WSEL);
+    if(wDesk()){const first=esc(wFirst(WSEL));   // 2.30.2: a computer that isn't a front desk
+      el.innerHTML=`${wSkyDesk()}<div class="wcard"><section aria-label="Signing in">${wLogo()}<div style="margin-top:30px">${wFace(WSEL,'xl')}</div><h1 style="margin:14px 0 6px;font-size:40px">Hi ${first}</h1><p class="wdate" style="margin:0">${esc(day)}</p>
+        <p style="margin:22px 0 0"><button class="wlnk" type="button" data-wa="notme" style="padding-left:0">Not ${first}? Pick another name</button></p>${wVer()}</section>
+        <section aria-label="Enter PIN for ${first}">${f?`<button class="wpri" type="button" data-wa="face" style="max-width:300px">Unlock with ${wBio()}</button><p style="margin:16px 0 0;color:#4E5E6E">${padOn?'or enter your PIN':''}</p>`:(padOn?'<p class="wq" style="margin-bottom:6px">Enter your PIN</p>':'')}${padOn?wPad():`<button class="${f?'wsec':'wpri'}" type="button" data-wa="pin" style="max-width:300px">Enter my PIN</button>`}<p class="wmsg"${padOn?'':' id="wmsg"'}>${esc(msg||'')}</p></section></div>`;wDots();return}
     el.innerHTML=padOn?`<div class="wtop"><p class="wdate">${esc(day)}</p><div style="display:flex;align-items:center;gap:14px;margin-top:40px">${wFace(WSEL)}<div><h1 style="margin:0">Hi ${esc(wFirst(WSEL))}</h1>${lake?`<p style="margin:4px 0 0;color:#4E5E6E">${esc(lake)}</p>`:''}</div></div></div>`:`<div class="wtop"><p class="wdate">${esc(day)}</p><div style="margin-top:84px">${wFace(WSEL,'xl')}</div><h1 class="big">Hi ${esc(wFirst(WSEL))}</h1>${lake?`<p style="margin:6px 0 0;font-size:16px;color:#4E5E6E">${esc(lake)}</p>`:''}</div>`;
     el.innerHTML+=`
-      <div class="wsheet" style="margin-top:${KP.mode==='pin'&&samePerson(KP.name,WSEL)?'100':'150'}px">${wSky()}${KP.mode==='pin'&&samePerson(KP.name,WSEL)?`<p class="wq">Enter your PIN</p>${wPad()}`:`${f?'<button class="wpri" type="button" data-wa="face">Unlock with Face ID</button>':''}<button class="${f?'wsec':'wpri'}" type="button" data-wa="pin">${f?'Use my PIN instead':'Enter my PIN'}</button>`}
+      <div class="wsheet" style="margin-top:${KP.mode==='pin'&&samePerson(KP.name,WSEL)?'100':'150'}px">${wSky()}${KP.mode==='pin'&&samePerson(KP.name,WSEL)?`<p class="wq">Enter your PIN</p>${wPad()}`:`${f?'<button class="wpri" type="button" data-wa="face">Unlock with '+wBio()+'</button>':''}<button class="${f?'wsec':'wpri'}" type="button" data-wa="pin">${f?'Use my PIN instead':'Enter my PIN'}</button>`}
       <div style="text-align:center;margin-top:8px"><button class="wlnk" type="button" data-wa="notme">Not ${esc(wFirst(WSEL))}? Pick another name</button></div><p class="wmsg" id="wmsg">${esc(msg||'')}</p><div class="wfoot mid">${wLogo(true)}${wVer()}</div></div>`;wDots();return}
   const other=WMODE==='other';
   const otherHtml=`<label class="wq" for="wname" style="align-self:flex-start;margin-bottom:8px">Type your name</label><input class="wfield" id="wname" autocomplete="off" autocapitalize="words" value="${esc(WOTHER)}" placeholder="First name">
     <div id="wmatch" aria-live="polite" style="width:100%">${wMatchHtml()}</div>
     <div style="display:flex;justify-content:space-between;width:100%;margin-top:14px"><button class="wlnk" type="button" data-wa="back">‹ Back</button><button class="wlnk" type="button" data-wa="new">I’m new here</button></div>`;
   const padHtml=sel?`<p class="wq">${esc(wFirst(sel.name))}, enter your PIN</p>${wPad()}`:'';
-  if(wDesk()){el.innerHTML=`${wSkyDesk()}<div class="wcard"><section aria-label="Who is working">${wLogo()}<h1 style="margin:26px 0 8px;font-size:40px">Who’s working?</h1><p class="wdate" style="margin:0 0 22px">${esc((W_TODAY?'Lake '+W_TODAY.lake+' front desk · ':'')+day)}</p>${other?otherHtml:wPeople()}${wTodayHtml()}${wVer()}</section>
+  if(wDesk()){el.innerHTML=`${wSkyDesk()}<div class="wcard"><section aria-label="Who is working">${wLogo()}<h1 style="margin:26px 0 8px;font-size:40px">Who’s working?</h1><p class="wdate" style="margin:0 0 22px">${esc((wFront()?'Lake '+SET.fd+' front desk · ':'')+day)}</p>${other?otherHtml:wPeople()}${wTodayHtml()}${wVer()}</section>
       <section aria-label="${sel?'Enter PIN for '+esc(wFirst(sel.name)):'Enter PIN'}">${sel?`${wFace(sel.name)}<h2 style="margin:12px 0 0;font-family:'Barlow Condensed',sans-serif;font-size:30px">Hi ${esc(wFirst(sel.name))}</h2><p style="margin:4px 0 0;color:#4E5E6E">Enter your PIN</p>${wPad()}`:`<p class="wq" style="margin-bottom:6px">Pick your name to sign in.</p>${wPad(true)}`}<p class="wmsg">${esc(msg||'')}</p></section></div>`;wDots();if(other)wNameFocus();return}
   el.innerHTML=`<div class="wtop"><p class="wdate">${esc((lake?lake+' · ':'')+day)}</p><h1>Who’s working?</h1></div>
     <div class="wsheet" style="margin-top:96px">${wSky()}${other?otherHtml:wPeople()+(sel?'<div class="wline"></div>'+padHtml:'')}<p class="wmsg" id="wmsg">${esc(msg||'')}</p>${sel||other?`<div class="wfoot">${wVer()}</div>`:`<div class="wfoot mid">${wLogo(true)}${wVer()}</div>`}</div>`;
@@ -2101,18 +2116,18 @@ function wPick(name){const p=PEOPLE.find(x=>samePerson(x.name,name));if(!p)retur
 async function wFaceUnlock(){
   const f=wFaceGet(WSEL);if(!f)return;
   try{await navigator.credentials.get({publicKey:{challenge:wRand(32),allowCredentials:[{type:'public-key',id:b64d(f.cred)}],userVerification:'required',timeout:60000}})}
-  catch(e){whoRender('Face ID didn’t work. Use your PIN.');return}
+  catch(e){whoRender(wBio()+' didn’t work. Use your PIN.');return}
   try{signedIn(await call('appProfFaceUnlock',signPass(),f.key,setInfo()))}
-  catch(e){const m=err(e);if(/FACEOFF/.test(m)){wFaceSet(WSEL,null);whoRender('Face ID was turned off for you on this phone. Use your PIN.')}else if(/PASSCODE/.test(m)){showLogin()}else whoRender('Couldn’t sign in: '+m)}
+  catch(e){const m=err(e);if(/FACEOFF/.test(m)){wFaceSet(WSEL,null);whoRender(wBio()+' was turned off for you on this '+wDevWord()+'. Use your PIN.')}else if(/PASSCODE/.test(m)){showLogin()}else whoRender('Couldn’t sign in: '+m)}
 }
 async function wFaceOn(){
   try{const c=await navigator.credentials.create({publicKey:{rp:{name:'OpenWater Sports'},user:{id:wRand(16),name:WSEL,displayName:WSEL},challenge:wRand(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
-    const r=await call('appProfFaceOn',PASS);wFaceSet(WSEL,{cred:b64u(c.rawId),key:r.key,at:Date.now()});hbToast('Face ID is on for this phone.')}
-  catch(e){hbToast('Face ID wasn’t turned on. You can try again in My profile.')}
+    const r=await call('appProfFaceOn',PASS);wFaceSet(WSEL,{cred:b64u(c.rawId),key:r.key,at:Date.now()});hbToast(wBio()+' is on for this '+wDevWord()+'.')}
+  catch(e){hbToast(wBio()+' wasn’t turned on. It’s offered again after your next PIN sign-in.')}
   splash(startScreen());
 }
 /** Face ID on the phone, offered after a PIN sign-in: true when the offer is showing. */
-function wOfferMaybe(name){if(!FACE_OK||wShared()||wDesk()||wFaceGet(name))return false;const no=store.get('ow-facenot',{})||{};if(no[name.toLowerCase()]&&Date.now()-no[name.toLowerCase()]<30*864e5)return false;
+function wOfferMaybe(name){if(!FACE_OK||wShared()||wFaceGet(name))return false;const no=store.get('ow-facenot',{})||{};if(no[name.toLowerCase()]&&Date.now()-no[name.toLowerCase()]<30*864e5)return false;
   WMODE='offer';WSEL=name;whoRender();show('who');return true}
 /** My profile: Turn off Face ID (this phone), and Forget me on this device (also signs out). */
 async function wFaceOff(){try{await call('appProfFaceOff',PASS)}catch(e){}wFaceSet(SET.name,null)}
@@ -2156,7 +2171,7 @@ function showLogin(){PASS='';ROLE='';signInStart()}
 async function signInStart(){
   if(!DEVPASS){pinStart('team');return}
   WLOAD=true;if(!W_TODAY)W_TODAY=store.get('ow-wtoday',null);whoStart();   // 2.28.3: the sign-in screen drawn in place, only the sky, the logo and the version showing
-  try{const r=await call('appCheck','~'+DEVPASS,DEV);PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false;TEAM=r.team||[];W_TODAY=r.today||null;W_DAYS=r.recentDays||14;
+  try{const r=await call('appCheck','~'+DEVPASS,DEV,wFront()?SET.fd:'');PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false;TEAM=r.team||[];W_TODAY=r.today||null;W_DAYS=r.recentDays||14;
     {const mine=PEOPLE.find(p=>samePerson(p.name,SET.name));if(mine&&!wRecent().length)wRecentAdd(mine.name)}   // the person who used this phone before 2.27 shows as its face
     store.set('ow-wtoday',W_TODAY);WLOAD=false;whoStart()}   // 2.27: faces, Someone else; one person on a phone: Hi <name>
   catch(e){WLOAD=false;if(/PASSCODE/.test(err(e))){DEVPASS='';store.set('ow-devpass','')}   // the team passcode changed: this device is set up again
@@ -2181,7 +2196,7 @@ async function checkPin(){
   clearTimeout(checkPin.t);checkPin.t=setTimeout(()=>{if(pinBusy&&!$('#login').hidden)$('#resetdev').hidden=false;if(pinBusy&&!$('#who').hidden){const b=$('#wreset');if(b)b.hidden=false}},30000);   // 2.20
   try{
     if(k.mode==='team'){
-      const r=await call('appCheck',withDev(typed),DEV);
+      const r=await call('appCheck',withDev(typed),DEV,wFront()?SET.fd:'');
       if(r.device&&r.device!==DEVPASS){DEVPASS=r.device;store.set('ow-devpass',DEVPASS)}
       TEAMPIN=typed;PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false;TEAM=r.team||[];W_TODAY=r.today||null;W_DAYS=r.recentDays||14;
       if(k.guest)guestIn(k.guest);else whoStart();
@@ -2203,7 +2218,7 @@ async function checkPin(){
 }
 /** The names again, freshly loaded (after a reset, an Allow, or a refusal). */
 async function signInStartList(){
-  try{const r=await call('appCheck',signPass(),DEV);PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false;W_TODAY=r.today||null;W_DAYS=r.recentDays||14}catch(e){}
+  try{const r=await call('appCheck',signPass(),DEV,wFront()?SET.fd:'');PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false;W_TODAY=r.today||null;W_DAYS=r.recentDays||14}catch(e){}
   const note=signNote;signNote='';whoStart();if(note)whoRender(note);
 }
 $('#pinback').addEventListener('click',()=>{signNote='';signInStartList()});
