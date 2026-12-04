@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"91a92e3232aa",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"832f5eaf0279",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1097,6 +1097,8 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
       <div id="sinline"></div>
       <div class="presence" id="homewho" hidden></div>
       <div id="ntwalk"></div>
+      <div id="chkhome"></div>
+      <input type="file" id="tresphoto" accept="image/*" capture="environment" hidden>
       <div class="h2">Walk a section</div>
       <div class="sections" id="sections"></div>
     </div>
@@ -1123,6 +1125,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
     </div>
 
     <div id="stallview">
+      <div id="chkbox" class="chkbox" hidden></div>
       <div class="scard">
         <div class="stallhead">
           <div class="stallcode" id="code"></div>
@@ -1267,7 +1270,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.20',APP_UPDATED='Dec 3, 2026';
+const APP_VERSION='2.21',APP_UPDATED='Dec 4, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1396,7 +1399,7 @@ const sinLakes=()=>['Draper','Hefner'].filter(sinOf);
 /** One sentence per lake on a stand-in, for the sections screen. */
 function sinNotes(){return sinLakes().map(l=>{const s=sinOf(l);return `<p class="sinnote"><b>Lake ${l} is on a stand-in report</b> for ${esc(s.month.split(' ')[0])}, made from ${esc(s.from||'last month’s report')}. ${s.early?'Early notices are allowed for boats whose registration was confirmed; its other notices, follow-ups and calls are on hold.':'Its notices, follow-ups and calls are on hold.'} ${s.closed?'':s.arrived?`<b>The City’s ${esc(s.arrived.month.split(' ')[0])} report has arrived</b>; the app keeps using the stand-in until an admin reconciles it.`:'The City’s report hasn’t arrived yet.'}</p>`}).join('')+['Draper','Hefner'].filter(newerOf).map(l=>`<p class="sinnote"><b>A newer version of the City’s report has arrived for Lake ${l}</b> (${esc(newerOf(l).arrived.name)}). The app keeps using ${esc(newerOf(l).name)}, and Lake ${l}’s notices, follow-ups and calls are on hold, until an admin reconciles it.</p>`).join('')}
 function renderHome(){
-  renderPending();$('#sinline').innerHTML=sinNotes();$('#ntwalk').innerHTML=ntWalkCards();
+  renderPending();$('#sinline').innerHTML=sinNotes();$('#ntwalk').innerHTML=ntWalkCards();if(typeof chkHomeRender==='function'){chkHomeRender();if(!chkHomeRender.asked){chkHomeRender.asked=true;tresLoad()}}
   if(HOME.sections.length){
     $('#sectionsbox').hidden=false;
     const w=HOME.waiting||{},wl=Object.keys(w),mo=HOME.month.split(' ')[0];
@@ -1466,6 +1469,7 @@ function renderStall(){
   {const br=String(form.note||'').match(BOATREG_RE);if(br){form.boatReg=br[1].trim();form.note=String(form.note).slice(br[0].length)}}   // 2.20: "Boat reg OK 1234 AB; note" back into its two boxes
   $('#boatreg').value=form.boatReg;$('#note').value=form.note||'';$('#treg').value='';$('#tdesc').value='';
   renderForm();loadPics(r);
+  form.pics0=pics(r).length;if(typeof chkRender==='function')chkRender();   // 2.21 (its code is in CkApp)
   formStart=formSig();
   const nx=list[idx+1];if(nx)setTimeout(()=>loadPics(nx),400);   // get the next stall's photos ready
 }
@@ -1548,12 +1552,12 @@ function go(d){const n=idx+d;if(n<0||n>=list.length)return;if(!leaveStall())retu
 // r.pics = [{id, jobId, name, src (small thumbnail), state}]: photos in Drive plus ones taken on this phone.
 function pics(r){return r.pics||[]}
 function photoCount(r){return pics(r).filter(p=>p.state!=='err').length||(r.photos||0)}
-function renderStrip(){
+function renderStrip(){try{if(typeof chkRender==='function')chkRender()}catch(e){}
   const r=list[idx];if(!r)return;const P=pics(r);
   const bad=P.filter(p=>p.state==='err').length,n=photoCount(r);
   const need=needsPhoto();
   $('#photobtn').textContent=bad?`Take a photo (${bad} failed)`:n?`Take another (${n} so far)`:'Take a photo';$('#photobtn').classList.toggle('need',need);
-  $('#photoneed').textContent=need?'A violation needs at least 1 photo':form.codes.length||form.status==='X'?'':'Optional on a clean stall';
+  $('#photoneed').textContent=need?'A violation needs at least 1 photo. Get the stall number in the picture.':form.codes.length?'Get the stall number in the picture.':form.codes.length||form.status==='X'?'':'Optional on a clean stall';
   let h='';
   if(!r.picsLoaded&&r.photos)h+=`<div class="ph load">Loading…</div>`.repeat(Math.min(r.photos,4));
   P.forEach((p,i)=>{h+=`<button class="ph" data-v="${i}" aria-label="View photo ${i+1}">${p.src?`<img src="${p.src}" alt="">`:''}${p.state==='up'?'<span class="st">…</span>':p.state==='err'?'<span class="st">!</span>':''}</button>`});
@@ -1625,7 +1629,7 @@ function obOpen(){return new Promise(res=>{let done=false;const fin=()=>{if(!don
 async function obAdopt(){for(const j of queue.slice()){const d=j.data;await obPut(Object.assign({},j,{data:undefined}));if(d&&await obPutData(j.id,d))delete j.data}}
 /* 2.20: every save waiting on this phone also has a small copy in the phone's other storage (ow-saves), so it survives
    even if the outbox's storage can't open or is lost. Only the server confirming the save removes it (pump, jobDone). */
-function saveMirror(){try{const cur=queue.filter(j=>j.kind==='save').map(j=>({id:j.id,kind:j.kind,key:j.key,label:j.label,created:j.created,p:j.p,state:j.state||'',aside:!!j.aside,error:j.error||''}));
+function saveMirror(){try{const cur=queue.filter(j=>j.kind!=='photo'&&j.kind!=='ckphoto').map(j=>({id:j.id,kind:j.kind,key:j.key,label:j.label,created:j.created,p:j.p,state:j.state||'',aside:!!j.aside,error:j.error||''}));
   // until the outbox has loaded (OB.ready), the copy is only added to: the saves from before this page opened stay in it
   if(!OB.ready){const old=(store.get('ow-saves',[])||[]).filter(m=>m&&m.id&&!cur.some(c=>c.id===m.id));store.set('ow-saves',old.concat(cur))}else store.set('ow-saves',cur)}catch(e){}}
 function obReq(name,mode,fn){return new Promise(res=>{if(!OB.db){res(null);return}try{const t=OB.db.transaction(name,mode);const r=fn(t.objectStore(name));t.oncomplete=()=>res(r?r.result:null);t.onerror=t.onabort=()=>res(null)}catch(e){res(null)}})}
@@ -1646,6 +1650,8 @@ async function enqueue(job,data){
 }
 async function runJob(j){
   if(j.kind==='save')return call('saveStall',PASS,j.p);
+  if(j.kind==='check')return call('appCheckSave',PASS,j.p);   // 2.21: a 2-day check
+  if(j.kind==='tres')return call('appTresSave',PASS,j.p);     // 2.21: a boat on the trespass list
   const data=j.data||await obGetData(j.id);
   if(!data)throw new Error('the photo is no longer on this phone, so take it again');
   // job: this upload's id. If the photo reached Drive but the answer got lost (signal dropped), the retry sends the same id and
@@ -1683,6 +1689,7 @@ async function pump(){
 }
 function rowForJob(j){if(!SEC||j.p.lake!==SEC.lake||j.p.type!==SEC.type)return null;return list.find(r=>SEC.prefix+r.stall===j.p.code&&!!r.temp===!!j.p.tres)||null}
 function jobDone(j,res){
+  if(j.kind==='check'||j.kind==='tres'){if(typeof chkHomeRender==='function')chkHomeRender();return}   // 2.21 (its code is in CkApp)
   if(j.kind==='ckphoto'){if(typeof ckJobDone==='function')ckJobDone(j,res);return}
   if(j.kind==='save'){savesSinceSync++;scheduleSync();return}
   const r=rowForJob(j);if(!r)return;
@@ -1725,14 +1732,14 @@ $('#saving').addEventListener('click',()=>{
  */
 function owWaitingText(){
   const t=x=>x?new Date(x).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
-  const saves=queue.filter(j=>j.kind==='save'),pics=queue.filter(j=>j.kind!=='save');
+  const saves=queue.filter(j=>j.kind!=='photo'&&j.kind!=='ckphoto'),pics=queue.filter(j=>j.kind==='photo'||j.kind==='ckphoto');
   const L=['OpenWater outbox backup','From: '+(SET.name||'(not signed in)')+' · '+t(Date.now())+' · version '+APP_VERSION,
     'Waiting: '+queue.length+' ('+saves.length+' stall save'+(saves.length===1?'':'s')+', '+pics.length+' photo'+(pics.length===1?'':'s')+')',''];
   queue.slice().sort((a,b)=>(a.created||0)-(b.created||0)).forEach((j,i)=>{
     const p=j.p||{},st=j.state==='failed'?(j.aside?'set aside':'needs a retry'):j.tries?'retrying':'waiting';
-    const head=(i+1)+'. '+(j.kind==='save'?'Save':j.kind==='ckphoto'?'Checklist photo':'Photo')+' '+(j.label||p.code||((p.lake||'')+' '+(p.type||'')+' '+(p.stall||'')))+' · '+t(j.created)+' · '+st+(j.tries?' ('+j.tries+' tries)':'')+(j.error?' · '+j.error:'');
+    const head=(i+1)+'. '+(j.kind==='save'?'Save':j.kind==='check'?'2-day check':j.kind==='tres'?'Trespass list':j.kind==='ckphoto'?'Checklist photo':'Photo')+' '+(j.label||p.code||((p.lake||'')+' '+(p.type||'')+' '+(p.stall||'')))+' · '+t(j.created)+' · '+st+(j.tries?' ('+j.tries+' tries)':'')+(j.error?' · '+j.error:'');
     L.push(head);
-    if(j.kind==='save')L.push(JSON.stringify(p));
+    if(j.kind!=='photo'&&j.kind!=='ckphoto')L.push(JSON.stringify(p));
     else L.push('(the photo itself stays on this phone)');
   });
   return L.join('\n');
@@ -2056,6 +2063,7 @@ function tdAdminRows(){
   });
   {const w=HOME.walkers||[],hm=t=>{const h=+t.slice(0,2);return (h%12||12)+':'+t.slice(3,5)+(h<12?' AM':' PM')};   // 2.20: each walker's saves that reached the office today
     if(w.length)out.push({go:'inv',lake:'',text:'Saves that reached the office today',sub:w.map(x=>esc(String(x.by).split(' ')[0])+' '+x.n+' (last '+hm(x.last)+')').join(' · '),btn:'Open'})}
+  {const by={};(HOME.check||[]).forEach(x=>{by[x.lake]=(by[x.lake]||0)+1});Object.keys(by).forEach(l=>out.push({go:'inv',lake:l,text:tdPl(by[l],'2-day check','2-day checks')+' to do',sub:`Lake ${l} · their days to correct have passed`,btn:'Open'}))}   // 2.21
   (HOME.cityPick||[]).forEach((r,i)=>out.push({go:'city:'+i,lake:r.lake,text:esc(r.text),sub:esc(r.sub||''),btn:r.kind==='hand'?'Use it':r.kind==='due'?'Set it':'Open'}));   // 2.20: the City's report emails
   return out;
 }
