@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"cda816b3c0a4",check:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"91a92e3232aa",check:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1079,6 +1079,7 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
       </div>
       <button class="signout pin-back" id="pinback" type="button" hidden>Not you? Pick another name</button>
       <button class="signout pin-back owwait" id="owwait1" type="button" hidden></button>
+      <button class="signout pin-back" id="resetdev" type="button" hidden>Still stuck? Reset this device</button>
       <p class="appver"></p>
     </div>
   </div>
@@ -1159,6 +1160,11 @@ details.hb-det summary{cursor:pointer;font-weight:600;font-size:14px;color:var(-
         <div class="dhead"><span class="slbl">Registration on the boat</span><span class="dneed" id="regneed">Needed before you save</span></div>
         <p id="regq"></p>
         <div class="seg" id="regm"><button type="button" data-r="Y">Yes</button><button type="button" data-r="N">No</button><button type="button" data-r="?">Can’t see</button></div>
+      </div>
+
+      <div id="boatregbox" class="decal" hidden>
+        <div class="dhead"><span class="slbl">Registration on the boat</span><span class="dneed" id="boatregneed">Needed for the City</span></div>
+        <input class="field" id="boatreg" placeholder="The number on the boat, like OK 1234 AB" autocomplete="off" autocapitalize="characters" spellcheck="false">
       </div>
 
       <div class="vbox" id="violbox">
@@ -1261,7 +1267,7 @@ function err(e){return nice((e&&e.message)||String(e))}
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.19.2',APP_UPDATED='Dec 3, 2026';
+const APP_VERSION='2.20',APP_UPDATED='Dec 3, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1455,13 +1461,19 @@ function renderStall(){
   $('#sfacts').hidden=!facts.length;$('#sfacts').innerHTML=facts.map(([a,b])=>`<div><span class="slbl">${a}</span><b>${esc(b)}</b></div>`).join('');
   // Start from what was saved this round, otherwise blank.
   const sv=r.saved;
-  form={status:r.temp?'X':(sv?sv.status:SET.def),permit:sv?sv.permit:'',codes:sv&&sv.codes?String(sv.codes).split(',').map(Number):[],note:sv?sv.note:'',auto:{},kind:r.temp?'Boat':'',typing:false,regm:(sv&&sv.regm)||''};
+  form={status:r.temp?'X':(sv?sv.status:SET.def),permit:sv?sv.permit:'',codes:sv&&sv.codes?String(sv.codes).split(',').map(Number):[],note:sv?sv.note:'',auto:{},kind:r.temp?'Boat':'',typing:false,regm:(sv&&sv.regm)||'',boatReg:''};
   form.permit0=form.permit;
-  $('#note').value=form.note||'';$('#treg').value='';$('#tdesc').value='';
+  {const br=String(form.note||'').match(BOATREG_RE);if(br){form.boatReg=br[1].trim();form.note=String(form.note).slice(br[0].length)}}   // 2.20: "Boat reg OK 1234 AB; note" back into its two boxes
+  $('#boatreg').value=form.boatReg;$('#note').value=form.note||'';$('#treg').value='';$('#tdesc').value='';
   renderForm();loadPics(r);
   formStart=formSig();
   const nx=list[idx+1];if(nx)setTimeout(()=>loadPics(nx),400);   // get the next stall's photos ready
 }
+/* 2.20, the City's rule: when the boat's registration doesn't match (code 7, or No on a stand-in's question), the number on the
+   boat goes in the comments, so the stall screen asks for it: the note becomes "Boat reg OK 1234 AB; <note>", which the City's
+   file shows as "7 - Boat reg OK 1234 AB; <note>". */
+const BOATREG_RE=/^Boat reg ([^;]+)(?:;\s*|$)/;
+const boatRegAsked=()=>form.status!=='X'&&(form.codes.includes(7)||form.regm==='N');
 /** The permit decal counts as answered once it's a real date or "Not visible". A boat can't be saved until it is. */
 function decalAnswered(){return form.permit==='Not visible'||!!permitInfo(form.permit)}
 /* On a stand-in report (SEC.standin, 2.11) the renter list is last month's, so two things are added to the walk:
@@ -1483,6 +1495,7 @@ function renderForm(){
   const ans=decalAnswered(),typing=form.typing&&form.permit!=='Not visible',pi=permitInfo(form.permit),still=onFilePermit(r);
   $('#permitbox').classList.toggle('need',(form.status==='Y'||sinTres())&&!ans);$('#decalneed').hidden=ans&&!typing;
   // The registration question (stand-in reports only).
+  {const ba=boatRegAsked(),bv=!!String(form.boatReg||'').trim();$('#boatregbox').hidden=!ba;$('#boatregbox').classList.toggle('need',ba&&!bv);$('#boatregneed').hidden=bv}
   const rq=regAsked();$('#regbox').hidden=!rq;$('#regbox').classList.toggle('need',rq&&!form.regm);$('#regneed').hidden=!!form.regm;
   $('#regq').innerHTML=r.reg?`On file: <b>${esc(r.reg)}</b>. Does the registration on the boat match?`:'No registration is on file for this stall. If the boat shows one, tap No; if you can’t tell, tap Can’t see.';
   document.querySelectorAll('#regm button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===form.regm)));
@@ -1522,7 +1535,7 @@ function byline(r){
 /** "2026-11-18 15:42" -> "Nov 18, 3:42 PM" */
 function fmtAt(t){const m=String(t).match(/^\d{4}-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);if(!m)return t;const h=+m[3];return `${MONTHS[+m[1]-1]} ${+m[2]}, ${h%12||12}:${m[4]} ${h<12?'AM':'PM'}`}
 function stampNow(d){d=d||new Date();const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`}
-function formSig(){return JSON.stringify([form.regm||'',form.status,form.permit,form.codes.join(','),$('#note').value.trim(),$('#treg').value.trim(),$('#tdesc').value.trim(),form.kind])}
+function formSig(){return JSON.stringify([form.boatReg||'',form.regm||'',form.status,form.permit,form.codes.join(','),$('#note').value.trim(),$('#treg').value.trim(),$('#tdesc').value.trim(),form.kind])}
 /** Before moving away from a stall: offers to save it if something changed. Returns false to stay put. */
 function leaveStall(){
   if(!list[idx]||$('#stallview').hidden&&$('#gridview').hidden||formSig()===formStart)return true;
@@ -1604,7 +1617,17 @@ $('#cam').addEventListener('change',e=>{const f=[...e.target.files];e.target.val
 // Kept in the phone's storage (IndexedDB), so nothing is lost if the signal drops, the app closes or the battery dies.
 // Photo data is stored separately from the job list and only read back when it's being uploaded.
 const OB={db:null};
-function obOpen(){return new Promise(res=>{try{const q=indexedDB.open('ow-outbox',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('jobs',{keyPath:'id'});d.createObjectStore('data')};q.onsuccess=()=>{OB.db=q.result;res()};q.onerror=q.onblocked=()=>res()}catch(e){res()}})}
+/* 2.20: opening the phone's storage never holds up the app (some phones' browsers never answer): after 4 seconds the app
+   goes on, and if the storage opens later, everything waiting is written into it then. */
+function obOpen(){return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};setTimeout(fin,4000);
+  try{const q=indexedDB.open('ow-outbox',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('jobs',{keyPath:'id'});d.createObjectStore('data')};
+    q.onsuccess=()=>{OB.db=q.result;if(done)obAdopt();fin()};q.onerror=q.onblocked=fin}catch(e){fin()}})}
+async function obAdopt(){for(const j of queue.slice()){const d=j.data;await obPut(Object.assign({},j,{data:undefined}));if(d&&await obPutData(j.id,d))delete j.data}}
+/* 2.20: every save waiting on this phone also has a small copy in the phone's other storage (ow-saves), so it survives
+   even if the outbox's storage can't open or is lost. Only the server confirming the save removes it (pump, jobDone). */
+function saveMirror(){try{const cur=queue.filter(j=>j.kind==='save').map(j=>({id:j.id,kind:j.kind,key:j.key,label:j.label,created:j.created,p:j.p,state:j.state||'',aside:!!j.aside,error:j.error||''}));
+  // until the outbox has loaded (OB.ready), the copy is only added to: the saves from before this page opened stay in it
+  if(!OB.ready){const old=(store.get('ow-saves',[])||[]).filter(m=>m&&m.id&&!cur.some(c=>c.id===m.id));store.set('ow-saves',old.concat(cur))}else store.set('ow-saves',cur)}catch(e){}}
 function obReq(name,mode,fn){return new Promise(res=>{if(!OB.db){res(null);return}try{const t=OB.db.transaction(name,mode);const r=fn(t.objectStore(name));t.oncomplete=()=>res(r?r.result:null);t.onerror=t.onabort=()=>res(null)}catch(e){res(null)}})}
 const obPut=j=>obReq('jobs','readwrite',s=>s.put(j));
 const obPutData=(id,d)=>obReq('data','readwrite',s=>s.put(d,id));
@@ -1617,9 +1640,9 @@ const queue=[];let busy=false,curJob=null,pumpTimer=null;
 const newId=k=>k+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 async function enqueue(job,data){
   if(job.kind==='save')   // a newer save of the same stall replaces one still waiting
-    for(const o of queue.filter(j=>j.kind==='save'&&j.key===job.key&&j!==curJob)){queue.splice(queue.indexOf(o),1);await obDel(o.id)}
+    for(const o of queue.filter(j=>j.kind==='save'&&j.key===job.key&&j!==curJob&&j.state!=='failed')){queue.splice(queue.indexOf(o),1);await obDel(o.id)}   // (2.20: never one that was set aside)
   if(OB.db){await obPut(job);if(data&&!(await obPutData(job.id,data)))job.data=data}else if(data)job.data=data;
-  queue.push(job);updSaving();pump();
+  queue.push(job);saveMirror();updSaving();pump();
 }
 async function runJob(j){
   if(j.kind==='save')return call('saveStall',PASS,j.p);
@@ -1641,7 +1664,7 @@ async function pump(){
     curJob=j;updSaving();
     try{
       const res=await runJob(j);
-      queue.splice(queue.indexOf(j),1);await obDel(j.id);jobDone(j,res);
+      queue.splice(queue.indexOf(j),1);await obDel(j.id);saveMirror();jobDone(j,res);   // only a confirmed save leaves the phone
     }catch(e){
       if(/PASSCODE/.test(err(e))){curJob=null;busy=false;showLogin();return}
       j.tries=(j.tries||0)+1;
@@ -1652,7 +1675,7 @@ async function pump(){
       // No signal: keep trying, waiting longer each time. A real error: try 3 times, then wait for someone to tap retry.
       else if(!isNetErr(e)&&j.tries>=3){j.state='failed';j.error=err(e);jobFailed(j)}
       else j.wait=Date.now()+Math.min(60000,2000*2**Math.min(j.tries,5));
-      await obPut(j);
+      await obPut(j);saveMirror();
     }
     curJob=null;
   }
@@ -1678,15 +1701,18 @@ function applyPending(){
 function updSaving(){
   const s=$('#saving'),fails=queue.filter(j=>j.state==='failed'),waiting=queue.length-fails.length,stalled=queue.some(j=>j.state!=='failed'&&j.tries);
   const bad=!!lastSync&&!syncing&&lastSync.failed;
-  s.classList.toggle('err',fails.length>0||(bad&&syncFails>=3));
+  const old=navigator.onLine!==false?queue.filter(j=>j.state!=='failed'&&j.created&&Date.now()-j.created>600000).length:0;   // 2.20
+  s.classList.toggle('err',fails.length>0||old>0||(bad&&syncFails>=3));
   owWaitBtns();
   s.textContent=fails.length?`${fails.length} item${fails.length>1?'s':''} couldn’t save and ${fails.length>1?'are':'is'} kept on this phone (${fails[0].label}: ${fails[0].error}). Everything else keeps sending. Tap here to try ${fails.length>1?'them':'it'} again.`
-    :waiting?(stalled?`${waiting} waiting for signal. ${OB.db?'They’re safe on this phone and send by themselves.':'Keep the app open until they send.'}`:`Saving ${waiting}…`)
+    :old?`${old} saved on this phone for over 10 minutes and not at the office yet. Don’t clear anything or reinstall the app: tell a manager.`
+    :waiting?`Saved on this phone, waiting to upload (${waiting})${stalled?'. They send by themselves when there’s signal.':''}`
     :syncing?'All saved. Copying into the report…'
     :bad&&syncFails>=3?'Saved, but not in the report. See the sections screen.'
     :bad?'Saved. The report copy will try again shortly.'
-    :'All saved';
+    :'All saved: reached the office';
 }
+setInterval(()=>{if(queue.length)updSaving()},30000);   // the 10-minute warning appears by itself
 $('#saving').addEventListener('click',()=>{
   const f=queue.filter(j=>j.state==='failed');if(!f.length)return;
   f.forEach(j=>{j.state='';j.tries=0;j.refused=0;j.aside=false;j.wait=0;delete j.error;obPut(j);
@@ -1720,10 +1746,28 @@ document.addEventListener('click',e=>{
   if(e.target.id==='owcopybtn'){const ta=$('#owtext'),done=()=>{$('#owmsg').textContent='Copied. Paste it into a text or email to Tyler.'};
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(ta.value):Promise.reject()).then(done).catch(()=>{ta.focus();ta.select();try{document.execCommand('copy');done()}catch(x){$('#owmsg').textContent='Select the text above and copy it.'}})}
 });
-async function initOutbox(){await obOpen();(await obAll()).sort((a,b)=>a.created-b.created).forEach(j=>{j.wait=0;queue.push(j)});updSaving()}
+/**
+ * 2.20: Reset this device, for a sign-in that won't finish. Anything waiting to upload is never touched (the outbox and its
+ * backup copy stay); this device's other saved app data (its sign-in, settings, the saved Dashboard) is cleared and the app
+ * reloads. If someone is signed in, it first tries to send what's waiting.
+ */
+async function resetDevice(){
+  if(PASS&&queue.length){pump();for(let i=0;i<40&&queue.some(j=>j.state!=='failed');i++)await new Promise(r=>setTimeout(r,500))}
+  const n=queue.length;
+  if(!confirm('Reset this device?\n\n'+(n?n+(n===1?' item is':' items are')+' still waiting on this phone. They are kept: a reset never removes them, and they send once you’re signed in. Tap “Copy what’s waiting” first if you want a copy.\n\n':'')+'This clears the device’s sign-in, its settings and the saved Dashboard, then reloads. You’ll enter the team passcode again.'))return;
+  try{Object.keys(localStorage).filter(k=>/^ow-/.test(k)&&k!=='ow-saves').forEach(k=>localStorage.removeItem(k))}catch(e){}
+  try{sessionStorage.clear()}catch(e){}
+  owReload();
+}
+function owReload(){location.reload()}
+$('#resetdev').addEventListener('click',resetDevice);
+async function initOutbox(){await obOpen();(await obAll()).sort((a,b)=>a.created-b.created).forEach(j=>{j.wait=0;if(!queue.some(x=>x.id===j.id))queue.push(j)});
+  // 2.20: saves in the backup copy that the outbox doesn't have (its storage was lost or couldn't open) come back
+  for(const m of (store.get('ow-saves',[])||[]))if(m&&m.id&&m.p&&!queue.some(x=>x.id===m.id)){const j=Object.assign({},m,{wait:0,tries:0});queue.push(j);await obPut(j)}
+  queue.sort((a,b)=>(a.created||0)-(b.created||0));OB.ready=true;saveMirror();updSaving();if(PASS)pump()}
 
 /* ---------- saving ---------- */
-function payload(){const r=list[idx];return {monthKey:HOME.monthKey,lake:SEC.lake,stall:r.stall,type:SEC.type,status:form.status,permit:form.status==='N'||form.status==='T'||(form.status==='X'&&!sinTres())?null:(form.permit||''),regMatch:regAsked()?form.regm:'',codes:form.codes.slice(),note:$('#note').value.trim(),reg:$('#treg').value.trim().toUpperCase(),desc:$('#tdesc').value.trim(),kind:form.status==='X'?form.kind:'',by:SET.name}}
+function payload(){const r=list[idx];return {monthKey:HOME.monthKey,lake:SEC.lake,stall:r.stall,type:SEC.type,status:form.status,permit:form.status==='N'||form.status==='T'||(form.status==='X'&&!sinTres())?null:(form.permit||''),regMatch:regAsked()?form.regm:'',codes:form.codes.slice(),note:boatRegAsked()&&String(form.boatReg||'').trim()?('Boat reg '+String(form.boatReg).trim().toUpperCase()+($('#note').value.trim()?'; '+$('#note').value.trim():'')):$('#note').value.trim(),reg:$('#treg').value.trim().toUpperCase(),desc:$('#tdesc').value.trim(),kind:form.status==='X'?form.kind:'',by:SET.name}}
 function saveCurrent(){
   const r=list[idx];if(!r)return false;
   if(!form.status){$('#walkmsg').textContent='Pick what’s in the stall first.';return false}
@@ -1733,6 +1777,7 @@ function saveCurrent(){
   }
   if(decalNeeded()){$('#walkmsg').textContent='Answer the permit decal first: the date on it, or Not visible.';flashDecal();return false}
   if(regNeeded()){$('#walkmsg').textContent='Answer the registration question first: does the registration on the boat match the one on file?';flashDecal('#regbox');return false}
+  if(boatRegAsked()&&!String(form.boatReg||'').trim()){$('#walkmsg').textContent='Type the registration number on the boat. The City needs it when it doesn’t match.';$('#boatreg').focus();return false}
   if(needsPhoto()){$('#walkmsg').textContent='This stall has violations, so it needs at least one photo before you move on.';$('#photobtn').focus();return false}
   $('#walkmsg').textContent='';
   const p=payload();
@@ -1761,6 +1806,7 @@ $('#stillbtn').addEventListener('click',()=>{const p=onFilePermit(list[idx]);if(
 $('#newdatebtn').addEventListener('click',()=>{form.typing=true;renderForm();$('#permit').focus()});
 $('#decalback').addEventListener('click',()=>{form.typing=false;applyPermit('')});
 $('#decalchange').addEventListener('click',()=>{form.typing=false;applyPermit('')});
+$('#boatreg').addEventListener('input',e=>{form.boatReg=e.target.value;const bv=!!e.target.value.trim();$('#boatregbox').classList.toggle('need',!bv);$('#boatregneed').hidden=bv;$('#walkmsg').textContent=''});
 $('#regm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;form.regm=b.dataset.r;$('#walkmsg').textContent='';renderForm();updNext()});
 $('#violadd').addEventListener('click',()=>{$('#violsheet').hidden=false});
 $('#violdone').addEventListener('click',()=>{$('#violsheet').hidden=true});
@@ -2008,21 +2054,20 @@ function tdAdminRows(){
     if(n)out.push({go:'recon',lake:l,text:`A newer City ${esc(n.month.split(' ')[0])} report has arrived`,sub:`Lake ${l} · reconcile it with the one in use`,btn:'Reconcile'});
     if(c&&c.look)out.push({go:'look',lake:l,text:tdPl(c.look,'stall needs','stalls need')+' a look',sub:`Lake ${l} · after reconcile`,btn:'Open'});
   });
+  {const w=HOME.walkers||[],hm=t=>{const h=+t.slice(0,2);return (h%12||12)+':'+t.slice(3,5)+(h<12?' AM':' PM')};   // 2.20: each walker's saves that reached the office today
+    if(w.length)out.push({go:'inv',lake:'',text:'Saves that reached the office today',sub:w.map(x=>esc(String(x.by).split(' ')[0])+' '+x.n+' (last '+hm(x.last)+')').join(' · '),btn:'Open'})}
+  (HOME.cityPick||[]).forEach((r,i)=>out.push({go:'city:'+i,lake:r.lake,text:esc(r.text),sub:esc(r.sub||''),btn:r.kind==='hand'?'Use it':r.kind==='due'?'Set it':'Open'}));   // 2.20: the City's report emails
   return out;
 }
 function tdInv(l){const x=((HOME&&HOME.sections)||[]).filter(y=>y.lake===l);return {l,has:x.length>0,wait:x.some(y=>y.waiting),t:x.reduce((a,y)=>a+y.total,0),d:x.reduce((a,y)=>a+y.done,0)}}
 /** Today's checklist on this device: its lake, the next list (open, close or '' when both are done), and notes left for this person. */
 /**
- * The walk's deadline, the 10th of the walk's month (the same date as the panel's "aim Dec 10"), against this device's
- * date: {big: '8 days', rest: 'left · aim Dec 10', txt: '8 days left · aim Dec 10', late}, "Due today" on the 10th,
- * "2 days past Dec 10" after it. null when there's no month.
+ * The City's due date for the lakes shown (2.20, the City's rules): "due Tue Dec 8", or "Draper due Tue Dec 8 ·
+ * Hefner due Tue Dec 15" with both lakes. No countdown. null when no due date is set.
  */
-function tdDue(){
-  if(!HOME||!HOME.month)return null;const p=HOME.month.split(' '),mi=MONTHS.indexOf(p[0].slice(0,3)),y=+p[1];if(mi<0||!y)return null;
-  const n=new Date(),d=Math.round((new Date(y,mi,10)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5),aim=MONTHS[mi]+' 10',days=k=>k+(k===1?' day':' days');
-  if(d>0)return {big:days(d),rest:'left · aim '+aim,txt:days(d)+' left · aim '+aim,late:false};
-  if(d===0)return {big:'Due today',rest:'',txt:'Due today',late:false};
-  return {big:days(-d),rest:'past '+aim,txt:days(-d)+' past '+aim,late:true};
+function tdDue(ls){
+  const c=HOME&&HOME.city;if(!c)return null;const L=(ls||LAKES2).filter(l=>c[l]);if(!L.length)return null;
+  return {txt:L.length===1?'due '+esc(c[L[0]].day):L.map(l=>l+' due '+esc(c[l].day)).join(' · '),late:false};
 }
 /** A scrollbar takes width on most computers: the header band fills to it, not under it (2.15). */
 function tdSbw(){document.documentElement.style.setProperty('--sbw',Math.max(0,innerWidth-document.documentElement.clientWidth)+'px')}
@@ -2040,11 +2085,11 @@ function renderMods(){
 function tdPhone(){
   const F=tdLake(),LS=F?[F]:LAKES2,wait=!H.badgeDone||!HOME,mo=tdMo(),rows=[],sum=f=>LS.reduce((a,l)=>a+(f(l)||0),0),first=f=>LS.find(l=>f(l))||LS[0];
   const row=(go,lake,title,sub,red)=>`<button class="tdjob" type="button" data-go="${go}"${lake?` data-lake="${lake}"`:''}><b>${title}</b><small>${sub||''}${red?`${sub?' · ':''}<span class="red">${red}</span>`:''}</small><span class="chev" aria-hidden="true">›</span></button>`;
-  tdAdminRows().filter(r=>LS.includes(r.lake)).forEach(r=>rows.push(row(r.go,r.lake,r.text,r.sub)));
+  tdAdminRows().filter(r=>!r.lake||LS.includes(r.lake)).forEach(r=>rows.push(row(r.go,r.lake,r.text,r.sub)));
   /* the walk (2.15: a card) */
   let walk='';
   if(HOME&&HOME.sections){const iv=LS.map(tdInv),left=iv.filter(x=>!x.wait).reduce((a,x)=>a+x.t-x.d,0);
-    if(left){const due=tdDue(),notes=iv.filter(x=>x.has).map(x=>x.wait?`Lake ${x.l}: no ${esc(mo)} report yet`:sinOf(x.l)?`Lake ${x.l} is on a stand-in report`:'').filter(Boolean);
+    if(left){const due=tdDue(LS),notes=iv.filter(x=>x.has).map(x=>x.wait?`Lake ${x.l}: no ${esc(mo)} report yet`:sinOf(x.l)?`Lake ${x.l} is on a stand-in report`:'').filter(Boolean);
       const sub=[due?(due.late?`<span class="red">${due.txt}</span>`:due.txt):''].concat(notes).filter(Boolean).join(' · ');
       walk=`<section class="tdcard tdwalk"><h3>Walk ${esc(mo)}’s stalls</h3>${sub?`<p class="tdc-sub">${sub}</p>`:''}`
         +iv.filter(x=>x.has).map(x=>`<div class="tdc-lake"><div class="tdl-h"><span>${lakeBadge(x.l)}${x.l}</span><b>${x.wait?'':x.d+' of '+x.t}</b></div>${x.wait?`<small>No ${esc(mo)} report yet</small>`:`<span class="bar"><i style="width:${x.t?100*x.d/x.t:0}%"></i></span>`}</div>`).join('')
@@ -2213,6 +2258,7 @@ document.addEventListener('click',e=>{
   else if(k==='oldest'){const it=tdWaiting((b.dataset.lakes||'Draper,Hefner').split(','))[0];if(it)tdOpenItem(it.k,it.id,it.lake);else $('#hubbtn').click()}
   else if(k==='item')tdOpenItem(b.dataset.k,b.dataset.id,lake);
   else if(k==='recon'||k==='look'||k==='mkstandin')tdTeam(k,lake);
+  else if(/^city:\d+$/.test(k))cityRow(+k.slice(5));
   else if(k==='mail')$('#mailbtn').click();
   else if(k==='inv')loadHome(true);
   else if(k==='ck')$('#ckbtn').click();
@@ -2220,6 +2266,21 @@ document.addEventListener('click',e=>{
   else if(k==='team')$('#teambtn').click();
   else{if(lake&&lake!==H.lake){H.lake=lake;H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null}H.show=k;openHub()}   // todo, calls or follow: that tab, at the lake that has them
 });
+/**
+ * 2.20: a row from the City report pickup. A City file found in Drive: one tap uses it as that lake and month's report
+ * (or skips it). A due date that couldn't be read: Team and admin, where it's set. Anything else: what it says.
+ */
+async function cityRow(i){
+  const r=((HOME&&HOME.cityPick)||[])[i];if(!r)return;
+  if(r.kind==='due'||r.kind==='saved'){$('#teambtn').click();return}
+  if(r.kind!=='hand'){alert(r.text+'.\n\n'+(r.sub||''));return}
+  const mon=r.sub.replace(/^Looks like Lake \w+, /,'').replace(/ \(.*$/,'');
+  let use=null;
+  if(confirm('Use “'+r.name+'” as Lake '+r.lake+'’s '+mon+' report from the City?\n\nThe app saves a copy, unchanged, in the month’s folder under the name it reads.'))use=true;
+  else if(confirm('Skip “'+r.name+'” from now on? (Cancel asks again later.)'))use=false;
+  if(use===null)return;
+  try{const x=await call('appCityManual',PASS,r.id,use);HOME.cityPick=x.rows;hbToast(use?'Saved as the '+mon+' report.':'Skipped.');renderMods()}catch(e){alert('Didn’t work: '+err(e))}
+}
 async function startScreen(){
   H.badgeDone=false;START_SNAP=!STATS&&snapShow();
   show('start');renderSettings();renderHello();
@@ -2228,6 +2289,7 @@ async function startScreen(){
   if(HOME)jobs.push(loadStats(false));
   if(typeof ckCardRefresh==='function')jobs.push(ckCardRefresh());
   try{HOME=await call('getHome',PASS);HOME_AT=Date.now();store.set('ow-home',HOME);renderHello();renderSettings()}catch(e){if(/PASSCODE/.test(err(e))){loadBar(-1);showLogin();return}}
+  if(ROLE==='admin')call('appCityPickup',PASS).then(r=>{if(HOME){HOME.cityPick=r.rows;HOME.city=r.rules}renderMods()}).catch(()=>{});   // 2.20: the City's report emails (at most every 15 minutes)
   if(!STATS&&!statsBusy)jobs.push(loadStats(false));
   await Promise.allSettled(jobs);loadBar(-1);
   if(START_SNAP){START_SNAP=false;renderMods();if(STATS&&H.badgeDone)snapSave()}   // whatever did arrive now replaces last time's lines
@@ -2647,6 +2709,7 @@ const PIN_SAYS=m=>/PINLOCK/.test(m)?'Too many wrong tries. This name is paused o
   :/MGRCODE/.test(m)?'That’s not the manager code.':/ALLOW/.test(m)?'A manager needs to tap Allow for you first.':/^PIN$/.test(m)?'Wrong PIN. Try again.':m;
 async function checkPin(){
   pinBusy=true;$('.pin').classList.add('busy');const typed=pin,k=KP;
+  clearTimeout(checkPin.t);checkPin.t=setTimeout(()=>{if(pinBusy&&!$('#login').hidden)$('#resetdev').hidden=false},30000);   // 2.20
   try{
     if(k.mode==='team'){
       const r=await call('appCheck',withDev(typed),DEV);
@@ -2699,7 +2762,10 @@ const HB_LAKE={Draper:{email:'lakedraper@openwatersports.org',place:'OpenWater S
   Hefner:{email:'lakehefner@openwatersports.org',place:'OpenWater Sports, Lake Hefner',addr:'4305 S Lake Hefner Dr, Oklahoma City, OK 73116',phone:''}};
 // Google strips anything after two slashes inside backtick strings, so web addresses are written this way.
 const HB_ACA='https:'+'/'+'/aca-prod.accela.com/OKC';
-const HB_EXT_DAYS=14;   // default deadline extension
+const HB_EXT_DAYS=14;   // an extension when there's no City due date ahead
+/** 2.20, the City's rules: an extension runs to the City's due date by default; later than that needs a manager and is noted for the City. */
+function hbExtDefault(lake,base){const c=HOME&&HOME.city&&HOME.city[lake],b=base||hbToday();return c&&c.iso>b?c.iso:addDays(b,HB_EXT_DAYS)}
+function hbExtHint(lake){const c=HOME&&HOME.city&&HOME.city[lake];return c?` The City’s due date is ${c.day}: later than that needs a manager and is noted for the City.`:''}
 const LONGM=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const H={fwdTo:[],held:{},recent:{},failed:[],pre:{},errs:{},loadAt:{},updOpen:false,lake:'Draper',show:'todo',mail:'all',sort:'oldest',viol:'',lists:{},codes:{},open:null,openId:'',tpl:null,cc:[],after:'waiting',newDl:'',edited:false,overdue:null,timer:null,sending:false,stall:null,loadingThread:false,fix:null,fixr:null,fixAt:0,fixPics:{}};
 const hbToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -3370,13 +3436,13 @@ function hbFillEditor(reset){
   const tp=hbTpls(t).find(x=>x.k===H.tpl);if(!tp){$('#hb-editor')&&($('#hb-editor').hidden=true);return}
   $('#hb-editor').hidden=false;
   if(reset){
-    if(t.deadline||isRenter(t))H.newDl=addDays(t.deadline&&t.deadline>hbToday()?t.deadline:hbToday(),HB_EXT_DAYS);
+    if(t.deadline||isRenter(t))H.newDl=hbExtDefault(H.lake,t.deadline&&t.deadline>hbToday()?t.deadline:hbToday());
     $('#hb-body').value=tp.body(isRenter(t)?hbCtx(t):t);H.after=tp.after;H.edited=false;
     if(tp.cc==='city'&&!H.cc.includes(HB_CITY[H.lake]))H.cc.push(HB_CITY[H.lake]);
     if($('#hb-corrdate'))$('#hb-corrdate').value=hbFoundDate(t);
   }else if(H.draftText!=null){$('#hb-body').value=H.draftText}
   const ew=$('#hb-extwrap');ew.hidden=H.tpl!=='ext';
-  if(H.tpl==='ext'){$('#hb-newdl').value=H.newDl;$('#hb-exthint').textContent=t.deadline?`Was ${fmtD(t.deadline)}. Starts ${HB_EXT_DAYS} days later; change it if you need to.`:`Starts ${HB_EXT_DAYS} days from today.`}
+  if(H.tpl==='ext'){$('#hb-newdl').value=H.newDl;$('#hb-exthint').textContent=(t.deadline?`Was ${fmtD(t.deadline)}.`:'')+hbExtHint(H.lake)}
   if($('#hb-corrdate')&&!$('#hb-corrdate').value)$('#hb-corrdate').value=hbFoundDate(t);
   hbRenderCc();hbRenderAfter();hbPreview();
 }
@@ -3860,7 +3926,7 @@ function hbRenderStall(){
     ${th?`<button class="btn small" data-ht="${esc(th.id)}" type="button">Open their conversation</button>`:'<p class="muted" style="margin:0">The renter hasn’t replied to the email.</p>'}
     <div class="hb-acts">${hbUpdHtml()}</div>
     <label class="hb-inline hb-box"><input type="checkbox" id="hb-ovfix"> Fixed on <input type="date" class="field" id="hb-ovdate" value="${hbToday()}"></label>
-    <label class="hb-inline hb-box"><input type="checkbox" id="hb-ovext"> New deadline <input type="date" class="field" id="hb-ovdl" value="${addDays(hbToday(),HB_EXT_DAYS)}"></label>
+    <label class="hb-inline hb-box"><input type="checkbox" id="hb-ovext"> New deadline <input type="date" class="field" id="hb-ovdl" value="${hbExtDefault(H.lake,hbToday())}"></label>
     <input class="field" id="hb-ovnote" placeholder="Note for the report (optional), like “Called, left a message”" maxlength="300">
     <button class="btn primary" id="hb-ovsave" type="button">Save</button><p class="hb-status" id="hb-status"></p></div>`}`;
 }
@@ -3975,7 +4041,7 @@ setInterval(()=>{if(!$('#start').hidden)hubBadge()},180000);
 
 applySet();
 if(!validName(SET.name)&&validName(String(BOOT.me||'').trim())){SET.name=String(BOOT.me).trim().replace(/\s+/g,' ');saveSet()}
-initOutbox().then(showLogin);   // showLogin starts signing in: the names on a set-up device, otherwise the team passcode
+showLogin();initOutbox();   // 2.20: sign-in never waits on the outbox; it loads beside it and sends once someone is signed in. Was: initOutbox().then(showLogin);   // showLogin starts signing in: the names on a set-up device, otherwise the team passcode
 /* The Shift Checklists and map screens come from a second file (CkApp) and load right after the page opens.
    Keeping them out of this page keeps it under the size Google will serve: past that, the end of the page is
    silently dropped (that's what made the checklists disappear on Nov 24). */
