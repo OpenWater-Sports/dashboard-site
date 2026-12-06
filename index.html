@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"00cdaa169889",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"26524e7aa05a",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -239,6 +239,7 @@ button,input,textarea{font:inherit;color:inherit}
 .footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:10}
 .footer .in{max-width:640px;margin:0 auto;display:flex;gap:8px;align-items:center}
 .footer .grow{flex:1}
+.tresask{display:flex;gap:8px;margin-top:10px}.tresask .btn{flex:1}
 .saving{font-size:13px;color:var(--muted);text-align:center;max-width:640px;margin:0 auto 6px}
 .saving.err{color:var(--warn);cursor:pointer}
 /* grid view */
@@ -1189,7 +1190,7 @@ body.hubwide .wrap{max-width:1180px}
     </div>
     <div id="tresstart" class="sheet" hidden><div class="sheetin">
       <div class="sheethead"><b>Log a trespasser</b><button class="btn small" id="tresclose">Cancel</button></div>
-      <p class="muted" style="margin:4px 0 10px">Stall number of the unrented stall it’s in.</p>
+      <p class="muted" style="margin:4px 0 10px">Stall number of the stall it’s in.</p>
       <div class="jump"><input id="tresstall" placeholder="Stall #" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button class="btn primary" id="tresgo">Start</button></div>
       <p class="msg" id="tresmsg"></p>
     </div></div>
@@ -1325,7 +1326,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.36',APP_UPDATED='Dec 6, 2026';
+const APP_VERSION='2.36.1',APP_UPDATED='Dec 6, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
