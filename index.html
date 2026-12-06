@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"71761ccfa214",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"b851c3859fbd",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -525,7 +525,7 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
   body.hasnav .topband{margin-left:calc(50% - var(--pagew,100%)/2 + 116px);margin-right:calc(50% - var(--pagew,100%)/2 + 116px);padding-left:calc(var(--pagew,100%)/2 - 50% - 116px);padding-right:calc(var(--pagew,100%)/2 - 50% - 116px)}
   body.hasnav .top .brand-mark,body.hasnav .top .co{display:none}
   body.hasnav .footer{left:232px}
-  body.onstart .topband,.navclose,.navphone,.menubtn,.tabs,.lakesw{display:none!important}
+  body.onstart .topband,.navclose,.navphone,.menubtn,.tabs{display:none!important}
   body.onstart .wrap{max-width:1360px;padding-top:0;padding-bottom:12px}
 }
 /* Today (2.14): on a phone, one row per job (layout E); on a computer, Replies & Calls full width and three panels (layout F2). No coloured tiles or strips: red text only for "over a day". */
@@ -538,6 +538,11 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
 .lakesw button{min-height:32px;padding:0 12px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
 .lakesw button:first-child{border-left:0}
 .lakesw button[aria-pressed="true"]{background:var(--pine);color:var(--pine-ink)}
+.hb-cvcall{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}.hb-cvcall .hb-box{flex:1 0 100%}.hb-cvnum small{color:var(--muted)}
+.updlink{display:block;margin-top:6px;font-size:14px}.excchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.excchips button{min-height:42px;padding:4px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;text-align:left}.excchips button[aria-pressed="true"]{background:var(--pine);color:var(--pine-ink);border-color:var(--pine)}.exclbl{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:10px 0 0}.excdone{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--well);font-size:14.5px;line-height:1.35}.excold{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.hx-acts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
+.lakebar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 0 10px}.lakebar .lakenote{font-size:14px;color:var(--muted)}.lakebar .lakenote b{color:var(--ink)}
+.findbox{position:relative;margin:0 0 12px}.findbox .field{margin:0}.findres{display:flex;flex-direction:column;gap:6px;margin-top:6px}.findres button{display:flex;align-items:baseline;gap:8px;min-height:46px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;font-size:15px;text-align:left;cursor:pointer;color:var(--ink)}.findres button b{flex:none}.findres button small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.findres p{margin:4px 2px;font-size:14px;color:var(--muted)}
+.sethead{margin:14px 0 2px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .red{color:var(--warn)}
 .tdjobs{display:flex;flex-direction:column;gap:10px}
 /* the phone's walk and checklist cards (2.15) */
@@ -875,7 +880,7 @@ body.hubwide .wrap{max-width:1180px}
       <button class="navi" id="finishbtn" type="button" hidden><span data-ico="finish"></span><span class="nt" id="finisht"></span><span class="nc" id="finishn"></span></button>
     </div>
     <div class="navgrp"><div class="navlbl">Tools</div>
-      <button class="navi" id="needsbtn" data-scr="needs" type="button"><span data-ico="wrench"></span><span class="nt">Needs fixing</span><span class="hb-badge" id="needsbadge" hidden></span></button>
+      <button class="navi" id="needsbtn" data-scr="needs" type="button"><span data-ico="wrench"></span><span class="nt">Report a problem</span><span class="hb-badge" id="needsbadge" hidden></span></button>
       <button class="navi" id="phonesbtn" data-scr="phones" type="button"><span data-ico="phone"></span><span class="nt">Phone book</span></button>
       <button class="navi" id="campbtn" data-scr="camp" type="button" hidden><span data-ico="tent"></span><span class="nt">Camping</span></button>
       <a class="navi" id="permitlink" href="https://aca-prod.accela.com/OKC/Cap/CapApplyDisclaimer.aspx?module=Parks&amp;TabName=Parks&amp;TabList=HOME%7C0%7CPERMITS%7C1%7CWorkZone%7C2%7CLICENSES%7C3%7CRentalHousing%7C4%7CPLANNING%7C5%7CFire%7C6%7CEngineering%7C7%7CParks%7C8%7CPolice%7C9%7CUtilities%7C10%7CGarageSale%7C11%7CPQLicense%7C12%7CZoning%7C13%7CCurrentTabIndex%7C8" target="_blank" rel="noopener"><span data-ico="permit"></span><span class="nt">City park permits</span><span class="nx" aria-hidden="true">↗</span></a>
@@ -916,7 +921,7 @@ body.hubwide .wrap{max-width:1180px}
   <div id="start" hidden>
     <div class="tdband">
       <div><h2 id="tdhello"></h2><p id="tddate"></p></div>
-      <div class="tdbandr"><button class="btn small tdlook" type="button" data-hist="search">Look up a renter or stall</button><div class="lakesw" id="lakesw" role="group" aria-label="Lake today"></div></div>
+      <div class="tdbandr"><button class="btn small tdlook" type="button" data-hist="search">Look up a renter or stall</button><button class="btn small tdlook" type="button" id="tdreport">Report a problem</button><div class="lakesw" id="lakesw" role="group" aria-label="Lake today"></div></div>
       <svg class="tdwave" viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="M0 0 V14 C 120 7, 240 7, 360 13 S 600 21, 720 14 S 960 7, 1080 12 S 1170 16, 1200 13 V0 Z"/><path class="l" d="M0 14 C 120 7, 240 7, 360 13 S 600 21, 720 14 S 960 7, 1080 12 S 1170 16, 1200 13" vector-effect="non-scaling-stroke"/></svg>
     </div>
     <div id="tdmain"></div>
@@ -942,18 +947,23 @@ body.hubwide .wrap{max-width:1180px}
     <div class="setcard">
       <div class="set">Your name<div class="namerow"><span id="s-name"></span><button class="btn small" id="s-namebtn" type="button">Switch person</button></div></div>
       <p class="sethint">Shows in the entries sheet as who saved each stall, and signs any emails you create.</p>
-      <div class="set">Lake today<div class="seg mini" id="s-lake"><button data-v="all">Both</button><button data-v="Draper">Draper</button><button data-v="Hefner">Hefner</button></div></div>
       <div class="set">Walk order<div class="seg mini two" id="s-order"><button data-v="up">Low to high</button><button data-v="down">High to low</button></div></div>
       <div class="set">New stalls start as<div class="seg mini two" id="s-default"><button data-v="Y">Boat</button><button data-v="">Nothing picked</button></div></div>
       <div class="set">Photos<div class="seg mini two" id="s-cam"><button data-v="app">In-app camera</button><button data-v="phone">Phone camera</button></div></div>
-      <div class="set">Calling back from this device<div class="seg mini two" id="s-desk"><button data-v="no">Off (personal)</button><button data-v="yes">On (front-desk phone)</button></div></div>
       <p class="sethint">The in-app camera sends photos straight to Drive and saves nothing on the phone.</p>
-      <div class="set" id="s-stayrow">Stay signed in on this device<div class="seg mini two" id="s-stay"><button data-v="no">Off</button><button data-v="yes">On</button></div></div>
-      <p class="sethint" id="s-stayhint">Only on a device nobody else uses.</p>
       <div class="set">Summary emails<div class="seg mini two" id="s-summary"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
       <p class="sethint">After each batch of drafts or emails, save a summary draft in that lake’s Gmail. This one applies to everyone, not just this phone.</p>
       <div class="set">Appearance<div class="seg mini" id="s-theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="auto">Match phone</button></div></div>
-      <p class="sethint">Saved with your profile; Calling back and Stay signed in belong to this device.</p>
+      <p class="sethint">Saved with your profile.</p>
+      <div class="sethead">This device</div>
+      <div class="set">Lake on this device<div class="seg mini" id="s-lake"><button data-v="all">Both</button><button data-v="Draper">Draper</button><button data-v="Hefner">Hefner</button></div></div>
+      <p class="sethint">Which lake Stall Inventory and the phone’s Dashboard show here. It’s the same switch as the one at the top of those screens, and it only changes this device.</p>
+      <div class="set" id="s-fdrow">This device is the front desk<div class="seg mini" id="s-fd"><button data-v="no">No</button><button data-v="Draper">Draper</button><button data-v="Hefner">Hefner</button></div></div>
+      <p class="sethint" id="s-fdhint">A front desk opens on that lake’s people to pick from at sign-in, for a computer or phone everyone at the desk shares.</p>
+      <div class="set">Calling back from this device<div class="seg mini two" id="s-desk"><button data-v="no">Off (personal)</button><button data-v="yes">On (front-desk phone)</button></div></div>
+      <p class="sethint">On for the lake’s own desk phone: Calls to make can dial from it. Leave it off on your personal phone.</p>
+      <div class="set" id="s-stayrow">Stay signed in on this device<div class="seg mini two" id="s-stay"><button data-v="no">Off</button><button data-v="yes">On</button></div></div>
+      <p class="sethint" id="s-stayhint">Only on a device nobody else uses.</p>
     </div>
   </div></div>
 
@@ -1073,6 +1083,8 @@ body.hubwide .wrap{max-width:1180px}
 
   <!-- home -->
   <div id="home" hidden>
+    <div class="lakebar"><div class="lakesw" role="group" aria-label="Lake on this device"></div><span class="lakenote" id="lakenote"></span></div>
+    <div class="findbox"><input class="field" id="findstall" placeholder="Find a stall: number, renter or registration" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><div class="findres" id="findres"></div></div>
     <div id="loading" class="muted">Loading this month’s reports…</div>
     <div id="pendingbox" hidden class="card" style="margin-bottom:12px;border-left:5px solid var(--tag)">
       <p style="margin:0"><b id="pendingtxt"></b> <span id="pendinghint"></span></p>
@@ -1274,11 +1286,11 @@ function err(e){return nice((e&&e.message)||String(e))}
    AREA_STUBS lists the functions the rest of the page calls in each area. Until the area is in, each of those names is a
    stand-in that loads the area and then calls the real one; the area's own function then replaces the stand-in.
    tools/check-basics.js checks every name here exists in its area. A new area: see "Where new features go" in docs/HANDOFF.md. */
-const AREA_NAMES={Dashboard:'the Dashboard',Inventory:'Stall Inventory',Replies:'Replies & Calls',Me:'Settings',History:'Past months',Tools:'Needs fixing and the phone book',Camping:'Camping'};
+const AREA_NAMES={Dashboard:'the Dashboard',Inventory:'Stall Inventory',Replies:'Replies & Calls',Me:'Settings',History:'Past months',Tools:'Report a problem and the phone book',Camping:'Camping'};
 const AREA_STUBS={
   Dashboard:["ckHomeNow","renderMods","tdCk","tdDesk","tdInboxRows","tdInv","tdOldest","tdOpenItem","tdTeam"],
-  Inventory:["closeCam","leaveStall","loadHome","ntWalkCards","openSection","renderHome","renderStall","renderStrip"],
-  Replies:["hbFire","hbFixPhotos","hbOpen","hbRenderAll","hbReturn","hbViewers","openHub"],
+  Inventory:["closeCam","excuseOpen","leaveStall","loadHome","ntWalkCards","openSection","openStallKey","renderHome","renderStall","renderStrip"],
+  Replies:["hbFire","hbFixPhotos","hbOpen","hbRenderAll","hbReturn","hbUpdateOpen","hbViewers","openHub"],
   Me:["openMe","openSig","renderSettings"],
   History:["histOpen","histSearch","pastOpen","pastPick"],
   Tools:["appProbOpen","needsFromCk","needsOpen","phonesOpen","toolsJobDone"],
@@ -1343,7 +1355,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.37',APP_UPDATED='Dec 6, 2026';
+const APP_VERSION='2.38',APP_UPDATED='Dec 6, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1412,11 +1424,16 @@ const SET=Object.assign({name:'',lake:'all',order:'up',def:'Y',codes:'num',theme
    The admin can turn the whole option off for everyone (ALLOW_STAY, from the server at sign-in); then it is hidden and ignored. */
 var ALLOW_STAY=true;
 const stayOn=()=>ALLOW_STAY&&(SET.stay==='yes'||(typeof keepOk==='function'&&keepOk(SET.name)));   // 2.31: a phone that keeps its sign-in doesn't sign out when idle either
-function saveSet(){store.set('ow-settings',SET);applySet();setSync()}
+function saveSet(){store.set('ow-settings',SET);applySet();setSync();try{lakeSwDraw()}catch(e){}}
 /* 2.19: settings follow the person. Lake today, Walk order, New stalls start as, Photos and Appearance are saved with the
    profile; Calling back and Stay signed in with this device's record on the server. This phone keeps its own copy too, so
    the app works offline; a change it couldn't send yet is sent at the next sign-in (ow-setpend). Guests: this device only. */
-const SET_PERSON=['lake','order','def','cam','theme'];
+const SET_PERSON=['order','def','cam','theme'];   // 2.38 (P): the lake is this device's, not the person's
+/* 2.38, once per device: the lake used to follow the person, so a phone at Lake Hefner hid Lake Draper on the office computer.
+   Every device starts again on Both (a front desk on its own lake); from here on the switch only changes this device. */
+if(!store.get('ow-lake238',false)){store.set('ow-lake238',true);SET.lake=SET.fd==='Draper'||SET.fd==='Hefner'?SET.fd:'all';store.set('ow-settings',SET)}
+function lakeSwDraw(){const cur=SET.lake==='Draper'||SET.lake==='Hefner'?SET.lake:'all';document.querySelectorAll('.lakesw').forEach(el=>{if(!el.firstChild)el.innerHTML='<button type="button" data-lakeset="all">Both</button><button type="button" data-lakeset="Draper">Draper</button><button type="button" data-lakeset="Hefner">Hefner</button>';el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lakeset===cur)))});
+  const n=document.getElementById('lakenote');if(n)n.innerHTML=cur==='all'?'':'Showing <b>Lake '+cur+'</b> only · <button type="button" class="linkbtn" data-lakeset="all">Show both</button>'}
 function setInfo(){const set={};SET_PERSON.forEach(k=>{set[k]=SET[k]});return {set,dev:{desk:SET.desk,stay:SET.stay,fd:SET.fd},ua:navigator.userAgent||'',fresh:SET_FRESH,pending:!!store.get('ow-setpend',false)}}
 var setSyncT=0,setSynced='';
 function setSync(){
@@ -1430,7 +1447,8 @@ function setSync(){
 function setFromServer(r){
   if(!r||(!r.set&&!r.dev))return;
   if(r.set)SET_PERSON.forEach(k=>{if(r.set[k]!=null)SET[k]=r.set[k]});
-  if(r.dev){SET.desk=r.dev.desk||'no';SET.stay=r.dev.stay||'no';if(r.dev.fd)SET.fd=r.dev.fd}
+  if(r.dev){const fd0=SET.fd;SET.desk=r.dev.desk||'no';SET.stay=r.dev.stay||'no';if(r.dev.fd)SET.fd=r.dev.fd;
+    if(SET_FRESH&&(SET.fd==='Draper'||SET.fd==='Hefner')&&fd0!==SET.fd){SET.lake=SET.fd;setTimeout(()=>{try{hbToast('This device is Lake '+SET.fd+'’s front desk again, as it was before the update.')}catch(e){}},1800)}}   // 2.38: a front desk comes back on its own lake, and says so
   store.set('ow-setpend',false);setSynced=JSON.stringify({set:setInfo().set,dev:setInfo().dev,ua:navigator.userAgent||''});
   if(typeof renderSettings==='function')renderSettings();
   if(r.restored)setTimeout(()=>{try{hbToast(r.restored==='desk'?'Calling back from this device is on again, as it was before the update.':'Stay signed in is on again for this device, as before the update.')}catch(e){}},1500);
@@ -1448,7 +1466,7 @@ function show(id){['start','who','signin','login','home','mail','walk','hub','si
   document.body.classList.toggle('walking',id==='walk');{const lb=$('#loadbar');if(lb)lb.classList.toggle('on',id==='start'&&LOADN>0)}document.body.classList.toggle('onstart',id==='start');document.body.classList.toggle('onlogin',id==='login');navSync(id);document.body.classList.toggle('hubwide',id==='hub');
   if(id!=='walk'&&id!=='hub'&&typeof HB_RET!=='undefined'&&HB_RET){HB_RET=null;const wr=$('#walkret');if(wr)wr.hidden=true}
   if(id!=='hub'&&typeof H!=='undefined'){clearTimeout(H.timer);H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null}
-  $('#backstart').hidden=!(id==='home'||id==='mail'||id==='hub'||id==='sig'||id==='ck'||id==='team'||id==='past'||id==='lookup'||id==='needs'||id==='phones'||id==='camp');document.body.classList.toggle('pastwide',id==='past'||id==='lookup');document.body.classList.toggle('toolwide',id==='needs'||id==='phones'||id==='camp');$('#apptitle').textContent=id==='camp'?'Camping':id==='needs'?'Needs fixing':id==='phones'?'Phone book':id==='past'?'Past month':id==='lookup'?'Renter history':id==='team'?'Team and admin':id==='ck'?'Shift Checklists':id==='sig'?'Email Signature':id==='mail'?'Violation Notices':id==='hub'?'Replies & Calls':id==='home'||id==='walk'?'Stall Inventory':id==='start'?hiText():'Dashboard';window.scrollTo(0,0);setTimeout(()=>ping(true),50)}
+  $('#backstart').hidden=!(id==='home'||id==='mail'||id==='hub'||id==='sig'||id==='ck'||id==='team'||id==='past'||id==='lookup'||id==='needs'||id==='phones'||id==='camp');document.body.classList.toggle('pastwide',id==='past'||id==='lookup');document.body.classList.toggle('toolwide',id==='needs'||id==='phones'||id==='camp');$('#apptitle').textContent=id==='camp'?'Camping':id==='needs'?'Report a problem':id==='phones'?'Phone book':id==='past'?'Past month':id==='lookup'?'Renter history':id==='team'?'Team and admin':id==='ck'?'Shift Checklists':id==='sig'?'Email Signature':id==='mail'?'Violation Notices':id==='hub'?'Replies & Calls':id==='home'||id==='walk'?'Stall Inventory':id==='start'?hiText():'Dashboard';window.scrollTo(0,0);setTimeout(()=>ping(true),50)}
 /** The lakes on a stand-in report right now ({Draper: {month, from, arrived, ...}}), from getHome. */
 const sinAny=l=>(HOME&&HOME.standin&&HOME.standin[l])||null;
 const sinOf=l=>{const s=sinAny(l);return s&&s.kind!=='city'?s:null};
@@ -1609,7 +1627,7 @@ function owWaitingText(){
     'Waiting: '+queue.length+' ('+saves.length+' stall save'+(saves.length===1?'':'s')+', '+pics.length+' photo'+(pics.length===1?'':'s')+')',''];
   queue.slice().sort((a,b)=>(a.created||0)-(b.created||0)).forEach((j,i)=>{
     const p=j.p||{},st=j.state==='failed'?(j.aside?'set aside':'needs a retry'):j.tries?'retrying':'waiting';
-    const head=(i+1)+'. '+(j.kind==='save'?'Save':j.kind==='needs'?'Needs fixing':j.kind==='appprob'?'App problem':j.kind==='check'?'2-day check':j.kind==='tres'?'Trespass list':j.kind==='ckphoto'?'Checklist photo':'Photo')+' '+(j.label||p.code||((p.lake||'')+' '+(p.type||'')+' '+(p.stall||'')))+' · '+t(j.created)+' · '+st+(j.tries?' ('+j.tries+' tries)':'')+(j.error?' · '+j.error:'');
+    const head=(i+1)+'. '+(j.kind==='save'?'Save':j.kind==='needs'?'Problem report':j.kind==='appprob'?'App problem':j.kind==='check'?'2-day check':j.kind==='tres'?'Trespass list':j.kind==='ckphoto'?'Checklist photo':'Photo')+' '+(j.label||p.code||((p.lake||'')+' '+(p.type||'')+' '+(p.stall||'')))+' · '+t(j.created)+' · '+st+(j.tries?' ('+j.tries+' tries)':'')+(j.error?' · '+j.error:'');
     L.push(head);
     if(j.kind!=='photo'&&j.kind!=='ckphoto')L.push(JSON.stringify(p));
     else L.push('(the photo itself stays on this phone)');
@@ -1775,9 +1793,14 @@ function renderHello(){
   renderMods();
 }
 /** Lake today, from the phone's lake switch on Today (a computer shows both lakes side by side). Same setting as Settings, Lake today. */
-$('#lakesw').innerHTML='<button type="button" data-lakeset="all">Both</button><button type="button" data-lakeset="Draper">Draper</button><button type="button" data-lakeset="Hefner">Hefner</button>';
-$('#start').addEventListener('click',e=>{
+$('#tdreport').addEventListener('click',()=>needsOpen(''));   // 2.38 (Q): from the Dashboard too
+/* 2.38 (N): "Excuse" wherever a violation shows (the stall screen, the lookup card, a renter's conversation, call and past-deadline cards). Managers and the admin. */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-excuse]');if(b){e.preventDefault();excuseOpen(b.dataset.lake,b.dataset.excuse)}});
+lakeSwDraw();
+/* 2.38 (P): one lake switch, in the header of every screen it filters (the Dashboard and Stall Inventory), on a computer too. */
+document.addEventListener('click',e=>{
   const b=e.target.closest('[data-lakeset]');if(!b)return;SET.lake=b.dataset.lakeset;saveSet();renderSettings();renderMods();
+  try{if(!$('#home').hidden&&HOME&&typeof renderHome==='function')renderHome()}catch(x){}
 });
 /* ---------- the menu and the phone's bottom tabs ---------- */
 /** Which screens show the menu and the tabs, and which item is the current one. Called by show(). */
@@ -1919,7 +1942,7 @@ function whereNow(){
   if(!$('#walk').hidden&&SEC){const r=list[idx];return {where:`walking ${SEC.lake} ${SEC.type}${r?' at '+code(r):''}`,sec:SEC.lake+SEC.type}}
   if(!$('#home').hidden)return {where:'on the sections screen',sec:''};
   if(!$('#mail').hidden)return {where:'on Violation Notices',sec:''};
-  if(!$('#needs').hidden)return {where:'on Needs fixing',sec:''};
+  if(!$('#needs').hidden)return {where:'on Report a problem',sec:''};
   if(!$('#camp').hidden)return {where:'on Camping',sec:''};
   if(!$('#phones').hidden)return {where:'in the phone book',sec:''};
   if(!$('#hub').hidden)return {where:'on Replies & Calls',sec:'',th:H.openId||''};
