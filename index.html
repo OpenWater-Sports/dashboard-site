@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"26524e7aa05a",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"71761ccfa214",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -239,7 +239,20 @@ button,input,textarea{font:inherit;color:inherit}
 .footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:10}
 .footer .in{max-width:640px;margin:0 auto;display:flex;gap:8px;align-items:center}
 .footer .grow{flex:1}
+/* 2.37 */
+.footer .in>.btn{flex:none;white-space:nowrap}.footer .in>.btn.grow{flex:1;min-width:0}.barcam{display:inline-flex;align-items:center;gap:4px;padding-left:12px;padding-right:12px}.barcam b{font-size:13px;min-width:0}.barcam b:empty{display:none}.barcam.need{border-color:var(--tag);color:var(--tag)}
+@media (max-width:359px){.footer{padding-left:8px;padding-right:8px}.footer .in{gap:5px}.footer .in>.btn{padding-left:9px;padding-right:9px}}
+.allgood{width:100%;margin:0 0 8px;min-height:52px;background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700;font-size:16px;line-height:1.2}.allgood{display:block}.allgood small{display:block;font-weight:500;font-size:12.5px;opacity:.92}.allgood[hidden]{display:none}
+.wpace{font-size:13px;color:var(--muted);margin:4px 0 0}.wpace[hidden]{display:none}.wpace b{color:var(--ink)}
+.undobar{position:fixed;left:10px;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:12;max-width:620px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 14px;border-radius:12px;background:#12202c;color:#fff;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)}.undobar[hidden]{display:none}.undobar button{border:0;background:transparent;color:#8fe0d2;font:inherit;font-weight:700;min-height:36px;padding:0 6px;cursor:pointer}
+#status button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.runlist{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;margin:8px 0 12px}.runlist button{display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;font-size:15.5px;text-align:left;cursor:pointer;color:var(--ink)}.runlist button[aria-pressed=true]{border-color:var(--teal);background:var(--well);font-weight:600}.runlist button i{font-style:normal;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;flex:none;color:#fff}.runlist button[aria-pressed=true] i{background:var(--teal);border-color:var(--teal)}.runlist small{color:var(--muted);font-weight:400;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50%}
+.secdonetxt{margin:10px 0;padding:12px 14px;border-radius:12px;background:var(--well);font-weight:600;font-size:15.5px}.secdonetxt[hidden]{display:none}#secdone{display:flex;flex-wrap:wrap;gap:8px}#secdone[hidden]{display:none}#secdone .secdonetxt{flex:1 0 100%}#staybtn[hidden]{display:none}
+.ordline{font-size:13.5px;color:var(--muted);margin:0 0 8px}.ordline[hidden]{display:none}.ordrows{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ordrows div{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:4px 6px 4px 12px;border-radius:10px;background:var(--well);font-size:15px}.ordpick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ordpick .field{flex:1 1 120px;min-width:0}
 .tresask{display:flex;gap:8px;margin-top:10px}.tresask .btn{flex:1}
+@media (max-width:480px){.wbar{flex-wrap:wrap}.wbar .wtitle{flex:1 1 60%}.wbar .btn.small{padding-left:9px;padding-right:9px}}
+.rentline{display:block;font-weight:500}.trkhere{margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFF4E0;border:1px solid #E9C98A;color:#5A3D00;font-size:14px;line-height:1.3}.trkhere b{display:block}
+.trklist{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto;margin:8px 0}.trkrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.3}.trkrow b{font-size:15.5px}.trkrow small{display:block;color:var(--muted)}.trkrow .trkacts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.trkrow .trkpics{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.trkrow .trkpics img{width:92px;height:92px;object-fit:cover;border-radius:8px}
 .saving{font-size:13px;color:var(--muted);text-align:center;max-width:640px;margin:0 auto 6px}
 .saving.err{color:var(--warn);cursor:pointer}
 /* grid view */
@@ -1086,15 +1099,18 @@ body.hubwide .wrap{max-width:1180px}
       <button class="btn small quiet" id="homebtn" aria-label="Back to sections">‹</button>
       <div class="wtitle"><span id="sectitle"></span> <span class="muted" id="progtxt"></span></div>
       <button class="btn small" id="tresbtn">+ Trespasser</button>
+      <button class="btn small" id="trkbtn" type="button">Trespassers</button>
       <button class="btn small" id="gridbtn">Stalls</button>
     </div>
     <div class="bar"><i id="progbar"></i></div>
+    <div class="wpace" id="walkpace" hidden></div>
     <div class="presence" id="walkwho" hidden></div>
     <p class="msg" id="walkmsg"></p>
 
     <div id="gridview" hidden>
       <div class="jump"><input id="jump" placeholder="Go to stall #" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button class="btn small" id="jumpbtn">Go</button></div>
       <div class="legend"><span style="color:var(--ok)">■ Done</span><span style="color:var(--tag)">■ Violations</span><span>□ Not done</span><button class="btn small quiet" id="dirbtn" style="min-height:0;padding:0;margin-left:auto">Reverse order</button></div>
+      <div class="ordline" id="ordline" hidden></div>
       <div class="grid" id="grid"></div>
     </div>
 
@@ -1108,6 +1124,7 @@ body.hubwide .wrap{max-width:1180px}
         <div class="sfacts" id="sfacts"></div>
       </div>
 
+      <button class="btn allgood" id="allgood" type="button" hidden></button>
       <div class="seg" id="status">
         <button data-s="Y">Boat</button><button data-s="T">Trailer</button><button data-s="N">Empty</button>
       </div>
@@ -1130,16 +1147,7 @@ body.hubwide .wrap{max-width:1180px}
         <div class="ddone" id="decaldone" hidden>
           <span class="dtick" aria-hidden="true">✓</span><span class="dv" id="decalval"></span><button class="btn small quiet" id="decalchange" type="button">Change</button>
         </div>
-        <button class="btn small" id="decal4" type="button" hidden>Add code 4 (No City permit)</button>
       </div>
-      <div id="boat2box" class="decal" hidden>
-        <div class="dhead"><span class="slbl">Another boat in this stall</span><button class="btn small quiet" id="boat2x" type="button">Remove</button></div>
-        <input class="field" id="boat2reg" placeholder="Its registration, like OK 1234 AB" autocapitalize="characters" autocomplete="off" spellcheck="false">
-        <div class="seg" id="boat2d"><button type="button" data-d="date">Decal date</button><button type="button" data-d="none">No decal</button><button type="button" data-d="cant">Can’t see it</button></div>
-        <input class="field" id="boat2mon" type="month" aria-label="Its decal, month and year" hidden>
-        <button class="btn small" id="boat2c4" type="button" hidden>Add code 4 (No City permit)</button>
-      </div>
-
       <!-- Asked only while the lake is on a stand-in report (2.11): the boat is the test of whether the renter is still the same -->
       <div id="regbox" class="decal" hidden>
         <div class="dhead"><span class="slbl">Registration on the boat</span><span class="dneed" id="regneed">Needed before you save</span></div>
@@ -1150,6 +1158,15 @@ body.hubwide .wrap{max-width:1180px}
       <div id="boatregbox" class="decal" hidden>
         <div class="dhead"><span class="slbl">Registration on the boat</span><span class="dneed" id="boatregneed">Needed for the City</span></div>
         <input class="field" id="boatreg" placeholder="The number on the boat, like OK 1234 AB" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+
+      <div id="boat2box" class="decal" hidden>
+        <div class="dhead"><span class="slbl">Another boat in this stall</span><button class="btn small quiet" id="boat2x" type="button">Remove</button></div>
+        <input class="field" id="boat2reg" placeholder="Its registration, like OK 1234 AB" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <div class="seg" id="boat2d"><button type="button" data-d="date">Decal date</button><button type="button" data-d="none">No decal</button><button type="button" data-d="cant">Can’t see it</button></div>
+        <input class="field" id="boat2mon" type="month" aria-label="Its decal, month and year" hidden>
+        <div class="vrows" id="boat2rows"></div>
+        <button class="btn small" id="boat2viol" type="button">+ Violation on this boat</button>
       </div>
 
       <button class="btn small" id="boat2add" type="button" hidden>+ Another boat in this stall</button>
@@ -1165,12 +1182,11 @@ body.hubwide .wrap{max-width:1180px}
           <button class="btn photo" type="button" id="photobtn">Take a photo</button>
           <div class="strip" id="strip"></div>
         </div>
-        <label class="covtick" id="covtick" hidden><input type="checkbox" id="covchk"> Boat is covered</label>
         <input class="field" id="note" placeholder="Note (optional)" autocomplete="off">
         <input type="file" id="cam" accept="image/*" capture="environment" hidden>
         <input type="file" id="lib" accept="image/*" hidden multiple>
       </div>
-      <div id="secdone" hidden><button class="btn primary" id="nextsecbtn" type="button"></button></div>
+      <div id="secdone" hidden><p class="secdonetxt" id="secdonetxt" hidden></p><button class="btn" id="staybtn" type="button" hidden>Stay here</button><button class="btn primary" id="nextsecbtn" type="button"></button></div>
     </div>
 
     <div id="viewer" class="viewer" hidden>
@@ -1214,6 +1230,7 @@ body.hubwide .wrap{max-width:1180px}
   <div class="in">
     <button class="btn" id="prev">Back</button>
     <button class="btn" id="skip">Next</button>
+    <button class="btn barcam" id="barcam" type="button" aria-label="Take a photo of this stall"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 8h3.2l1.5-2.2h6.6L16.8 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><b id="barcamn"></b></button>
     <button class="btn primary grow" id="next">Save and next</button>
   </div>
 </div>
@@ -1326,7 +1343,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.36.1',APP_UPDATED='Dec 6, 2026';
+const APP_VERSION='2.37',APP_UPDATED='Dec 6, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
