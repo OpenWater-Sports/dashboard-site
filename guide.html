@@ -470,6 +470,15 @@ details.g-sec[open]>summary{border-bottom:1px solid var(--line)}
   <p class="g-tip"><b>A manager's own email.</b> When the lake address is only copied on an email a manager wrote (or was sent), it's that manager's conversation: staff don't see it, other managers can read it (tagged, for example, “Tyler's conversation”), and the manager answers it from their own email with <b>Open in Gmail</b>. The admin keeps the list of work addresses in Team and admin → People → Work emails.</p>
 </div></details>
 
+<details class="g-sec" id="camping" hidden><summary><h2>Camping permits</h2></summary><div class="g-secbody">
+  <p class="g-tip"><b>Camping</b> (menu → Tools) is where camping permits at Lake Draper are written and looked up. It replaces typing into the spreadsheet: the app keeps the record, checks it as you go, and remembers every camper. You only see Camping when the admin has turned it on for you. Nothing here sends an email or a text to anyone, and saving needs signal (if it doesn't go through, what you typed stays on the screen).</p>
+  <p class="g-tip"><b>Tonight</b> is what opens first: who is on which site, who is <b>leaving today</b>, who is <b>arriving today</b>, and anyone <b>past their leave date</b> who hasn't checked out. <b>Check out</b> when a camper leaves. <b>Extend</b> opens a new permit for the same camper and site starting the day the old one ends: it needs a new paper permit number, and the old permit is checked out for you. A reservation that didn't arrive shows under <b>Didn't arrive?</b>; a manager voids it with a reason.</p>
+  <p class="g-tip"><b>New permit.</b> Type the <b>permit number</b> from the pre-printed paper permit. Pick the dates (the nights are worked out) and tap the <b>site</b>; sites already taken for those dates are crossed out, and you can tap two for a permit that covers two sites. Start typing the <b>camper's name</b>: past campers show underneath, and picking one fills in their phone, address and vehicle for you to check. Then the unit (Tent, RV or Trailer), how many people, any discount, how they paid and the amount. The app shows the <b>expected amount</b>; if you charged something different it asks for a short note and still saves.</p>
+  <p class="g-tip"><b>What the app won't let through.</b> A permit number that's already used, and a site that's already taken (unless you tick <b>Shared site</b> and say why). Two rules need a manager or the admin to allow them, with a reason: a camper must be away <b>30 days</b> after a visit ends before camping again (left Jun 10: back Jul 10 or later), and one visit can't be longer than <b>14 nights</b>, counting extensions. The app tells you the date they can come back. If a name only looks like a past camper's, it asks <b>Same person</b> or <b>Not the same person</b>: ask the camper, then answer.</p>
+  <p class="g-tip"><b>Reservations.</b> <b>Add a reservation</b> takes a name, phone, site, dates and a note; it has no permit number yet. On the day, <b>Check in</b> opens New permit already filled in, and you add the paper permit number.</p>
+  <p class="g-tip"><b>Records.</b> Search by name, phone, email, vehicle tag, address, permit number or site. Names don't have to be spelled exactly. A camper's page shows when they can camp again, every stay (newest first) with its notes, and flags such as a no-charge stay or coming back too soon. <b>Managers</b> can add a note to a camper (it shows on the New permit form when that camper is picked), settle <b>Possibly the same person</b>, see the season's numbers, and <b>Void</b> a permit by its number with a reason (also for a paper permit that was ruined or skipped). Nothing is ever deleted: a voided permit stays on record, marked Void.</p>
+</div></details>
+
 <details class="g-sec" id="managers"><summary><h2>For managers</h2></summary><div class="g-secbody">
   <p>These are for managers. If you're signed in as a manager, they just open. Otherwise they need the manager code, asked once per sign-in and never saved on the phone.</p>
   <div class="g-fig"><img data-img="team" alt="Team and admin on a computer, open at People">
@@ -533,6 +542,9 @@ details.g-sec[open]>summary{border-bottom:1px solid var(--line)}
 </main>
 <script>
 // The pictures, kept here so this page is one file. Each "/" is split off so the page loads safely in Apps Script.
+// 2.36: the Camping page shows only when the guide was opened for someone the Camping switch allows. From the app the server
+// unhides it (doGet); on the website's copy the address says so.
+if(/[?&]camp=1/.test(location.search)){var gCamp=document.getElementById('camping');if(gCamp)gCamp.hidden=false}
 const IMG={};   // 2.23: the pictures arrive after the guide opens (tools/pack-guide.js, appGuideImg)
 // 2.23: the pictures come in packs after the guide opens (GuideImg1, GuideImg2, ...; made by tools/pack-guide.js), so the
 // text, chapters and search are there at once. A picture on its way shows a light box; one that never arrives is left out.

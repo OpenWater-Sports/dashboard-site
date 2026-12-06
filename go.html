@@ -3,6 +3,6 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <title>OpenWater Sports Dashboard</title>
 <script>
-var q=new URLSearchParams(location.search);location.replace(q.has("guide")?"guide.html":q.has("print")?"print.html":"./");
+var q=new URLSearchParams(location.search);location.replace(q.has("guide")?"guide.html"+(q.has("camp")?"?camp=1":""):q.has("print")?"print.html":"./");
 </script>
 </head><body></body></html>
