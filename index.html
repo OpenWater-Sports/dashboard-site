@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"fbbc5969f32b",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"89c5f8eaab18",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1373,7 +1373,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.43.1',APP_UPDATED='Dec 7, 2026';
+const APP_VERSION='2.43.2',APP_UPDATED='Dec 7, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1880,7 +1880,7 @@ async function startScreen(){
   const jobs=[hubBadge()];   // all at once: the inboxes, the email numbers, today's checklists and the month's progress
   if(HOME)jobs.push(loadStats(false));
   if(typeof ckCardRefresh==='function')jobs.push(ckCardRefresh());
-  try{HOME=await call('getHome',PASS);HOME_AT=Date.now();store.set('ow-home',HOME);renderHello();renderSettings()}catch(e){if(/PASSCODE/.test(err(e))){loadBar(-1);showLogin();return}}
+  try{HOME=await call('getHome',PASS);HOME_AT=Date.now();store.set('ow-home',HOME);renderHello();renderSettings();sigSend()}catch(e){if(/PASSCODE/.test(err(e))){loadBar(-1);showLogin();return}}
   if(ROLE==='admin')call('appCityPickup',PASS).then(r=>{if(HOME){HOME.cityPick=r.rows;HOME.city=r.rules}renderMods()}).catch(()=>{});   // 2.20: the City's report emails (at most every 15 minutes)
   if(!STATS&&!statsBusy)jobs.push(loadStats(false));
   await Promise.allSettled(jobs);loadBar(-1);
@@ -2109,7 +2109,11 @@ async function guestIn(name){
     startScreen();hbToast(r.sent?'Your request was sent. You’re using the app as a guest for now.':'You’re using the app as a guest until the admin adds you.')}
   catch(e){const m=err(e);if(/PASSCODE/.test(m)){TEAMPIN='';pinStart('team','',null,name);return}$('#signinmsg').textContent=m}
 }
-function signedIn(r){PASS='~'+DEVPASS+'~'+r.session;ROLE=r.role;TEAMPIN='';SET.name=r.name;ME=null;setFromServer(r);saveSet();wRecentAdd(r.name);$('#who').hidden=true;KEPT=!!r.kept;keepSave(r.name,r.session);   // 2.31
+/* 2.43.2 (Tyler, Dec 7): each sign-in's timing (last digit or Face ID → the server's answer → the Dashboard's data), sent once to the admin's log. */
+let SIGT=null;
+const sigUA=()=>{const u=navigator.userAgent||'',dev=/iPhone|iPad/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Macintosh/.test(u)?'Mac':'other',br=u.indexOf('Edg/')>=0?'Edge':(u.indexOf('CriOS')>=0||u.indexOf('Chrome/')>=0)?'Chrome':/Firefox|FxiOS/.test(u)?'Firefox':/Safari/.test(u)?'Safari':'browser';return dev+' '+br+(matchMedia('(display-mode: standalone)').matches?' (installed app)':'')+(window.OW_SITE?'':' (Google address)')};
+function sigSend(){const S=SIGT;if(!S||!S.t1||S.sent)return;S.sent=true;const t3=Date.now();call('appSignInTime',PASS,{mode:S.mode,fd:S.fd,ua:sigUA(),bio:S.bio==null?null:S.bio,wait:S.t1-S.t0,srv:S.srv,dash:t3-S.t1,total:t3-S.t0}).catch(()=>{})}
+function signedIn(r){if(SIGT&&!SIGT.t1){SIGT.t1=Date.now();SIGT.srv=r&&r.ms!=null?r.ms:null}PASS='~'+DEVPASS+'~'+r.session;ROLE=r.role;TEAMPIN='';SET.name=r.name;ME=null;setFromServer(r);saveSet();wRecentAdd(r.name);$('#who').hidden=true;KEPT=!!r.kept;keepSave(r.name,r.session);   // 2.31
   if(KP.mode==='pin'&&wOfferMaybe(r.name)){loadMe();return}   // 2.27: Face ID next time? (after a PIN, on a phone that can)
   splash(startScreen());loadMe()}
 
@@ -2227,6 +2231,7 @@ async function wFaceUnlock(auto){
     if(auto&&Date.now()-t0<900){return}   // the phone wants a tap before Face ID: the one big button is already on the screen
     if($('#who').hidden||WMODE!=='me')return;
     wPick(WSEL);{const w=$('#wmsg')||$('#who .wmsg');if(w)w.textContent=wBio()+' didn’t finish. Enter your PIN.'}return}   // 2.31: the PIN pad, on the same screen
+  SIGT={t0:t0,mode:wBio(),fd:wFront()?SET.fd:'',bio:Date.now()-t0};   // 2.43.2: the clock starts when Face ID was asked
   try{signedIn(await call('appProfFaceUnlock',signPass(),f.key,setInfo()))}
   catch(e){const m=err(e);if(/FACEOFF/.test(m)){wFaceSet(WSEL,null);whoRender(wBio()+' was turned off for you on this '+wDevWord()+'. Use your PIN.')}else if(/PASSCODE/.test(m)){showLogin()}else whoRender('Couldn’t sign in: '+m)}
 }
@@ -2383,6 +2388,7 @@ function showLogin(){PASS='';ROLE='';signInStart()}
 async function signInStart(){
   if(!DEVPASS){pinStart('team');return}
   WLOAD=true;if(!W_TODAY)W_TODAY=store.get('ow-wtoday',null);whoStart();   // 2.28.3: the sign-in screen drawn in place, only the sky, the logo and the version showing
+  if(FACE_AUTO)SIGT={t0:Date.now(),mode:'Stayed signed in',fd:wFront()?SET.fd:''};   // 2.43.2 (dropped if they end up typing a PIN)
   const kept=FACE_AUTO?keepAsk():Promise.resolve(null);   // 2.31: at open, a phone of one's own carries its sign-in on (asked alongside the device check)
   try{const r=await call('appCheck','~'+DEVPASS,DEV,wFront()?SET.fd:'');PEOPLE=r.people||[];PINLEN=r.pinLen||4;ALLOW_STAY=r.allowStay!==false;TEAM=r.team||[];W_TODAY=r.today||null;W_DAYS=r.recentDays||14;KEEP_HOURS=r.keepHours||12;
     {const k=ALLOW_STAY?await kept:null;if(k&&k.session){store.set('ow-wtoday',W_TODAY);WLOAD=false;FACE_AUTO=false;KP={mode:'',name:'',proof:null,first:'',guest:''};signedIn(k);return}}
@@ -2407,6 +2413,7 @@ const PIN_SAYS=m=>/PINLOCK/.test(m)?'Too many wrong tries. This name is paused o
   :/MGRCODE/.test(m)?'That’s not the manager code.':/ALLOW/.test(m)?'A manager needs to tap Allow for you first.':/^PIN$/.test(m)?'Wrong PIN. Try again.':m;
 async function checkPin(){
   pinBusy=true;$('.pin').classList.add('busy');const typed=pin,k=KP;
+  if(k.mode==='pin'||k.mode==='new')SIGT={t0:Date.now(),mode:k.mode==='pin'?'PIN':'New PIN',fd:wFront()?SET.fd:''};   // 2.43.2
   clearTimeout(checkPin.t);checkPin.t=setTimeout(()=>{if(pinBusy&&!$('#login').hidden)$('#resetdev').hidden=false;if(pinBusy&&!$('#who').hidden){const b=$('#wreset');if(b)b.hidden=false}},30000);   // 2.20
   try{
     if(k.mode==='team'){
