@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"61d5d07016b0",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"4365888d864f",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -446,7 +446,7 @@ body.codenames .codes .lbl{display:inline}
 .tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:64px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;padding:0 2px;cursor:pointer}
 .tabs .ti{display:flex;align-items:center;justify-content:center;width:54px;height:30px;border-radius:15px}
 .tabs .ti .ico{width:22px;height:22px;vertical-align:0}
-.tabs button.cur{color:#173957}.tabs button.cur .ti{background:#173957;color:#fff}
+.tabs .tl{display:block;max-width:76px;font-size:11px;line-height:1.15;text-align:center}.tabs button{height:68px}.tabs button.cur{color:#173957}.tabs button.cur .ti{background:#173957;color:#fff}
 .tabs .hb-badge{position:absolute;top:4px;left:calc(50% + 8px);font-size:11.5px;min-width:18px;padding:0 5px}
 :root[data-theme="dark"] .tabs{background:var(--surface);box-shadow:0 -1px 0 rgba(0,0,0,.5),0 -4px 14px rgba(0,0,0,.35)}:root[data-theme="dark"] .tabs button.cur{color:var(--ink)}:root[data-theme="dark"] .tabs button.cur .ti{background:#2C5F8A;color:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs{background:var(--surface);box-shadow:0 -1px 0 rgba(0,0,0,.5),0 -4px 14px rgba(0,0,0,.35)}:root:not([data-theme="light"]) .tabs button.cur{color:var(--ink)}:root:not([data-theme="light"]) .tabs button.cur .ti{background:#2C5F8A;color:#fff}}
@@ -788,7 +788,7 @@ body.hubwide .wrap{max-width:1180px}
 .navfoot .appver{font-size:12.5px}
 :root[data-theme="dark"] .pcard{background:var(--well);color:var(--ink)}:root[data-theme="dark"] .pctx small{color:var(--muted)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pcard{background:var(--well);color:var(--ink)}:root:not([data-theme="light"]) .pctx small{color:var(--muted)}}
-@media (max-width:999px){.navmain,.ondesk,.pcgear,.nfrow{display:none!important}.navfoot{padding-top:10px}}
+@media (max-width:999px){.navmain,.ondesk,.nfrow{display:none!important}.navfoot{padding-top:10px}}
 @media (min-width:1000px){
   .nbmark .logo-mark{width:62px}.nbmark img[data-brand]{width:126px}
   .navbrand{justify-content:center;padding:18px 12px 14px}
@@ -867,13 +867,17 @@ body.hubwide .wrap{max-width:1180px}
   <div class="navin">
     <div class="navbrand"><div class="nbmark"><img class="logo-mark" alt=""><img data-brand="word" alt="OpenWater Sports"></div><button class="navx navclose" id="navclose" type="button" aria-label="Close the menu">×</button></div>
     <!-- 2.18: the profile card: tap it for My profile; the gear (computer) opens Settings, Sign out (phone) signs out -->
-    <div class="pcard" id="pcard"><button class="pcmain" id="pcmain" type="button" aria-label="My profile"><span class="pcav" id="pcav" aria-hidden="true"></span><span class="pctx"><b id="navname"></b><small id="navrole"></small></span></button><button class="pcgear" id="pcgear" type="button" aria-label="Settings" title="Settings"><span data-ico="gear"></span></button><button class="btn small pcout" id="pcout" type="button">Sign out</button></div>
+    <div class="pcard" id="pcard"><button class="pcmain" id="pcmain" type="button" aria-label="My profile"><span class="pcav" id="pcav" aria-hidden="true"></span><span class="pctx"><b id="navname"></b><small id="navrole"></small></span></button><button class="pcgear" id="pcgear" type="button" aria-label="You and this device" title="You and this device"><span data-ico="gear"></span></button><button class="btn small pcout" id="pcout" type="button">Sign out</button></div>
     <div class="navmain">
       <button class="navi" id="todaybtn" data-scr="start" type="button"><span data-ico="home"></span><span class="nt">Dashboard</span></button>
       <button class="navi" id="beginbtn" data-scr="home walk" type="button"><span data-ico="grid"></span><span class="nt">Stall Inventory</span></button>
       <button class="navi" id="mailbtn" data-scr="mail" type="button"><span data-ico="mail"></span><span class="nt">Violation Notices</span></button>
       <button class="navi" id="hubbtn" data-scr="hub" type="button"><span data-ico="chat"></span><span class="nt">Replies &amp; Calls</span><span class="hb-badge" id="hubbadge" hidden></span></button>
       <button class="navi" id="ckbtn" data-scr="ck" type="button"><span data-ico="check"></span><span class="nt">Shift Checklists</span></button>
+      <button class="navi" id="campbtn" data-scr="camp" type="button" hidden><span data-ico="tent"></span><span class="nt">Camping Permits</span></button>
+    </div>
+    <div class="navgrp navphone" id="navcamp" hidden>
+      <button class="navi" id="campbtn2" data-scr="camp" type="button" hidden><span data-ico="tent"></span><span class="nt">Camping Permits</span></button>
     </div>
     <div class="navgrp navphone"><div class="navlbl">This month</div>
       <button class="navi" id="glancebtn" type="button"><span data-ico="chart"></span><span class="nt" id="glancet">This month’s numbers</span></button>
@@ -882,15 +886,14 @@ body.hubwide .wrap{max-width:1180px}
     <div class="navgrp"><div class="navlbl">Tools</div>
       <button class="navi" id="needsbtn" data-scr="needs" type="button"><span data-ico="wrench"></span><span class="nt">Report a problem</span><span class="hb-badge" id="needsbadge" hidden></span></button>
       <button class="navi" id="phonesbtn" data-scr="phones" type="button"><span data-ico="phone"></span><span class="nt">Phone book</span></button>
-      <button class="navi" id="campbtn" data-scr="camp" type="button" hidden><span data-ico="tent"></span><span class="nt">Camping</span></button>
+      <button class="navi" id="calbtn" type="button" hidden><span data-ico="calendar"></span><span class="nt">Calendar</span></button>
       <a class="navi" id="permitlink" href="https://aca-prod.accela.com/OKC/Cap/CapApplyDisclaimer.aspx?module=Parks&amp;TabName=Parks&amp;TabList=HOME%7C0%7CPERMITS%7C1%7CWorkZone%7C2%7CLICENSES%7C3%7CRentalHousing%7C4%7CPLANNING%7C5%7CFire%7C6%7CEngineering%7C7%7CParks%7C8%7CPolice%7C9%7CUtilities%7C10%7CGarageSale%7C11%7CPQLicense%7C12%7CZoning%7C13%7CCurrentTabIndex%7C8" target="_blank" rel="noopener"><span data-ico="permit"></span><span class="nt">City park permits</span><span class="nx" aria-hidden="true">↗</span></a>
-      <a class="navi" id="callink" href="#" target="_blank" rel="noopener" hidden><span data-ico="calendar"></span><span class="nt">Calendar</span><span class="nx" aria-hidden="true">↗</span></a>
       <button class="navi" id="sigbtn" data-scr="sig" type="button"><span data-ico="pen"></span><span class="nt">Email signature</span></button>
-      <button class="navi" id="teambtn" data-scr="team" type="button" hidden><span data-ico="team"></span><span class="nt">Team and admin</span></button>
     </div>
-    <div class="navgrp"><div class="navlbl"><span class="ondesk">Help</span><span class="onphone">Help and settings</span></div>
+    <div class="navgrp"><div class="navlbl">Help and settings</div>
+      <button class="navi" id="appsetbtn" type="button" hidden><span data-ico="gear"></span><span class="nt">Settings</span></button>
+      <button class="navi" id="teambtn" data-scr="team" type="button" hidden><span data-ico="team"></span><span class="nt">Team and admin</span></button>
       <button class="navi" id="helpbtn" type="button"><span data-ico="help"></span><span class="nt">How it works</span></button>
-      <button class="navi onphone" id="setbtn" type="button"><span data-ico="gear"></span><span class="nt">Settings</span></button>
     </div>
     <div class="navfoot">
       <div class="nfrow"><div class="presence" id="startwho" hidden></div><button class="signout" id="signout" type="button" hidden>Sign out</button></div>
@@ -900,10 +903,10 @@ body.hubwide .wrap{max-width:1180px}
 </nav>
 <div class="tabs" id="tabs" hidden>
   <button type="button" data-tab="todaybtn" data-scr="start"><span class="ti" data-ico="home"></span>Dashboard</button>
-  <button type="button" data-tab="ckbtn" data-scr="ck"><span class="ti" data-ico="check"></span>Checklists</button>
-  <button type="button" data-tab="beginbtn" data-scr="home"><span class="ti" data-ico="grid"></span>Inventory</button>
-  <button type="button" data-tab="mailbtn" data-scr="mail"><span class="ti" data-ico="mail"></span>Notices</button>
-  <button type="button" data-tab="hubbtn" data-scr="hub"><span class="ti" data-ico="chat"></span>Replies<span class="hb-badge" id="tabhub" hidden></span></button>
+  <button type="button" data-tab="beginbtn" data-scr="home"><span class="ti" data-ico="grid"></span><span class="tl">Stall Inventory</span></button>
+  <button type="button" data-tab="mailbtn" data-scr="mail"><span class="ti" data-ico="mail"></span><span class="tl">Violation Notices</span></button>
+  <button type="button" data-tab="hubbtn" data-scr="hub"><span class="ti" data-ico="chat"></span><span class="tl">Replies &amp; Calls</span><span class="hb-badge" id="tabhub" hidden></span></button>
+  <button type="button" data-tab="ckbtn" data-scr="ck"><span class="ti" data-ico="check"></span><span class="tl">Shift Checklists</span></button>
 </div>
 <div class="wrap">
   <div class="topband">
@@ -944,21 +947,21 @@ body.hubwide .wrap{max-width:1180px}
     <div id="mebody"></div>
   </div></div>
   <div id="setpanel" class="sheet" hidden><div class="sheetin tall">
-    <div class="sheethead"><b>Settings</b><button class="btn small" id="setclose" type="button">Close</button></div>
+    <div class="sheethead"><b>You and this device</b><button class="btn small" id="setclose" type="button">Close</button></div>
     <div class="setcard">
+      <div class="sethead">You</div>
       <div class="set">Your name<div class="namerow"><span id="s-name"></span><button class="btn small" id="s-namebtn" type="button">Switch person</button></div></div>
       <p class="sethint">Shows in the entries sheet as who saved each stall, and signs any emails you create.</p>
-      <div class="set">Walk order<div class="seg mini two" id="s-order"><button data-v="up">Low to high</button><button data-v="down">High to low</button></div></div>
-      <div class="set">New stalls start as<div class="seg mini two" id="s-default"><button data-v="Y">Boat</button><button data-v="">Nothing picked</button></div></div>
-      <div class="set">Photos<div class="seg mini two" id="s-cam"><button data-v="app">In-app camera</button><button data-v="phone">Phone camera</button></div></div>
-      <p class="sethint">The in-app camera sends photos straight to Drive and saves nothing on the phone.</p>
-      <div class="set">Summary emails<div class="seg mini two" id="s-summary"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
-      <p class="sethint">After each batch of drafts or emails, save a summary draft in that lake’s Gmail. This one applies to everyone, not just this phone.</p>
+      <div id="s-me"></div>
       <div class="set">Appearance<div class="seg mini" id="s-theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="auto">Match phone</button></div></div>
       <p class="sethint">Saved with your profile.</p>
       <div class="sethead">This device</div>
       <div class="set">Lake on this device<div class="seg mini" id="s-lake"><button data-v="all">Both</button><button data-v="Draper">Draper</button><button data-v="Hefner">Hefner</button></div></div>
       <p class="sethint">Which lake Stall Inventory and the phone’s Dashboard show here. It’s the same switch as the one at the top of those screens, and it only changes this device.</p>
+      <div class="set">Walk order<div class="seg mini two" id="s-order"><button data-v="up">Low to high</button><button data-v="down">High to low</button></div></div>
+      <div class="set">New stalls start as<div class="seg mini two" id="s-default"><button data-v="Y">Boat</button><button data-v="">Nothing picked</button></div></div>
+      <div class="set">Photos<div class="seg mini two" id="s-cam"><button data-v="app">In-app camera</button><button data-v="phone">Phone camera</button></div></div>
+      <p class="sethint">The in-app camera sends photos straight to Drive and saves nothing on the phone.</p>
       <div class="set" id="s-fdrow">This device is the front desk<div class="seg mini" id="s-fd"><button data-v="no">No</button><button data-v="Draper">Draper</button><button data-v="Hefner">Hefner</button></div></div>
       <p class="sethint" id="s-fdhint">A front desk opens on that lake’s people to pick from at sign-in, for a computer or phone everyone at the desk shares.</p>
       <div class="set">Calling back from this device<div class="seg mini two" id="s-desk"><button data-v="no">Off (personal)</button><button data-v="yes">On (front-desk phone)</button></div></div>
@@ -1356,7 +1359,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.40.3',APP_UPDATED='Dec 7, 2026';
+const APP_VERSION='2.40.4',APP_UPDATED='Dec 7, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1806,7 +1809,7 @@ document.addEventListener('click',e=>{
 /* ---------- the menu and the phone's bottom tabs ---------- */
 /** Which screens show the menu and the tabs, and which item is the current one. Called by show(). */
 function navSync(id){
-  const on=!!PASS&&id!=='login'&&id!=='signin',nav=$('#nav'),tabs=$('#tabs');$('#teambtn').hidden=!isMgr();renderCard();toolsBadge();campSync();
+  const on=!!PASS&&id!=='login'&&id!=='signin',nav=$('#nav'),tabs=$('#tabs');$('#teambtn').hidden=!isMgr();{const a=$('#appsetbtn');if(a)a.hidden=!isMgr()}renderCard();toolsBadge();campSync();
   nav.hidden=!on;nav.classList.remove('open');$('#glance').classList.remove('open');$('#menubtn').hidden=!on;document.body.classList.toggle('hasnav',on);
   $('#setpanel').hidden=true;$('#monthsheet').hidden=true;   // a sheet never stays up over the screen it led to
   if(id!=='ck')document.body.classList.remove('ckdeep');
@@ -1887,18 +1890,23 @@ $('#approbbtn').addEventListener('click',()=>appProbOpen());
 /* 2.36: Camping (its screens are the Camping area). The menu button shows only when the admin's switch allows this person (getHome's camping);
    the server refuses everyone else whatever the page shows. A camper in the lookup (data-camp) opens their page. */
 $('#campbtn').addEventListener('click',()=>campOpen());
-function campSync(){const b=$('#campbtn');if(b)b.hidden=!(PASS&&HOME&&HOME.camping);const c=$('#callink');if(c){const u=PASS&&HOME&&HOME.cal?String(HOME.cal):'';c.hidden=!/^https:/.test(u);if(u)c.href=u}}   // 2.40: the public calendar's button, when the admin has set one
+/** 2.40.4: the events calendar opens inside the app (City park permits is the menu's only outside link). */
+function calOpen(){const u=HOME&&HOME.cal?String(HOME.cal):'';if(!/^https:/.test(u))return;let o=$('#calsheet');
+  if(!o){document.body.insertAdjacentHTML('beforeend','<div id="calsheet" class="sheet" hidden><div class="sheetin tall"><div class="sheethead"><b>Calendar</b><button class="btn small" type="button" id="calclose">Close</button></div><iframe id="calframe" title="The events calendar" style="display:block;width:100%;height:72vh;border:0;border-radius:10px;background:#fff"></iframe></div></div>');o=$('#calsheet');o.addEventListener('click',e=>{if(e.target.id==='calsheet'||e.target.id==='calclose')o.hidden=true})}
+  const narrow=matchMedia('(max-width:999px)').matches;$('#calframe').src=u+'&mode='+(narrow?'AGENDA':'MONTH')+'&showPrint=0&showCalendars=0&showTitle=0';o.hidden=false}
+$('#calbtn').addEventListener('click',()=>calOpen());$('#campbtn2').addEventListener('click',()=>campOpen());   // 2.40.3: the phone's copy at the top of the pop-up menu
+function campSync(){const b=$('#campbtn');if(b)b.hidden=!(PASS&&HOME&&HOME.camping);{const c2=$('#navcamp'),b2=$('#campbtn2');if(c2)c2.hidden=!(PASS&&HOME&&HOME.camping);if(b2)b2.hidden=!(PASS&&HOME&&HOME.camping)}const c=$('#calbtn');if(c){const u=PASS&&HOME&&HOME.cal?String(HOME.cal):'';c.hidden=!/^https:/.test(u)}}   // 2.40: the public calendar's button, when the admin has set one
 document.addEventListener('click',e=>{const c=e.target.closest('[data-camp]');if(c){e.preventDefault();campCamperOpen(c.dataset.camp)}});
 /** The orange number on Needs fixing: new reports at both lakes (managers and the admin; getHome's needs). */
 function toolsBadge(){const c=isMgr()&&HOME&&HOME.needs&&HOME.needs.new,n=c?(c.Draper||0)+(c.Hefner||0):0,b=$('#needsbadge');if(b){b.hidden=!n;b.textContent=n||''}}
-$('#setbtn').addEventListener('click',()=>openSettings());
+{const sb=$('#setbtn');if(sb)sb.addEventListener('click',()=>openSettings())}
 /* ---------- the profile card and My profile (2.18) ---------- */
 /* A person's own details come only from appProfMe (their own, never anyone else's) and are kept in memory only. */
 var ME=null,ROLE_NAME={admin:'Admin',manager:'Manager',staff:'Staff',guest:'Guest'};   // var: the menu can draw before this line runs
 function initialsOf(n){const p=String(n||'').trim().split(/\s+/).filter(Boolean);return p.length?(p[0][0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase():'?'}
 function renderCard(){const n=(SET.name||'').trim(),rn={admin:'Admin',manager:'Manager',staff:'Staff'};let r='Guest';try{r=rn[ROLE]||'Guest'}catch(x){}$('#navname').textContent=n||'Guest';$('#navrole').textContent=r;$('#pcav').textContent=initialsOf(n)}
 async function loadMe(){if(!ROLE||ROLE==='guest'){ME=null;return}try{const r=await call('appProfMe',PASS);ME=r&&!r.guest?r:null;renderHello()}catch(e){}}
-$('#pcmain').addEventListener('click',()=>openMe());
+$('#pcmain').addEventListener('click',()=>openSettings());   // 2.40.4: You and this device (My profile is part of it)
 $('#pcgear').addEventListener('click',()=>openSettings());
 $('#pcout').addEventListener('click',()=>$('#signout').click());
 $('#helpclose').addEventListener('click',()=>{$('#help').hidden=true});
@@ -2307,7 +2315,7 @@ function freshAsk(){
   });
 }
 /* Team and admin: the check comes first (in the same tap, so the phone lets Face ID start). */
-document.addEventListener('click',e=>{const b=e.target.closest('#teambtn');if(!b||!KEPT)return;e.preventDefault();e.stopImmediatePropagation();freshAsk().then(ok=>{if(ok)b.click()})},true);
+document.addEventListener('click',e=>{const b=e.target.closest('#teambtn,#appsetbtn');if(!b||!KEPT)return;e.preventDefault();e.stopImmediatePropagation();freshAsk().then(ok=>{if(ok)b.click()})},true);
 
 
 /* ---------- 2.33: walk pace (managers only): the table, shared by Team and admin → This month's reports and a past month's Reports ----------
@@ -2419,16 +2427,18 @@ $('#first').addEventListener('keydown',e=>{if(e.key==='Enter')$('#last').focus()
 $('#last').addEventListener('keydown',e=>{if(e.key==='Enter')signIn()});
 $('#signask').addEventListener('keydown',e=>{if(e.target.id==='signmgr'&&e.key==='Enter'){e.preventDefault();const b=$('#signask [data-sa="mgr"]');if(b)b.click()}});
 /* ---------- Team and admin (managers and the admin): its screen comes from its own file, Admin, the first time it's opened ---------- */
-$('#teambtn').addEventListener('click',async()=>{
-  if(typeof openTeam==='function'){openTeam();return}
-  const b=$('#teambtn');b.disabled=true;
+$('#teambtn').addEventListener('click',()=>adminOpen('team'));
+$('#appsetbtn').addEventListener('click',()=>adminOpen('settings'));   // 2.40.4: Settings (the app-wide settings) is the same screen in its other mode
+async function adminOpen(mode){
+  if(typeof openTeam==='function'){openTeam(mode);return}
+  const b=$(mode==='settings'?'#appsetbtn':'#teambtn');b.disabled=true;
   try{const html=ckUnpack(await call('appAdminUi',PASS)),box=document.createElement('div');box.innerHTML=html;
     const scripts=[...box.querySelectorAll('script')];scripts.forEach(x=>x.remove());[...box.childNodes].forEach(n=>document.body.appendChild(n));
     scripts.forEach(x=>{const s=document.createElement('script');s.textContent=x.textContent;document.body.appendChild(s)});
-    if(typeof openTeam==='function')openTeam()}
-  catch(e){if(/PASSCODE/.test(err(e))){showLogin();return}hbToast('Team and admin didn’t open: '+err(e))}
+    if(typeof openTeam==='function')openTeam(mode)}
+  catch(e){if(/PASSCODE/.test(err(e))){showLogin();return}hbToast((mode==='settings'?'Settings':'Team and admin')+' didn’t open: '+err(e))}
   finally{b.disabled=false}
-});
+}
 const H={fwdTo:[],held:{},recent:{},failed:[],pre:{},errs:{},loadAt:{},updOpen:false,lake:'Draper',show:'todo',mail:'all',sort:'oldest',viol:'',lists:{},codes:{},open:null,openId:'',tpl:null,cc:[],after:'waiting',newDl:'',edited:false,overdue:null,timer:null,sending:false,stall:null,loadingThread:false,fix:null,fixr:null,fixAt:0,fixPics:{}};
 const fmtD=iso=>iso?new Date(iso+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):'';
 const fmtS=iso=>iso?new Date(iso+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
