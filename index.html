@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"8099b2ccb468",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"842ab31d7ba3",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -884,6 +884,7 @@ body.hubwide .wrap{max-width:1180px}
       <button class="navi" id="phonesbtn" data-scr="phones" type="button"><span data-ico="phone"></span><span class="nt">Phone book</span></button>
       <button class="navi" id="campbtn" data-scr="camp" type="button" hidden><span data-ico="tent"></span><span class="nt">Camping</span></button>
       <a class="navi" id="permitlink" href="https://aca-prod.accela.com/OKC/Cap/CapApplyDisclaimer.aspx?module=Parks&amp;TabName=Parks&amp;TabList=HOME%7C0%7CPERMITS%7C1%7CWorkZone%7C2%7CLICENSES%7C3%7CRentalHousing%7C4%7CPLANNING%7C5%7CFire%7C6%7CEngineering%7C7%7CParks%7C8%7CPolice%7C9%7CUtilities%7C10%7CGarageSale%7C11%7CPQLicense%7C12%7CZoning%7C13%7CCurrentTabIndex%7C8" target="_blank" rel="noopener"><span data-ico="permit"></span><span class="nt">City park permits</span><span class="nx" aria-hidden="true">↗</span></a>
+      <a class="navi" id="callink" href="#" target="_blank" rel="noopener" hidden><span data-ico="calendar"></span><span class="nt">Calendar</span><span class="nx" aria-hidden="true">↗</span></a>
       <button class="navi" id="sigbtn" data-scr="sig" type="button"><span data-ico="pen"></span><span class="nt">Email signature</span></button>
       <button class="navi" id="teambtn" data-scr="team" type="button" hidden><span data-ico="team"></span><span class="nt">Team and admin</span></button>
     </div>
@@ -1355,7 +1356,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.39.2',APP_UPDATED='Dec 6, 2026';
+const APP_VERSION='2.40',APP_UPDATED='Dec 6, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1886,7 +1887,7 @@ $('#approbbtn').addEventListener('click',()=>appProbOpen());
 /* 2.36: Camping (its screens are the Camping area). The menu button shows only when the admin's switch allows this person (getHome's camping);
    the server refuses everyone else whatever the page shows. A camper in the lookup (data-camp) opens their page. */
 $('#campbtn').addEventListener('click',()=>campOpen());
-function campSync(){const b=$('#campbtn');if(b)b.hidden=!(PASS&&HOME&&HOME.camping)}
+function campSync(){const b=$('#campbtn');if(b)b.hidden=!(PASS&&HOME&&HOME.camping);const c=$('#callink');if(c){const u=PASS&&HOME&&HOME.cal?String(HOME.cal):'';c.hidden=!/^https:/.test(u);if(u)c.href=u}}   // 2.40: the public calendar's button, when the admin has set one
 document.addEventListener('click',e=>{const c=e.target.closest('[data-camp]');if(c){e.preventDefault();campCamperOpen(c.dataset.camp)}});
 /** The orange number on Needs fixing: new reports at both lakes (managers and the admin; getHome's needs). */
 function toolsBadge(){const c=isMgr()&&HOME&&HOME.needs&&HOME.needs.new,n=c?(c.Draper||0)+(c.Hefner||0):0,b=$('#needsbadge');if(b){b.hidden=!n;b.textContent=n||''}}
