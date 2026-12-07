@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"89c5f8eaab18",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"999598792393",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -868,6 +868,8 @@ body.hubwide .wrap{max-width:1180px}
 [data-theme="dark"] ::-webkit-scrollbar-thumb:hover,[data-theme="dark"] ::-webkit-scrollbar-thumb:active,.on-navy ::-webkit-scrollbar-thumb:hover,.on-navy ::-webkit-scrollbar-thumb:active{background-color:#A9D6E1}
 @supports not selector(::-webkit-scrollbar){html,*{scrollbar-width:thin;scrollbar-color:rgba(23,57,87,.35) transparent}[data-theme="dark"],[data-theme="dark"] *,.on-navy,.on-navy *{scrollbar-color:rgba(169,214,225,.45) transparent}}
 }
+.navi2{align-items:flex-start}.navi .nt .nps{font-size:inherit;font-weight:400;color:var(--muted)}.navi .nt .npl{display:block;font-size:12px;line-height:1.3;font-weight:400;color:var(--muted);white-space:normal;margin-top:2px}
+#permitsheet .ps-acts{display:flex;gap:6px}#permitsheet .ps-note{margin:0 0 8px;font-size:13.5px;color:var(--muted)}#permitframe{display:block;width:100%;height:74vh;border:1px solid var(--line);border-radius:10px;background:#fff}
 </style>
 </head>
 <body>
@@ -901,7 +903,7 @@ body.hubwide .wrap{max-width:1180px}
       <button class="navi" id="needsbtn" data-scr="needs" type="button"><span data-ico="wrench"></span><span class="nt">Report a problem</span><span class="hb-badge" id="needsbadge" hidden></span></button>
       <button class="navi" id="phonesbtn" data-scr="phones" type="button"><span data-ico="phone"></span><span class="nt">Phone book</span></button>
       <button class="navi" id="calbtn" type="button" hidden><span data-ico="calendar"></span><span class="nt">Calendar</span></button>
-      <a class="navi" id="permitlink" href="https://aca-prod.accela.com/OKC/Cap/CapApplyDisclaimer.aspx?module=Parks&amp;TabName=Parks&amp;TabList=HOME%7C0%7CPERMITS%7C1%7CWorkZone%7C2%7CLICENSES%7C3%7CRentalHousing%7C4%7CPLANNING%7C5%7CFire%7C6%7CEngineering%7C7%7CParks%7C8%7CPolice%7C9%7CUtilities%7C10%7CGarageSale%7C11%7CPQLicense%7C12%7CZoning%7C13%7CCurrentTabIndex%7C8" target="_blank" rel="noopener"><span data-ico="permit"></span><span class="nt">City park permits</span><span class="nx" aria-hidden="true">↗</span></a>
+      <a class="navi navi2" id="permitlink" href="https://aca-prod.accela.com/OKC/Login.aspx?ReturnUrl=%2fOKC%2fCap%2fCapApplyDisclaimer.aspx%3fmodule%3dParks%26TabName%3dParks" target="_blank" rel="noopener"><span data-ico="permit"></span><span class="nt">City park permits <small class="nps">(sign in as OpenWater)</small><small class="npl">Sign in as OpenWater before every permit. We only earn the commission when we’re signed in.</small></span><span class="nx" aria-hidden="true">↗</span></a>
       <button class="navi" id="sigbtn" data-scr="sig" type="button"><span data-ico="pen"></span><span class="nt">Email signature</span></button>
     </div>
     <div class="navgrp"><div class="navlbl">Help and settings</div>
@@ -1373,7 +1375,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.43.2',APP_UPDATED='Dec 7, 2026';
+const APP_VERSION='2.44',APP_UPDATED='Dec 7, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1905,6 +1907,23 @@ $('#approbbtn').addEventListener('click',()=>appProbOpen());
 /* 2.36: Camping (its screens are the Camping area). The menu button shows only when the admin's switch allows this person (getHome's camping);
    the server refuses everyone else whatever the page shows. A camper in the lookup (data-camp) opens their page. */
 $('#campbtn').addEventListener('click',()=>campOpen());
+/**
+ * 2.44 (Tyler, Dec 7): City park permits, signed in as OpenWater (OpenWater earns the commission only on permits written
+ * while signed in to its Accela account, "openwater"; the password is never in the app). The link goes through Accela's
+ * sign-in first (Login.aspx with a return address to the Parks permit page). Checked Dec 7: the City's pages allow being
+ * shown inside another page (no X-Frame-Options, no frame-ancestors), but only Chrome keeps a sign-in inside one (iPhones,
+ * Safari and Firefox block another site's cookies there). So: a sheet inside the app in Chrome (the desk phones, the iMac);
+ * in a home-screen app elsewhere the same window (an iPhone shows its in-app Safari over the app, with Done); in an
+ * ordinary browser tab, a new tab as before.
+ */
+const permitFrameOk=()=>{const u=navigator.userAgent||'';return !/iPhone|iPad|iPod/.test(u)&&u.indexOf('Chrome/')>=0&&u.indexOf('Firefox')<0};
+const appInstalled=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+function permitOpen(){const u=$('#permitlink').href;let o=$('#permitsheet');
+  if(!o){document.body.insertAdjacentHTML('beforeend','<div id="permitsheet" class="sheet" hidden><div class="sheetin tall"><div class="sheethead"><b>City park permits</b><span class="ps-acts"><a class="btn small quiet" id="permitout" target="_blank" rel="noopener">Open in browser</a><button class="btn small" type="button" id="permitclose">Close</button></span></div><p class="ps-note">Sign in as <b>OpenWater</b> before every permit. We only earn the commission when we’re signed in.</p><iframe id="permitframe" title="City park permits" referrerpolicy="no-referrer"></iframe></div></div>');
+    o=$('#permitsheet');$('#permitclose').onclick=()=>{o.hidden=true};o.addEventListener('click',e=>{if(e.target===o)o.hidden=true})}
+  $('#permitout').href=u;if(!$('#permitframe').src)$('#permitframe').src=u;o.hidden=false}
+$('#permitlink').addEventListener('click',e=>{if(permitFrameOk()){e.preventDefault();permitOpen();return}
+  if(appInstalled()){e.preventDefault();location.href=$('#permitlink').href}});   // otherwise the link's own new tab
 /** 2.40.4: the events calendar opens inside the app (City park permits is the menu's only outside link). */
 function calOpen(){const u=HOME&&HOME.cal?String(HOME.cal):'';if(!/^https:/.test(u))return;let o=$('#calsheet');
   if(!o){document.body.insertAdjacentHTML('beforeend','<div id="calsheet" class="sheet" hidden><div class="sheetin tall"><div class="sheethead"><b>Calendar</b><button class="btn small" type="button" id="calclose">Close</button></div><iframe id="calframe" title="The events calendar" style="display:block;width:100%;height:72vh;border:0;border-radius:10px;background:#fff"></iframe></div></div>');o=$('#calsheet');o.addEventListener('click',e=>{if(e.target.id==='calsheet'||e.target.id==='calclose')o.hidden=true})}
