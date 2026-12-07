@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"ead7d205a8bd",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"b9772c1cd559",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -870,6 +870,15 @@ body.hubwide .wrap{max-width:1180px}
 }
 .navi2{align-items:flex-start}.navi .nt .nps{font-size:inherit;font-weight:400;color:var(--muted)}.navi .nt .npl{display:block;font-size:12px;line-height:1.3;font-weight:400;color:var(--muted);white-space:normal;margin-top:2px}
 #permitsheet .ps-acts{display:flex;gap:6px}#permitsheet .ps-note{margin:0 0 8px;font-size:13.5px;color:var(--muted)}#permitframe{display:block;width:100%;height:74vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+@media (min-width:900px){
+  #permitsheet{align-items:stretch;padding:16px}
+  #permitsheet .sheetin{max-width:none;width:100%;height:100%;max-height:none;margin:0;border-radius:12px;padding:8px 0 0;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:16px;row-gap:8px;align-items:center}
+  #permitsheet .sheethead{display:contents}
+  #permitsheet .sheethead b{grid-column:1;grid-row:1;white-space:nowrap;padding-left:14px}
+  #permitsheet .ps-note{grid-column:2;grid-row:1;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #permitsheet .ps-acts{grid-column:3;grid-row:1;padding-right:8px}
+  #permitframe{grid-column:1/-1;grid-row:2;height:100%;align-self:stretch;border:0;border-top:1px solid var(--line);border-radius:0}   /* edge to edge: the City's page is built for about 1300 px, which a 1366 window now gives it */
+}
 </style>
 </head>
 <body>
@@ -1375,7 +1384,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.44.1',APP_UPDATED='Dec 7, 2026';
+const APP_VERSION='2.44.2',APP_UPDATED='Dec 7, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -2506,7 +2515,7 @@ const hbMiscNeeds=l=>hbOtherNeeds(l)-hbCityNeeds(l);
 const hbCallsN=l=>H.overdue?(H.overdue.calls||[]).filter(x=>x.lake===l).length:0;
 /** Everything waiting at a lake: renter replies, other mail, fix reports, calls and missed calls to return. The badges and the start screen use this. */
 const hbAction=l=>hbNeeds(l)+hbOtherNeeds(l)+hbFixNew(l)+hbCallsN(l)+hbMissedN(l)+hbTextN(l);
-const hbFixAt=f=>new Date(String(f.received||'').replace(' ','T')).getTime();
+const hbFixAt=f=>{if(f.receivedAt)return +f.receivedAt;const t=new Date(String(f.received||'').replace(' ','T')).getTime();return isNaN(t)?0:t};   /* 2.44.2: 0 = can't be read (no age, sorted last) */
 /* Opening a stall from a conversation remembers the reply (even a half-written one) so "Back to the reply" returns to it. */
 let HB_RET=null;
 const hbFixNew=l=>((H.fix||{}).items||[]).filter(f=>f.lake===l&&f.status==='New'&&!(f.info.length&&f.info.every(i=>i.test))).length;
