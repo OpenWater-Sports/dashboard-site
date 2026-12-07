@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"f9c9646b5f02",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"403dc59d2b98",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1373,7 +1373,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.42.1',APP_UPDATED='Dec 7, 2026';
+const APP_VERSION='2.43',APP_UPDATED='Dec 7, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1483,7 +1483,7 @@ function show(id){['start','who','signin','login','home','mail','walk','hub','si
   document.body.classList.toggle('sigwide',id==='sig');document.body.classList.toggle('teamwide',id==='team');$('#footer').hidden=id!=='walk';
   document.body.classList.toggle('walking',id==='walk');{const lb=$('#loadbar');if(lb)lb.classList.toggle('on',id==='start'&&LOADN>0)}document.body.classList.toggle('onstart',id==='start');document.body.classList.toggle('onlogin',id==='login');navSync(id);document.body.classList.toggle('hubwide',id==='hub');
   if(id!=='walk'&&id!=='hub'&&typeof HB_RET!=='undefined'&&HB_RET){HB_RET=null;const wr=$('#walkret');if(wr)wr.hidden=true}
-  if(id!=='hub'&&typeof H!=='undefined'){clearTimeout(H.timer);H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null}
+  if(id!=='hub'&&typeof H!=='undefined'){clearTimeout(H.timer);H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null;H.tx=null}
   $('#backstart').hidden=!(id==='home'||id==='mail'||id==='hub'||id==='sig'||id==='ck'||id==='team'||id==='past'||id==='lookup'||id==='needs'||id==='phones'||id==='camp');document.body.classList.toggle('pastwide',id==='past'||id==='lookup');document.body.classList.toggle('toolwide',id==='needs'||id==='phones'||id==='camp');$('#apptitle').textContent=id==='camp'?'Camping':id==='needs'?'Report a problem':id==='phones'?'Phone book':id==='past'?'Past month':id==='lookup'?'Renter history':id==='team'?'Team and admin':id==='ck'?'Shift Checklists':id==='sig'?'Email Signature':id==='mail'?'Violation Notices':id==='hub'?'Replies & Calls':id==='home'||id==='walk'?'Stall Inventory':id==='start'?hiText():'Dashboard';window.scrollTo(0,0);setTimeout(()=>ping(true),50)}
 /** The lakes on a stand-in report right now ({Draper: {month, from, arrived, ...}}), from getHome. */
 const sinAny=l=>(HOME&&HOME.standin&&HOME.standin[l])||null;
@@ -1735,6 +1735,7 @@ function hbOldParts(l){
   return {rep:w.filter(t=>isRenter(t)&&!hbTest(t)).length,city:o.filter(hbCity).length,misc:o.filter(t=>!hbCity(t)).length,
     fix:((H.fix||{}).items||[]).filter(f=>f.lake===l&&f.status==='New'&&!(f.info.length&&f.info.every(i=>i.test))&&hbOld(hbFixAt(f))).length,
     missed:hbMissedAll(l).filter(m=>m.status==='Open'&&hbOld(m.first)).length,
+    texts:hbTextCards(l).filter(c=>c.status==='Open'&&hbOld(c.first)).length,   // 2.42
     calls:H.overdue?(H.overdue.calls||[]).filter(c=>c.lake===l&&!c.tried&&T.some(t=>t.kind==='b'&&t.status!=='resolved'&&hbOld(t.lastAt)&&(t.info||[]).some(i=>i.key===c.key))).length:0};
 }
 /* ---------- one set of line icons (2.14): the phone's tabs, and wherever the app used to show an emoji ---------- */
@@ -1854,7 +1855,7 @@ document.addEventListener('click',e=>{
   else if(k==='hub')$('#hubbtn').click();
   else if(k==='needs')needsOpen(b.dataset.id||'');   // 2.35: an urgent Needs fixing report, from the Dashboard
   else if(k==='team')$('#teambtn').click();
-  else{if(lake&&lake!==H.lake){H.lake=lake;H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null}H.show=k;openHub()}   // todo, calls or follow: that tab, at the lake that has them
+  else{if(lake&&lake!==H.lake){H.lake=lake;H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null;H.tx=null}H.show=k;openHub()}   // todo, calls or follow: that tab, at the lake that has them
 });
 /**
  * 2.20: a row from the City report pickup. A City file found in Drive: one tap uses it as that lake and month's report
@@ -2478,7 +2479,7 @@ const hbCityNeeds=l=>((H.lists[l]||{}).threads||[]).filter(t=>t.status==='needs'
 const hbMiscNeeds=l=>hbOtherNeeds(l)-hbCityNeeds(l);
 const hbCallsN=l=>H.overdue?(H.overdue.calls||[]).filter(x=>x.lake===l).length:0;
 /** Everything waiting at a lake: renter replies, other mail, fix reports, calls and missed calls to return. The badges and the start screen use this. */
-const hbAction=l=>hbNeeds(l)+hbOtherNeeds(l)+hbFixNew(l)+hbCallsN(l)+hbMissedN(l);
+const hbAction=l=>hbNeeds(l)+hbOtherNeeds(l)+hbFixNew(l)+hbCallsN(l)+hbMissedN(l)+hbTextN(l);
 const hbFixAt=f=>new Date(String(f.received||'').replace(' ','T')).getTime();
 /* Opening a stall from a conversation remembers the reply (even a half-written one) so "Back to the reply" returns to it. */
 let HB_RET=null;
@@ -2488,6 +2489,20 @@ const hbFixNew=l=>((H.fix||{}).items||[]).filter(f=>f.lake===l&&f.status==='New'
 const hbMissedAll=l=>((H.missed||{}).items||[]).filter(m=>m.lake===l);
 const hbMissedN=l=>hbMissedAll(l).filter(m=>m.status==='Open').length;
 const hbMcWho=m=>(m.who||[]).filter((w,i,a)=>a.findIndex(x=>x.name===w.name)===i).map(w=>w.name).filter(Boolean).join(' or ');
+/* ----- 2.42: texts to the desk phones (Texts.js). One card per number while it's open, its texts in order; handled
+   ones are one card per number and handling. Counted wherever missed calls are. The app never sends a text. ----- */
+/** 2.43: "What about the stall?": the one set of choices for an email reply, a text and a renter call (Bridgette may change
+    them; change them here and in the servers' handling: check = saysFixed_, seen = hubRecord_ corrected, none). */
+const HB_SQ={check:'They say it’s fixed',seen:'I’ve seen it’s fixed',none:'Nothing to log'};
+const hbTextAll=l=>((H.texts||{}).items||[]).filter(m=>m.lake===l);
+/** 2.41.1 (Tyler, Dec 7): call back by lake. A missed call, call to make or text shows its Call or Reply only on a device with
+    "Calling back from this device" On whose front-desk lake is the item's lake; a device with no front-desk lake set works as before. */
+const hbDials=lake=>SET.desk==='yes'&&(!(SET.fd==='Draper'||SET.fd==='Hefner')||SET.fd===lake);
+function hbTextCards(l){const C=new Map();
+  hbTextAll(l).forEach(m=>{const o=m.status==='Open',k=(o?'o|':'d|')+(m.num||m.id)+(o?'':'|'+m.doneAt+'|'+m.by)+'|'+l;let c=C.get(k);
+    if(!c){c={id:k,lake:l,num:m.num,phone:m.phone,who:m.who||[],status:o?'Open':'Done',outcome:m.outcome,by:m.by,doneAt:m.doneAt,note:m.note,items:[]};C.set(k,c)}c.items.push(m)});
+  return [...C.values()].map(c=>Object.assign(c,{first:c.items[0].at,last:c.items[c.items.length-1].at}))}
+const hbTextN=l=>hbTextCards(l).filter(c=>c.status==='Open').length;
 $('#hubbtn').addEventListener('click',openHub);
 /** Everything Today's Replies & Calls lines count, checked every 3 minutes while Today is open. */
 async function hubBadge(){
@@ -2497,7 +2512,8 @@ async function hubBadge(){
   const ov=call('appHubOverdue',PASS).then(r=>{H.overdue=r;show()}).catch(()=>{});
   const fx=call('appFixList',PASS).then(r=>{H.fix=r;H.fixAt=Date.now();show()}).catch(()=>{});
   const mc=call('appMissedList',PASS).then(r=>{H.missed=r;show()}).catch(()=>{});
-  await Promise.all(lists.concat([ov,fx,mc]));
+  const tx=call('appTextList',PASS).then(r=>{H.texts=r;show()}).catch(()=>{});   // 2.42
+  await Promise.all(lists.concat([ov,fx,mc,tx]));
   H.badgeDone=true;show();if(STATS)snapSave();
 }
 setInterval(()=>{if(!$('#start').hidden)hubBadge()},180000);
