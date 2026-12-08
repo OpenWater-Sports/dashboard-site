@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"d61e43d57059",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"f9b4c9189758",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -869,13 +869,14 @@ body.hubwide .wrap{max-width:1180px}
 @supports not selector(::-webkit-scrollbar){html,*{scrollbar-width:thin;scrollbar-color:rgba(23,57,87,.35) transparent}[data-theme="dark"],[data-theme="dark"] *,.on-navy,.on-navy *{scrollbar-color:rgba(169,214,225,.45) transparent}}
 }
 .navi2{align-items:flex-start}.navi .nt .nps{font-size:inherit;font-weight:400;color:var(--muted)}.navi .nt .npl{display:block;font-size:12px;line-height:1.3;font-weight:400;color:var(--muted);white-space:normal;margin-top:2px}
-#permitsheet .ps-acts{display:flex;gap:6px}#permitsheet .ps-note{margin:0 0 8px;font-size:13.5px;color:var(--muted)}#permitframe{display:block;width:100%;height:74vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+#closeapp{display:block;margin-top:6px}#signout[hidden]+#closeapp{display:none}.pcclose{display:block;margin:6px 0 0 12px;font-size:13.5px}#permitsheet .ps-acts{display:flex;gap:6px}#permitsheet .ps-sign{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px;font-size:14px}#permitsheet .ps-sign code{font-weight:700;font-size:14.5px}#permitsheet .ps-no{color:var(--muted);font-size:13px}#permitsheet .ps-msg{color:var(--ok,#1f7a4d);font-size:13px}#permitsheet .ps-msg.warn{color:var(--warn,#b45309)}#permitgo{display:block;text-align:center;margin:4px 0 6px}#permitsheet .sheetin:not(.tall) #permitsign .ps-note{margin-top:2px}#permitsheet .ps-note{margin:0 0 8px;font-size:13.5px;color:var(--muted)}#permitframe{display:block;width:100%;height:74vh;border:1px solid var(--line);border-radius:10px;background:#fff}
 @media (min-width:900px){
   #permitsheet{align-items:stretch;padding:16px}
   #permitsheet .sheetin{max-width:none;width:100%;height:100%;max-height:none;margin:0;border-radius:12px;padding:8px 0 0;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:16px;row-gap:8px;align-items:center}
   #permitsheet .sheethead{display:contents}
   #permitsheet .sheethead b{grid-column:1;grid-row:1;white-space:nowrap;padding-left:14px}
   #permitsheet .ps-note{grid-column:2;grid-row:1;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #permitsheet .sheetin.tall #permitsign{grid-column:2;grid-row:1;min-width:0;overflow:hidden}#permitsheet .sheetin.tall .ps-sign{flex-wrap:nowrap;margin:0;white-space:nowrap}#permitsheet .sheetin.tall #permitsign{display:flex;align-items:center;gap:16px}#permitsheet .sheetin.tall #permitsign .ps-note{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #permitsheet .ps-acts{grid-column:3;grid-row:1;padding-right:8px}
   #permitframe{grid-column:1/-1;grid-row:2;height:100%;align-self:stretch;border:0;border-top:1px solid var(--line);border-radius:0}   /* edge to edge: the City's page is built for about 1300 px, which a 1366 window now gives it */
 }
@@ -892,7 +893,7 @@ body.hubwide .wrap{max-width:1180px}
   <div class="navin">
     <div class="navbrand"><div class="nbmark"><img class="logo-mark" alt=""><img data-brand="word" alt="OpenWater Sports"></div><button class="navx navclose" id="navclose" type="button" aria-label="Close the menu">×</button></div>
     <!-- 2.18: the profile card: tap it for My profile; the gear (computer) opens Settings, Sign out (phone) signs out -->
-    <div class="pcard" id="pcard"><button class="pcmain" id="pcmain" type="button" aria-label="My profile"><span class="pcav" id="pcav" aria-hidden="true"></span><span class="pctx"><b id="navname"></b><small id="navrole"></small></span></button><button class="pcgear" id="pcgear" type="button" aria-label="You and this device" title="You and this device"><span data-ico="gear"></span></button><button class="btn small pcout" id="pcout" type="button">Sign out</button></div>
+    <div class="pcard" id="pcard"><button class="pcmain" id="pcmain" type="button" aria-label="My profile"><span class="pcav" id="pcav" aria-hidden="true"></span><span class="pctx"><b id="navname"></b><small id="navrole"></small></span></button><button class="pcgear" id="pcgear" type="button" aria-label="You and this device" title="You and this device"><span data-ico="gear"></span></button><button class="btn small pcout" id="pcout" type="button">Sign out</button></div><button class="linkbtn pcclose" id="pcclose" type="button">Sign out and close</button>
     <div class="navmain">
       <button class="navi" id="todaybtn" data-scr="start" type="button"><span data-ico="home"></span><span class="nt">Dashboard</span></button>
       <button class="navi" id="beginbtn" data-scr="home walk" type="button"><span data-ico="grid"></span><span class="nt">Stall Inventory</span></button>
@@ -921,7 +922,7 @@ body.hubwide .wrap{max-width:1180px}
       <button class="navi" id="helpbtn" type="button"><span data-ico="help"></span><span class="nt">How it works</span></button>
     </div>
     <div class="navfoot">
-      <div class="nfrow"><div class="presence" id="startwho" hidden></div><button class="signout" id="signout" type="button" hidden>Sign out</button></div>
+      <div class="nfrow"><div class="presence" id="startwho" hidden></div><button class="signout" id="signout" type="button" hidden>Sign out</button><button class="signout" id="closeapp" type="button">Sign out and close</button></div>
       <div class="nfver"><p class="appver"></p><button class="nflink" id="approbbtn" type="button">App problem?</button></div>
     </div>
   </div>
@@ -1169,6 +1170,7 @@ body.hubwide .wrap{max-width:1180px}
       <div class="seg" id="status">
         <button data-s="Y">Boat</button><button data-s="T">Trailer</button><button data-s="N">Empty</button>
       </div>
+      <div class="rules" id="rulesbox" hidden><button type="button" data-rule="kayak" aria-pressed="false">Kayak</button><button type="button" data-rule="notrailer" aria-pressed="false">Not on a trailer</button><button type="button" data-rule="trailer2" aria-pressed="false">Second trailer in stall</button><small class="muted" id="ruleshint">Kayak: a permit, no registration. A trailer tied to the curb eye hooks is fine.</small></div>
 
       <div id="tresbox" hidden class="tbox">
         <div class="seg" id="tkind"><button data-k="Boat">Boat</button><button data-k="Trailer">Trailer</button><button data-k="Other property">Other</button></div>
@@ -1203,6 +1205,7 @@ body.hubwide .wrap{max-width:1180px}
 
       <div id="boat2box" class="decal" hidden>
         <div class="dhead"><span class="slbl">Another boat in this stall</span><button class="btn small quiet" id="boat2x" type="button">Remove</button></div>
+        <div class="rules"><button type="button" id="boat2kayak" aria-pressed="false">Kayak (no registration)</button></div>
         <input class="field" id="boat2reg" placeholder="Its registration, like OK 1234 AB" autocapitalize="characters" autocomplete="off" spellcheck="false">
         <div class="seg" id="boat2d"><button type="button" data-d="date">Decal date</button><button type="button" data-d="none">No decal</button><button type="button" data-d="cant">Can’t see it</button></div>
         <input class="field" id="boat2mon" type="month" aria-label="Its decal, month and year" hidden>
@@ -1406,7 +1409,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.45',APP_UPDATED='Dec 7, 2026';
+const APP_VERSION='2.48',APP_UPDATED='Dec 8, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1589,7 +1592,7 @@ async function enqueue(job,data){
 }
 async function runJob(j){
   if(j.kind==='save')return call('saveStall',PASS,Object.assign({at:j.created||0},j.p));   // 2.33: with the time on this phone when Save was tapped (walk pace)
-  if(j.kind==='check')return call('appCheckSave',PASS,j.p);   // 2.21: a 2-day check
+  if(j.kind==='check')return call('appCheckSave',PASS,j.p);   // 2.21: a 2-day check; Release 2: Check in person
   if(j.kind==='tres')return call('appTresSave',PASS,j.p);     // 2.21: a boat on the trespass list
   if(j.kind==='needs'||j.kind==='appprob'){const d=j.data||await obGetData(j.id)||'';return call(j.kind==='needs'?'appNeedsAdd':'appProblemAdd',PASS,Object.assign({data:d,job:j.id},j.p))}   // 2.35: Needs fixing, App problem? (the photo is optional)
   const data=j.data||await obGetData(j.id);
@@ -1678,7 +1681,7 @@ function owWaitingText(){
     'Waiting: '+queue.length+' ('+saves.length+' stall save'+(saves.length===1?'':'s')+', '+pics.length+' photo'+(pics.length===1?'':'s')+')',''];
   queue.slice().sort((a,b)=>(a.created||0)-(b.created||0)).forEach((j,i)=>{
     const p=j.p||{},st=j.state==='failed'?(j.aside?'set aside':'needs a retry'):j.tries?'retrying':'waiting';
-    const head=(i+1)+'. '+(j.kind==='save'?'Save':j.kind==='needs'?'Problem report':j.kind==='appprob'?'App problem':j.kind==='check'?'2-day check':j.kind==='tres'?'Trespass list':j.kind==='ckphoto'?'Checklist photo':'Photo')+' '+(j.label||p.code||((p.lake||'')+' '+(p.type||'')+' '+(p.stall||'')))+' · '+t(j.created)+' · '+st+(j.tries?' ('+j.tries+' tries)':'')+(j.error?' · '+j.error:'');
+    const head=(i+1)+'. '+(j.kind==='save'?'Save':j.kind==='needs'?'Problem report':j.kind==='appprob'?'App problem':j.kind==='check'?'Check in person':j.kind==='tres'?'Trespass list':j.kind==='ckphoto'?'Checklist photo':'Photo')+' '+(j.label||p.code||((p.lake||'')+' '+(p.type||'')+' '+(p.stall||'')))+' · '+t(j.created)+' · '+st+(j.tries?' ('+j.tries+' tries)':'')+(j.error?' · '+j.error:'');
     L.push(head);
     if(j.kind!=='photo'&&j.kind!=='ckphoto')L.push(JSON.stringify(p));
     else L.push('(the photo itself stays on this phone)');
@@ -1949,12 +1952,31 @@ $('#campbtn').addEventListener('click',()=>campOpen());
  */
 const permitFrameOk=()=>{const u=navigator.userAgent||'';return !/iPhone|iPad|iPod/.test(u)&&u.indexOf('Chrome/')>=0&&u.indexOf('Firefox')<0};
 const appInstalled=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-function permitOpen(){const u=$('#permitlink').href;let o=$('#permitsheet');
-  if(!o){document.body.insertAdjacentHTML('beforeend','<div id="permitsheet" class="sheet" hidden><div class="sheetin tall"><div class="sheethead"><b>City park permits</b><span class="ps-acts"><a class="btn small quiet" id="permitout" target="_blank" rel="noopener">Open in browser</a><button class="btn small" type="button" id="permitclose">Close</button></span></div><p class="ps-note">Sign in as <b>OpenWater</b> before every permit. We only earn the commission when we’re signed in.</p><iframe id="permitframe" title="City park permits" referrerpolicy="no-referrer"></iframe></div></div>');
-    o=$('#permitsheet');$('#permitclose').onclick=()=>{o.hidden=true};o.addEventListener('click',e=>{if(e.target===o)o.hidden=true})}
-  $('#permitout').href=u;if(!$('#permitframe').src)$('#permitframe').src=u;o.hidden=false}
-$('#permitlink').addEventListener('click',e=>{if(permitFrameOk()){e.preventDefault();permitOpen();return}
-  if(appInstalled()){e.preventDefault();location.href=$('#permitlink').href}});   // otherwise the link's own new tab
+/* Dec 8 (Tyler): "Sign in as OpenWater" at hand. The username with Copy; Copy password only on a front-desk device (the server
+   checks the device and hands the password over for that tap only; it is never kept in the page). The clipboard is cleared
+   after 60 seconds where the browser allows. */
+let PS_T=0;
+function permitSignHtml(){const fd=typeof wFront==='function'&&wFront(),set=HOME?HOME.permitPw:undefined;
+  return '<div class="ps-sign"><b>Sign in as OpenWater</b><span>Username <code>openwater</code></span><button class="btn small" type="button" data-ps="user">Copy</button>'
+    +(fd?(set===false?'<span class="ps-no">No password set yet: an admin adds it in Settings → City park permits.</span>':'<button class="btn small" type="button" data-ps="pw">Copy password</button>'):'<span class="ps-no">Password: ask a manager or use a front-desk device.</span>')
+    +'<span class="ps-msg" id="psmsg" role="status"></span></div><p class="ps-note">Sign in before every permit. We only earn the commission when we’re signed in.</p>'}
+async function permitCopy(kind){const m=$('#psmsg'),say=(t,w)=>{if(m){m.textContent=t;m.classList.toggle('warn',!!w)}};
+  if(kind==='user'){try{await navigator.clipboard.writeText('openwater');say('Username copied.')}catch(e){say('Couldn’t copy here: type openwater.',true)}return}
+  say('Getting it…');const get=call('appPermitPass',PASS).then(r=>r.pw);get.catch(()=>{});
+  try{
+    if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)await navigator.clipboard.write([new ClipboardItem({'text/plain':get.then(p=>new Blob([p],{type:'text/plain'}))})]);   /* keeps the tap's permission on iPhones while it arrives */
+    else await navigator.clipboard.writeText(await get);
+    say('Password copied. Paste it into the City’s page. It’s cleared from the clipboard in 60 seconds.');
+    clearTimeout(PS_T);PS_T=setTimeout(()=>{try{navigator.clipboard.writeText('').catch(()=>{})}catch(e){}say('')},60000)
+  }catch(e){let w='';try{await get}catch(x){w=err(x)}say(w||'Couldn’t copy here. Ask a manager.',true)}}
+function permitOpen(){const u=$('#permitlink').href,fr=permitFrameOk();let o=$('#permitsheet');
+  if(!o){document.body.insertAdjacentHTML('beforeend','<div id="permitsheet" class="sheet" hidden><div class="sheetin tall"><div class="sheethead"><b>City park permits</b><span class="ps-acts"><a class="btn small quiet" id="permitout" target="_blank" rel="noopener">Open in browser</a><button class="btn small" type="button" id="permitclose">Close</button></span></div><div id="permitsign"></div><a class="btn primary" id="permitgo" target="_blank" rel="noopener" hidden>Open City park permits</a><iframe id="permitframe" title="City park permits" referrerpolicy="no-referrer" hidden></iframe></div></div>');
+    o=$('#permitsheet');$('#permitclose').onclick=()=>{o.hidden=true};o.addEventListener('click',e=>{if(e.target===o){o.hidden=true;return}const b=e.target.closest('[data-ps]');if(b)permitCopy(b.dataset.ps)})}
+  $('#permitsign').innerHTML=permitSignHtml();o.querySelector('.sheetin').classList.toggle('tall',fr);
+  $('#permitout').hidden=!fr;$('#permitgo').hidden=fr;$('#permitframe').hidden=!fr;$('#permitout').href=u;$('#permitgo').href=u;
+  if(!fr&&appInstalled())$('#permitgo').removeAttribute('target');else $('#permitgo').setAttribute('target','_blank');   /* a home-screen app: the same window, as in 2.44 */
+  if(fr&&!$('#permitframe').src)$('#permitframe').src=u;o.hidden=false}
+$('#permitlink').addEventListener('click',e=>{e.preventDefault();permitOpen()});   // Dec 8: the sign-in strip first, everywhere
 /** 2.40.4: the events calendar opens inside the app (City park permits is the menu's only outside link). */
 function calOpen(){const u=HOME&&HOME.cal?String(HOME.cal):'';if(!/^https:/.test(u))return;let o=$('#calsheet');
   if(!o){document.body.insertAdjacentHTML('beforeend','<div id="calsheet" class="sheet" hidden><div class="sheetin tall"><div class="sheethead"><b>Calendar</b><button class="btn small" type="button" id="calclose">Close</button></div><iframe id="calframe" title="The events calendar" style="display:block;width:100%;height:72vh;border:0;border-radius:10px;background:#fff"></iframe></div></div>');o=$('#calsheet');o.addEventListener('click',e=>{if(e.target.id==='calsheet'||e.target.id==='calclose')o.hidden=true})}
@@ -1974,6 +1996,20 @@ async function loadMe(){if(!ROLE||ROLE==='guest'){ME=null;return}try{const r=awa
 $('#pcmain').addEventListener('click',()=>openSettings());   // 2.40.4: You and this device (My profile is part of it)
 $('#pcgear').addEventListener('click',()=>openSettings());
 $('#pcout').addEventListener('click',()=>$('#signout').click());
+/* Sign out and close (Tyler, Dec 8): a stall with changed answers gets the usual “Save it now?”; saves still on the way get a
+   moment, then a question; then the person is signed out (a front desk stays a front desk) and the window is closed. Browsers
+   let a page close a window opened straight from the Dock, a home-screen icon or a bookmark while its history has only that one
+   page, so the app never adds history entries (it only ever replaces). Where closing is refused (iPhone, a window with history),
+   it stays on the sign-in screen, exactly as Sign out. */
+async function closeApp(){
+  if(typeof leaveStall==='function'&&!$('#walk').hidden){try{if(!(await leaveStall()))return}catch(e){}}
+  for(let i=0;i<20&&queue.some(j=>j.state!=='failed');i++)await new Promise(r=>setTimeout(r,150));   // a moment for a save just made to arrive
+  const n=queue.filter(j=>j.state!=='failed').length;
+  if(n&&!confirm(n+(n===1?' item is':' items are')+' still uploading from this device. They’ll finish the next time the app opens here. Sign out and close anyway?'))return;
+  try{if(PASS)signOut(false)}catch(e){}
+  setTimeout(()=>{try{window.top.close()}catch(e){}try{window.close()}catch(e){}},120);   // refused: nothing happens, the sign-in screen stays
+}
+document.addEventListener('click',e=>{if(e.target.closest('#closeapp,#pcclose')){e.preventDefault();closeApp()}});
 $('#helpclose').addEventListener('click',()=>{$('#help').hidden=true});
 $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').hidden=true});
 
@@ -2559,9 +2595,10 @@ const hbMissedN=l=>hbMissedAll(l).filter(m=>m.status==='Open').length;
 const hbMcWho=m=>(m.who||[]).filter((w,i,a)=>a.findIndex(x=>x.name===w.name)===i).map(w=>w.name).filter(Boolean).join(' or ');
 /* ----- 2.42: texts to the desk phones (Texts.js). One card per number while it's open, its texts in order; handled
    ones are one card per number and handling. Counted wherever missed calls are. The app never sends a text. ----- */
-/** 2.43: "What about the stall?": the one set of choices for an email reply, a text and a renter call (Bridgette may change
-    them; change them here and in the servers' handling: check = saysFixed_, seen = hubRecord_ corrected, none). */
-const HB_SQ={check:'They say it’s fixed',seen:'I’ve seen it’s fixed',none:'Nothing to log'};
+/** "What about the stall?": the one set of choices for an email reply, a text and a renter call. Release 2 (Bridgette, Dec 7):
+    fixed = corrected on the date the renter told us (hubRecord_ corrected, "per renter" in column N); plan = what and by
+    when ("plan: … by …" in column N; its date is the new deadline); none. The in-person 2-day check is gone. */
+const HB_SQ={fixed:'Fixed',plan:'Plan',none:'Nothing to log'};
 const hbTextAll=l=>((H.texts||{}).items||[]).filter(m=>m.lake===l);
 /** 2.41.1 (Tyler, Dec 7): call back by lake. A missed call, call to make or text shows its Call or Reply only on a device with
     "Calling back from this device" On whose front-desk lake is the item's lake; a device with no front-desk lake set works as before. */
