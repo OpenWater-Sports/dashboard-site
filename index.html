@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"b9772c1cd559",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"d61e43d57059",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1300,7 +1300,29 @@ const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov',
   if(document.body)watch();else document.addEventListener('DOMContentLoaded',watch);
   if(!window.ResizeObserver)setInterval(set,400)})();   // a re-check only for browsers without ResizeObserver (2.27: it woke the phone 2.5 times a second)
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-function call0(fn,...args){return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args))}
+function call0(fn,...args){const t0=performance.now(),scr=SPD.scr;return new Promise((res,rej)=>google.script.run.withSuccessHandler(v=>{spdCall(fn,t0,v,true,scr);res(v)}).withFailureHandler(e=>{spdCall(fn,t0,null,false,scr);rej(e)})[fn](...args))}
+/*
+ * Speed, step 1 (Tyler, Dec 7): measuring only. Every server call's round trip and answer size, and each screen from the
+ * tap to its content settling, go to the server in batches (appCallTimes, zzTiming.js) with the kind of device and
+ * connection. Labels are function, screen and button code names only (never text on the screen, so never a renter's name).
+ * Nothing waits for it and nothing changes if it fails.
+ */
+var SPD={q:[],scr:'',n:0,off:false};   /* var, so show() can check it at any time */
+const spdPhone=()=>/iPhone|iPad|Android/.test(navigator.userAgent||'');
+function spdAdd(x){if(SPD.off)return;if(SPD.q.length<300)SPD.q.push(x);if(SPD.q.length>=40)spdSend()}
+function spdCall(fn,t0,v,ok,scr){if(fn==='appCallTimes')return;let kb=0;try{kb=v==null?0:Math.round(JSON.stringify(v).length/102.4)/10}catch(e){}spdAdd({f:fn,ms:Math.round(performance.now()-t0),kb,ok,scr,at:Date.now()})}
+function spdSend(){if(!SPD.q.length||typeof PASS==='undefined'||!PASS||!navigator.onLine)return;const items=SPD.q.splice(0,200),c=navigator.connection||{};
+  try{google.script.run.withSuccessHandler(r=>{if(r&&r.off)SPD.off=true}).withFailureHandler(()=>{}).appCallTimes(PASS,{dev:sigUA(),net:c.effectiveType||'',phone:spdPhone(),items})}catch(e){}}
+setInterval(spdSend,120000);document.addEventListener('visibilitychange',()=>{if(document.hidden)spdSend()});
+/** Times from now until the element's content settles (no change for 0.6 s and no "Loading…" or "Checking…" left). */
+function spdWatch(label,el,scr){if(!el||SPD.off)return;const t0=performance.now(),n=++SPD.n;let last=t0,tm=0,mo=null;
+  const busy=()=>/Loading…|Checking…|Opening /.test(el.textContent||''),done=()=>{if(busy())return;if(mo)mo.disconnect();mo=null;if(n===SPD.n)spdAdd({f:label,ms:Math.round(last-t0),scr,at:Date.now(),ok:true})};
+  mo=new MutationObserver(()=>{last=performance.now();clearTimeout(tm);tm=setTimeout(done,600)});mo.observe(el,{childList:true,subtree:true,characterData:true});tm=setTimeout(done,600);
+  setTimeout(()=>{if(!mo)return;mo.disconnect();clearTimeout(tm);if(n===SPD.n&&busy())spdAdd({f:label,ms:Math.round(last-t0),scr,at:Date.now(),ok:true,cut:true})},15000)}   /* a card still saying Checking… after 15 s: the time of the last change, marked cut */
+const SPD_TAP={ht:'a conversation',hs:'a tab',hl:'the lake',fx:'a fix report',mc:'a missed call',tx:'a text',call:'a call to make',ov:'a stall past deadline',nt:'a button'};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a[data-go],[role=button]');if(!b||!SPD.scr)return;const scrEl=$('#'+SPD.scr);if(!scrEl||!scrEl.contains(b))return;
+  const k=Object.keys(b.dataset||{})[0];spdWatch('step:'+SPD.scr+' · '+(SPD_TAP[k]||k||b.id||'a button'),scrEl,SPD.scr)},true);
+document.addEventListener('input',e=>{if(SPD.scr==='lookup'&&e.target&&e.target.matches&&e.target.matches('input')){clearTimeout(SPD.lk);SPD.lk=setTimeout(()=>spdWatch('step:lookup · typing',$('#lookup'),'lookup'),0)}},true);
 /** A server call. 2.31: when the server wants the person checked first (FRESH), they're asked (freshAsk) and the call is made once more. */
 function call(fn,...args){return call0(fn,...args).catch(async e=>{if(!/FRESH:/.test(String((e&&e.message)||e)))throw e;KEPT=true;const mine=typeof args[0]==='string'&&args[0]===PASS;if(!(await freshAsk()))throw new Error('Not confirmed, so nothing was done.');if(mine)args[0]=PASS;return call0(fn,...args)})}
 /** An error in plain words. Gmail's daily limit gets its own explanation. */
@@ -1384,7 +1406,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.44.2',APP_UPDATED='Dec 7, 2026';
+const APP_VERSION='2.45',APP_UPDATED='Dec 7, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1490,7 +1512,7 @@ let form={}, formStart='';   // current stall's entries, and how they looked whe
 let MAILLAKE='all';
 
 /* ---------- screens ---------- */
-function show(id){['start','who','signin','login','home','mail','walk','hub','sig','ck','team','past','lookup','needs','phones','camp'].forEach(s=>{const el=$('#'+s);if(el)el.hidden=s!==id});   // a missing screen (like the checklists, if their file isn't there) never stops the rest
+function show(id){if(typeof SPD!=='undefined'&&SPD.scr!==id){SPD.scr=id;spdWatch('screen:'+id,$('#'+id),id)}['start','who','signin','login','home','mail','walk','hub','sig','ck','team','past','lookup','needs','phones','camp'].forEach(s=>{const el=$('#'+s);if(el)el.hidden=s!==id});   // a missing screen (like the checklists, if their file isn't there) never stops the rest
   document.body.classList.toggle('sigwide',id==='sig');document.body.classList.toggle('teamwide',id==='team');$('#footer').hidden=id!=='walk';
   document.body.classList.toggle('walking',id==='walk');{const lb=$('#loadbar');if(lb)lb.classList.toggle('on',id==='start'&&LOADN>0)}document.body.classList.toggle('onstart',id==='start');document.body.classList.toggle('onlogin',id==='login');navSync(id);document.body.classList.toggle('hubwide',id==='hub');
   if(id!=='walk'&&id!=='hub'&&typeof HB_RET!=='undefined'&&HB_RET){HB_RET=null;const wr=$('#walkret');if(wr)wr.hidden=true}
@@ -2515,6 +2537,17 @@ const hbMiscNeeds=l=>hbOtherNeeds(l)-hbCityNeeds(l);
 const hbCallsN=l=>H.overdue?(H.overdue.calls||[]).filter(x=>x.lake===l).length:0;
 /** Everything waiting at a lake: renter replies, other mail, fix reports, calls and missed calls to return. The badges and the start screen use this. */
 const hbAction=l=>hbNeeds(l)+hbOtherNeeds(l)+hbFixNew(l)+hbCallsN(l)+hbMissedN(l)+hbTextN(l);
+/** 2.44.5: THE shared count, the inbox total decided in 2.14: renter replies, other mail that isn't an ad, new "I fixed it"
+    reports, open missed calls and texts (calls to make aren't in it; they show with the notices). Every badge uses it. */
+const hbTotal=l=>hbNeeds(l)+hbOtherNeeds(l)+hbFixNew(l)+hbMissedN(l)+hbTextN(l);
+/**
+ * 2.44.5 (Tyler, Dec 7): one count. The side menu's and the phone tab's Replies & Calls badges show hbTotal summed over
+ * both lakes (the same number as the lake buttons and the Dashboard), recounted from the app's own lists the moment they
+ * change: after every reply, outcome, snooze, Undo, failed save (the item goes back, and so does the count) and every
+ * refresh, so another device's work shows at the next refresh. It waits until both lakes' lists are in, so it never
+ * dips while they load.
+ */
+function badgeSync(){try{if(typeof H==='undefined'||!LAKES2.every(l=>H.lists&&H.lists[l]))return;HUB_N=LAKES2.reduce((a,l)=>a+hbTotal(l),0);setBadges(HUB_N)}catch(e){}}
 const hbFixAt=f=>{if(f.receivedAt)return +f.receivedAt;const t=new Date(String(f.received||'').replace(' ','T')).getTime();return isNaN(t)?0:t};   /* 2.44.2: 0 = can't be read (no age, sorted last) */
 /* Opening a stall from a conversation remembers the reply (even a half-written one) so "Back to the reply" returns to it. */
 let HB_RET=null;
