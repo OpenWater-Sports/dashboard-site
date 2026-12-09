@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"597f535d40c2",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"935cd51f3c84",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1019,6 +1019,9 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
       <p class="sethint">On for the lake’s own desk phone: Calls to make can dial from it. Leave it off on your personal phone.</p>
       <div class="set" id="s-stayrow">Stay signed in on this device<div class="seg mini two" id="s-stay"><button data-v="no">Off</button><button data-v="yes">On</button></div></div>
       <p class="sethint" id="s-stayhint">Only on a device nobody else uses.</p>
+      <div class="set" style="flex-wrap:wrap">Your Lake Draper inbox<input class="field" id="s-gmD" placeholder="Only if you open it through delegation" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1 1 220px"></div>
+      <div class="set" style="flex-wrap:wrap">Your Lake Hefner inbox<input class="field" id="s-gmH" placeholder="Only if you open it through delegation" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1 1 220px"></div>
+      <p class="sethint" id="s-gmhint">Open in Gmail opens the lake account. If you reach a lake’s inbox through delegation (from your own account), open it in Gmail, copy the address bar and paste it here once. Saved with your profile.</p>
     </div>
   </div></div>
 
@@ -1343,6 +1346,21 @@ const spdPhone=()=>/iPhone|iPad|Android/.test(navigator.userAgent||'');
 /** Tyler, Dec 9: what to call this device in the outbox lines: "phone" on a phone, "computer" on a computer, "device" on a tablet. */
 const devWord=()=>{const u=navigator.userAgent||'';return /iPhone|iPod|Android.*Mobile/i.test(u)?'phone':/iPad|Android/i.test(u)||(/Macintosh/i.test(u)&&navigator.maxTouchPoints>1)?'device':'computer'};
 const devwSet=()=>document.querySelectorAll('.devw').forEach(e=>{e.textContent=devWord()});devwSet();document.addEventListener('DOMContentLoaded',devwSet);
+/* 2.54 (Tyler, Dec 9): Open in Gmail. A lake's mail opens in that lake's inbox: the address this person pasted once under You and this device
+   (someone who reaches it through delegation; Gmail shows it at an address the app can't work out), otherwise the lake account picked by its
+   address. Only a link: it reads and changes nothing in the app. */
+const GM_ACCT={Draper:'lakedraper@openwatersports.org',Hefner:'lakehefner@openwatersports.org'};
+const gmOk=u=>/^https:\/\/mail\.google\.com\/mail\/[^#\s]*\/$/.test(String(u||''));
+function gmBase(lake){const p=String((lake==='Hefner'?SET.gmH:SET.gmD)||'');return gmOk(p)?p:'https:'+'/'+'/mail.google.com/mail/u/?authuser='+encodeURIComponent(GM_ACCT[lake]||GM_ACCT.Draper)}
+function gmLink(lake,th){return gmBase(lake)+'#all/'+encodeURIComponent(String(th||''))}
+/** A Gmail link the server made (a City draft): the same place, in this person's way into the lake's inbox. */
+function gmFix(lake,url){const u=String(url||''),i=u.indexOf('#');return i<0||!/^https:\/\/mail\.google\.com\//.test(u)?u:gmBase(lake)+u.slice(i)}
+function gmBtn(lake,th,label){return th?'<a class="gmbtn" href="'+esc(gmLink(lake,th))+'" target="_blank" rel="noopener noreferrer" data-gm="1">'+esc(label||'Open in Gmail')+' ↗</a>':''}
+/** The pasted address, made the inbox's own: up to the #, ending in /; '' when it isn't a Gmail address. */
+function gmClean(u){u=String(u||'').trim().split('#')[0].replace(/\?.*$/,'');if(u&&!u.endsWith('/'))u+='/';return gmOk(u)?u:''}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-gm]');if(!a)return;let seen=false;try{seen=!!localStorage.getItem('ow-gmhint')}catch(x){}
+  if(!seen){try{localStorage.setItem('ow-gmhint','1')}catch(x){}try{hbToast('Opens in the lake’s Gmail. Sign in there if asked.')}catch(x){}}});
+document.head.insertAdjacentHTML('beforeend','<style id="gmcss">.gmbtn{display:inline-flex;align-items:center;gap:4px;flex:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;color:var(--ink);background:var(--surface);text-decoration:none;white-space:nowrap;align-self:flex-start}.gmbtn:hover{background:var(--well)}</style>');
 function spdAdd(x){if(SPD.off)return;if(SPD.q.length<300)SPD.q.push(x);if(SPD.q.length>=40)spdSend()}
 function spdCall(fn,t0,v,ok,scr){if(fn==='appCallTimes')return;let kb=0;try{kb=v==null?0:Math.round(JSON.stringify(v).length/102.4)/10}catch(e){}spdAdd({f:fn,ms:Math.round(performance.now()-t0),kb,ok,scr,at:Date.now()})}
 function spdSend(){if(!SPD.q.length||typeof PASS==='undefined'||!PASS||!navigator.onLine)return;const items=SPD.q.splice(0,200),c=navigator.connection||{};
@@ -1440,7 +1458,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.53',APP_UPDATED='Dec 9, 2026';
+const APP_VERSION='2.54',APP_UPDATED='Dec 9, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1513,7 +1531,7 @@ function saveSet(){store.set('ow-settings',SET);applySet();setSync();try{lakeSwD
 /* 2.19: settings follow the person. Lake today, Walk order, New stalls start as, Photos and Appearance are saved with the
    profile; Calling back and Stay signed in with this device's record on the server. This phone keeps its own copy too, so
    the app works offline; a change it couldn't send yet is sent at the next sign-in (ow-setpend). Guests: this device only. */
-const SET_PERSON=['order','def','cam','theme'];   // 2.38 (P): the lake is this device's, not the person's
+const SET_PERSON=['order','def','cam','theme','gmD','gmH'];   // 2.54: the lake inboxes for Open in Gmail   // 2.38 (P): the lake is this device's, not the person's
 /* 2.38, once per device: the lake used to follow the person, so a phone at Lake Hefner hid Lake Draper on the office computer.
    Every device starts again on Both (a front desk on its own lake); from here on the switch only changes this device. */
 if(!store.get('ow-lake238',false)){store.set('ow-lake238',true);SET.lake=SET.fd==='Draper'||SET.fd==='Hefner'?SET.fd:'all';store.set('ow-settings',SET)}
