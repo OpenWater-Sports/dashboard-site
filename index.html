@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"f9b4c9189758",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"867297fb7def",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -200,6 +200,7 @@ button,input,textarea{font:inherit;color:inherit}
 #monthline .msub{font-size:13.5px;color:var(--muted);line-height:1.4}#monthline .msub.warn{color:var(--warn);font-weight:600}
 #monthline .msub a{color:var(--ink);font-weight:600}
 #monthline .bar.full i,.sec.full .bar i{background:var(--ok)}
+.lakecol{display:grid;gap:10px}
 .lakehead{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 2px -2px}
 .sections .sec{border-radius:14px;padding:12px 14px}
 .sections .sec .code{border-radius:10px}
@@ -668,7 +669,15 @@ body.onstart .top .brand-mark,body.onstart .toptitle{display:none}
 @keyframes loadslide{0%{left:-35%}100%{left:100%}}
 @media (prefers-reduced-motion:reduce){.loadbar.on::before{animation-duration:3s}}
 /* follow-ups */
-body.hubwide .wrap{max-width:1180px}
+body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap{max-width:1600px}.hb-app{grid-template-columns:420px minmax(0,1fr)!important}}   /* computer layouts (Dec 8): the conversation gets the room */
+@media (min-width:1000px){body.invhome .wrap{max-width:1600px}
+  #home:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center}#home>*{grid-column:1/-1}#home>.lakebar{grid-column:1;margin-bottom:12px}#home>.findbox{grid-column:2;margin-bottom:12px}
+  #sectionsbox:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(500px,560px);column-gap:24px;align-items:start}
+  #sectionsbox>*{grid-column:1/-1}#sectionsbox>.invmain{grid-column:1;grid-row:9}#sectionsbox>.invside{grid-column:2;grid-row:9}
+  #sectionsbox:has(#ntwalk:empty):has(#chkhome:empty)>.invside{display:none}#sectionsbox:has(#ntwalk:empty):has(#chkhome:empty)>.invmain{grid-column:1/-1}
+  .invside>div>:first-child{margin-top:0}.invmain>.h2:first-child{margin-top:0}
+  #sections{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));column-gap:20px;align-items:start}
+  .lakecol{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-content:start}.lakecol>.lakehead{grid-column:1/-1}}
 .hb-badge{font-family:"Barlow Condensed",sans-serif;font-size:15px;font-weight:700;background:var(--tag);color:var(--tag-ink);border-radius:3px;padding:0 7px;min-width:22px;text-align:center}
 .hb-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .hb-lakes{display:flex;gap:6px}
@@ -771,6 +780,7 @@ body.hubwide .wrap{max-width:1180px}
 .navi .nx,.navi .nc{flex:none;color:var(--muted);font-size:13.5px;font-weight:600}
 .navlbl{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:14px 12px 4px}
 .navgrp{display:flex;flex-direction:column;gap:2px}
+.navlist{display:contents}   /* 2.48.4: the computer menu's middle list (its own scroll on a short window); a phone's menu is as before */
 .pcard{display:flex;align-items:center;gap:6px;background:#fff;color:#173957;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 6px;margin:4px 2px 6px}
 .pcmain{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:8px;padding:4px;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .pcmain:hover{background:rgba(23,57,87,.06)}
@@ -800,6 +810,19 @@ body.hubwide .wrap{max-width:1180px}
   .navfoot{order:10;margin-top:0;padding:0 6px 0}
   #mepanel{align-items:stretch;justify-content:flex-end}
   #mepanel .sheetin{width:440px;max-width:440px;height:100%;max-height:none;border-radius:0;margin:0}
+  /* 2.48.4 (Tyler, Dec 8: "I don't want this left menu to scroll"): one Sign out and close (beside Sign out, under the name card), permits on one line, tighter;
+     on a short window the logo and the name card stay put and only the middle list scrolls, its scrollbar shown only on hover */
+  .navin{overflow:hidden;padding-top:8px;padding-bottom:8px}
+  .navbrand{padding:10px 12px 8px;margin:-8px -10px 4px}.nbmark .logo-mark{width:50px}.nbmark img[data-brand]{width:104px}
+  .navlist{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:1px;scrollbar-width:none}
+  .navlist:hover{scrollbar-width:thin}.navlist::-webkit-scrollbar{width:0}.navlist:hover::-webkit-scrollbar{width:6px}.navlist:hover::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+  .navmain,.navgrp{gap:1px}.navmain .navi{min-height:34px;padding-top:5px;padding-bottom:5px}.navgrp .navi{min-height:31px;padding-top:4px;padding-bottom:4px}
+  .navlbl{padding:8px 12px 1px}.pctx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #permitlink{align-items:center}#permitlink .nps,#permitlink .npl{display:none}
+  .pcclose{display:none!important}.pcard{margin:auto 2px 2px;padding:4px 6px}.pcav{width:32px;height:32px;font-size:13px}.pcgear{width:36px;height:36px}
+  .nfrow{flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:0 14px;padding:0 6px}
+  .nfrow .presence{flex:1 0 100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #closeapp{margin-top:0}.navfoot{gap:0}.navfoot .nfver{padding:0 6px}.navfoot .appver{margin:0}.navfoot .nflink{min-height:26px}
 }
 .mehead{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
 .mehead b{display:block;font-size:18px}.mehead small{color:var(--muted);font-size:14px}
@@ -894,6 +917,7 @@ body.hubwide .wrap{max-width:1180px}
     <div class="navbrand"><div class="nbmark"><img class="logo-mark" alt=""><img data-brand="word" alt="OpenWater Sports"></div><button class="navx navclose" id="navclose" type="button" aria-label="Close the menu">×</button></div>
     <!-- 2.18: the profile card: tap it for My profile; the gear (computer) opens Settings, Sign out (phone) signs out -->
     <div class="pcard" id="pcard"><button class="pcmain" id="pcmain" type="button" aria-label="My profile"><span class="pcav" id="pcav" aria-hidden="true"></span><span class="pctx"><b id="navname"></b><small id="navrole"></small></span></button><button class="pcgear" id="pcgear" type="button" aria-label="You and this device" title="You and this device"><span data-ico="gear"></span></button><button class="btn small pcout" id="pcout" type="button">Sign out</button></div><button class="linkbtn pcclose" id="pcclose" type="button">Sign out and close</button>
+    <div class="navlist">
     <div class="navmain">
       <button class="navi" id="todaybtn" data-scr="start" type="button"><span data-ico="home"></span><span class="nt">Dashboard</span></button>
       <button class="navi" id="beginbtn" data-scr="home walk" type="button"><span data-ico="grid"></span><span class="nt">Stall Inventory</span></button>
@@ -920,6 +944,7 @@ body.hubwide .wrap{max-width:1180px}
       <button class="navi" id="appsetbtn" type="button" hidden><span data-ico="gear"></span><span class="nt">Settings</span></button>
       <button class="navi" id="teambtn" data-scr="team" type="button" hidden><span data-ico="team"></span><span class="nt">Team and admin</span></button>
       <button class="navi" id="helpbtn" type="button"><span data-ico="help"></span><span class="nt">How it works</span></button>
+    </div>
     </div>
     <div class="navfoot">
       <div class="nfrow"><div class="presence" id="startwho" hidden></div><button class="signout" id="signout" type="button" hidden>Sign out</button><button class="signout" id="closeapp" type="button">Sign out and close</button></div>
@@ -1125,11 +1150,11 @@ body.hubwide .wrap{max-width:1180px}
       <div id="monthline"></div>
       <div id="sinline"></div>
       <div class="presence" id="homewho" hidden></div>
-      <div id="ntwalk"></div>
-      <div id="chkhome"></div>
+      <div class="invside"><div id="ntwalk"></div>
+      <div id="chkhome"></div></div>
       <input type="file" id="tresphoto" accept="image/*" capture="environment" hidden>
-      <div class="h2">Walk a section</div>
-      <div class="sections" id="sections"></div>
+      <div class="invmain"><div class="h2">Walk a section</div>
+      <div class="sections" id="sections"></div></div>
     </div>
     <p class="msg" id="homemsg"></p>
   </div>
@@ -1409,7 +1434,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.48',APP_UPDATED='Dec 8, 2026';
+const APP_VERSION='2.49',APP_UPDATED='Dec 8, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1517,7 +1542,7 @@ let MAILLAKE='all';
 /* ---------- screens ---------- */
 function show(id){if(typeof SPD!=='undefined'&&SPD.scr!==id){SPD.scr=id;spdWatch('screen:'+id,$('#'+id),id)}['start','who','signin','login','home','mail','walk','hub','sig','ck','team','past','lookup','needs','phones','camp'].forEach(s=>{const el=$('#'+s);if(el)el.hidden=s!==id});   // a missing screen (like the checklists, if their file isn't there) never stops the rest
   document.body.classList.toggle('sigwide',id==='sig');document.body.classList.toggle('teamwide',id==='team');$('#footer').hidden=id!=='walk';
-  document.body.classList.toggle('walking',id==='walk');{const lb=$('#loadbar');if(lb)lb.classList.toggle('on',id==='start'&&LOADN>0)}document.body.classList.toggle('onstart',id==='start');document.body.classList.toggle('onlogin',id==='login');navSync(id);document.body.classList.toggle('hubwide',id==='hub');
+  document.body.classList.toggle('walking',id==='walk');document.body.classList.toggle('invhome',id==='home');{const lb=$('#loadbar');if(lb)lb.classList.toggle('on',id==='start'&&LOADN>0)}document.body.classList.toggle('onstart',id==='start');document.body.classList.toggle('onlogin',id==='login');navSync(id);document.body.classList.toggle('hubwide',id==='hub');
   if(id!=='walk'&&id!=='hub'&&typeof HB_RET!=='undefined'&&HB_RET){HB_RET=null;const wr=$('#walkret');if(wr)wr.hidden=true}
   if(id!=='hub'&&typeof H!=='undefined'){clearTimeout(H.timer);H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null;H.tx=null}
   $('#backstart').hidden=!(id==='home'||id==='mail'||id==='hub'||id==='sig'||id==='ck'||id==='team'||id==='past'||id==='lookup'||id==='needs'||id==='phones'||id==='camp');document.body.classList.toggle('pastwide',id==='past'||id==='lookup');document.body.classList.toggle('toolwide',id==='needs'||id==='phones'||id==='camp');$('#apptitle').textContent=id==='camp'?'Camping':id==='needs'?'Report a problem':id==='phones'?'Phone book':id==='past'?'Past month':id==='lookup'?'Renter history':id==='team'?'Team and admin':id==='ck'?'Shift Checklists':id==='sig'?'Email Signature':id==='mail'?'Violation Notices':id==='hub'?'Replies & Calls':id==='home'||id==='walk'?'Stall Inventory':id==='start'?hiText():'Dashboard';window.scrollTo(0,0);setTimeout(()=>ping(true),50)}
