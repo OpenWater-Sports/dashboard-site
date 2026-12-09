@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"935cd51f3c84",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"8b4edec8470f",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1209,8 +1209,9 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
 
       <div id="permitbox" class="decal">
         <div class="dhead"><span class="slbl">Permit decal</span><span class="dneed" id="decalneed">Needed before you save</span></div>
+        <div class="renewline" id="renewline" hidden><span id="renewtxt"></span><button class="btn" id="renewbtn" type="button">Renewed, old sticker still on</button></div>
         <div class="dask" id="decalask">
-          <button class="btn" id="stillbtn" type="button"></button><button class="btn" id="newdatebtn" type="button">Enter date</button><button class="btn" id="nodecalbtn" type="button">No decal on boat</button><button class="btn" id="nonebtn" type="button">Can’t see it</button>
+          <button class="btn" id="stillbtn" type="button"></button><button class="btn" id="newdatebtn" type="button">Enter date</button><button class="btn" id="nodecalbtn" type="button">No decal on boat</button><button class="btn" id="nonebtn" type="button">Can’t see it</button><button class="btn" id="coveredbtn" type="button">Covered (tarp)</button>
         </div>
         <div class="dtype" id="decaltype" hidden>
           <input id="permitmon" type="month" aria-label="Permit expiration, month and year"><input id="permit" inputmode="numeric" placeholder="YY-MM, like 27-06" aria-label="Permit expiration, year and month" maxlength="5" autocomplete="off">
@@ -1458,7 +1459,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.54',APP_UPDATED='Dec 9, 2026';
+const APP_VERSION='2.55',APP_UPDATED='Dec 9, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
