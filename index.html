@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"867297fb7def",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"a129d2edfcab",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1245,6 +1245,7 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
         <div class="vrows" id="violrows"></div>
       </div>
 
+      <div class="vbox ctbox" id="ctbox" hidden></div>
       <div class="pbox">
         <div class="dhead"><span class="slbl">Photos and note</span><span class="muted" id="photoneed" style="font-size:13px"></span></div>
         <div class="prow">
@@ -1255,6 +1256,7 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
         <input type="file" id="cam" accept="image/*" capture="environment" hidden>
         <input type="file" id="lib" accept="image/*" hidden multiple>
       </div>
+      <div class="pbox snbox" id="snbox" hidden></div>
       <div id="secdone" hidden><p class="secdonetxt" id="secdonetxt" hidden></p><button class="btn" id="staybtn" type="button" hidden>Stay here</button><button class="btn primary" id="nextsecbtn" type="button"></button></div>
     </div>
 
@@ -1434,7 +1436,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.49',APP_UPDATED='Dec 8, 2026';
+const APP_VERSION='2.50',APP_UPDATED='Dec 8, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1617,6 +1619,8 @@ async function enqueue(job,data){
 }
 async function runJob(j){
   if(j.kind==='save')return call('saveStall',PASS,Object.assign({at:j.created||0},j.p));   // 2.33: with the time on this phone when Save was tapped (walk pace)
+  if(j.kind==='snote')return call('appStallNote',PASS,j.p);   // Release 3: a note on a stall
+  if(j.kind==='ctphoto'){const d=j.data||await obGetData(j.id)||'';return call('appCourtesyPhoto',PASS,Object.assign({data:d,job:j.id},j.p))}   // Release 3: a courtesy reminder's photo
   if(j.kind==='check')return call('appCheckSave',PASS,j.p);   // 2.21: a 2-day check; Release 2: Check in person
   if(j.kind==='tres')return call('appTresSave',PASS,j.p);     // 2.21: a boat on the trespass list
   if(j.kind==='needs'||j.kind==='appprob'){const d=j.data||await obGetData(j.id)||'';return call(j.kind==='needs'?'appNeedsAdd':'appProblemAdd',PASS,Object.assign({data:d,job:j.id},j.p))}   // 2.35: Needs fixing, App problem? (the photo is optional)
