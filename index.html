@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"fc7e04588c41",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"597f535d40c2",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -1200,6 +1200,7 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
       <div id="tresbox" hidden class="tbox">
         <div class="seg" id="tkind"><button data-k="Boat">Boat</button><button data-k="Trailer">Trailer</button><button data-k="Other property">Other</button></div>
         <input class="field" id="treg" placeholder="Registration # (or none)" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <input class="field" id="thull" placeholder="Hull ID (on the transom, if you can see it)" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <input class="field" id="tdesc" placeholder="Identifying features: color, make, cover, trailer…" autocomplete="off">
       </div>
 
@@ -1287,7 +1288,7 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
 
 <div id="splash" aria-hidden="true" hidden></div>
 <div class="sheet" id="owcopy" hidden><div class="sheetin">
-  <div class="sheethead"><b>What’s waiting on this phone</b><button class="btn small" id="owclose" type="button">Close</button></div>
+  <div class="sheethead"><b>What’s waiting on this <span class="devw">phone</span></b><button class="btn small" id="owclose" type="button">Close</button></div>
   <p class="muted" style="margin:0 0 8px;font-size:14px">Send this to Tyler as a backup. Nothing is removed from the phone, and it all keeps trying to send.</p>
   <textarea class="field" id="owtext" readonly rows="10" style="width:100%;box-sizing:border-box;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace"></textarea>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" id="owshare" type="button">Share…</button><button class="btn" id="owcopybtn" type="button">Copy</button></div>
@@ -1339,6 +1340,9 @@ function call0(fn,...args){const t0=performance.now(),scr=SPD.scr;return new Pro
  */
 var SPD={q:[],scr:'',n:0,off:false};   /* var, so show() can check it at any time */
 const spdPhone=()=>/iPhone|iPad|Android/.test(navigator.userAgent||'');
+/** Tyler, Dec 9: what to call this device in the outbox lines: "phone" on a phone, "computer" on a computer, "device" on a tablet. */
+const devWord=()=>{const u=navigator.userAgent||'';return /iPhone|iPod|Android.*Mobile/i.test(u)?'phone':/iPad|Android/i.test(u)||(/Macintosh/i.test(u)&&navigator.maxTouchPoints>1)?'device':'computer'};
+const devwSet=()=>document.querySelectorAll('.devw').forEach(e=>{e.textContent=devWord()});devwSet();document.addEventListener('DOMContentLoaded',devwSet);
 function spdAdd(x){if(SPD.off)return;if(SPD.q.length<300)SPD.q.push(x);if(SPD.q.length>=40)spdSend()}
 function spdCall(fn,t0,v,ok,scr){if(fn==='appCallTimes')return;let kb=0;try{kb=v==null?0:Math.round(JSON.stringify(v).length/102.4)/10}catch(e){}spdAdd({f:fn,ms:Math.round(performance.now()-t0),kb,ok,scr,at:Date.now()})}
 function spdSend(){if(!SPD.q.length||typeof PASS==='undefined'||!PASS||!navigator.onLine)return;const items=SPD.q.splice(0,200),c=navigator.connection||{};
@@ -1436,7 +1440,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.52',APP_UPDATED='Dec 9, 2026';
+const APP_VERSION='2.53',APP_UPDATED='Dec 9, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1625,7 +1629,7 @@ async function runJob(j){
   if(j.kind==='tres')return call('appTresSave',PASS,j.p);     // 2.21: a boat on the trespass list
   if(j.kind==='needs'||j.kind==='appprob'){const d=j.data||await obGetData(j.id)||'';return call(j.kind==='needs'?'appNeedsAdd':'appProblemAdd',PASS,Object.assign({data:d,job:j.id},j.p))}   // 2.35: Needs fixing, App problem? (the photo is optional)
   const data=j.data||await obGetData(j.id);
-  if(!data)throw new Error('the photo is no longer on this phone, so take it again');
+  if(!data)throw new Error('the photo is no longer on this '+devWord()+', so take it again');
   // job: this upload's id. If the photo reached Drive but the answer got lost (signal dropped), the retry sends the same id and
   // the server answers with the photo it already has instead of saving it twice.
   if(j.kind==='ckphoto')return call('appCkPhoto',PASS,SET.name,Object.assign({data,job:j.id},j.p));   // a shift checklist proof photo
@@ -1684,9 +1688,9 @@ function updSaving(){
   const old=navigator.onLine!==false?queue.filter(j=>j.state!=='failed'&&j.created&&Date.now()-j.created>600000).length:0;   // 2.20
   s.classList.toggle('err',fails.length>0||old>0||(bad&&syncFails>=3));
   owWaitBtns();if(typeof obReport==='function')obReport();   // 2.22: tells the office how many wait here (CkApp)
-  s.textContent=fails.length?`${fails.length} item${fails.length>1?'s':''} couldn’t save and ${fails.length>1?'are':'is'} kept on this phone (${fails[0].label}: ${fails[0].error}). Everything else keeps sending. Tap here to try ${fails.length>1?'them':'it'} again.`
-    :old?`${old} saved on this phone for over 10 minutes and not at the office yet. Don’t clear anything or reinstall the app: tell a manager.`
-    :waiting?`Saved on this phone, waiting to upload (${waiting})${stalled?'. They send by themselves when there’s signal.':''}`
+  s.textContent=fails.length?`${fails.length} item${fails.length>1?'s':''} couldn’t save and ${fails.length>1?'are':'is'} kept on this ${devWord()} (${fails[0].label}: ${fails[0].error}). Everything else keeps sending. Tap here to try ${fails.length>1?'them':'it'} again.`
+    :old?`${old} saved on this ${devWord()} for over 10 minutes and not at the office yet. Don’t clear anything or reinstall the app: tell a manager.`
+    :waiting?`Saved on this ${devWord()}, waiting to upload (${waiting})${stalled?'. They send by themselves when there’s signal.':''}`
     :syncing?'All saved. Copying into the report…'
     :bad&&syncFails>=3?'Saved, but not in the report. See the sections screen.'
     :bad?'Saved. The report copy will try again shortly.'
@@ -1713,11 +1717,11 @@ function owWaitingText(){
     const head=(i+1)+'. '+(j.kind==='save'?'Save':j.kind==='needs'?'Problem report':j.kind==='appprob'?'App problem':j.kind==='check'?'Check in person':j.kind==='tres'?'Trespass list':j.kind==='ckphoto'?'Checklist photo':'Photo')+' '+(j.label||p.code||((p.lake||'')+' '+(p.type||'')+' '+(p.stall||'')))+' · '+t(j.created)+' · '+st+(j.tries?' ('+j.tries+' tries)':'')+(j.error?' · '+j.error:'');
     L.push(head);
     if(j.kind!=='photo'&&j.kind!=='ckphoto')L.push(JSON.stringify(p));
-    else L.push('(the photo itself stays on this phone)');
+    else L.push('(the photo itself stays on this '+devWord()+')');
   });
   return L.join('\n');
 }
-function owWaitBtns(){const n=queue.length;['#owwait1','#owwait2','#owwait3','#owwait4'].forEach(s=>{const b=$(s);if(b){b.hidden=!n;b.textContent='Copy what’s waiting on this phone ('+n+')'}})}
+function owWaitBtns(){const n=queue.length;['#owwait1','#owwait2','#owwait3','#owwait4'].forEach(s=>{const b=$(s);if(b){b.hidden=!n;b.textContent='Copy what’s waiting on this '+devWord()+' ('+n+')'}})}
 function owCopyOpen(){const s=$('#owcopy');$('#owtext').value=owWaitingText();$('#owmsg').textContent='';$('#owshare').hidden=!navigator.share;s.hidden=false}
 document.addEventListener('click',e=>{
   if(e.target.closest('.owwait')){owCopyOpen();return}
@@ -1734,7 +1738,7 @@ document.addEventListener('click',e=>{
 async function resetDevice(){
   if(PASS&&queue.length){pump();for(let i=0;i<40&&queue.some(j=>j.state!=='failed');i++)await new Promise(r=>setTimeout(r,500))}
   const n=queue.length;
-  if(!confirm('Reset this device?\n\n'+(n?n+(n===1?' item is':' items are')+' still waiting on this phone. They are kept: a reset never removes them, and they send once you’re signed in. Tap “Copy what’s waiting” first if you want a copy.\n\n':'')+'This clears the device’s sign-in, its settings and the saved Dashboard, then reloads. You’ll enter the team passcode again.'))return;
+  if(!confirm('Reset this device?\n\n'+(n?n+(n===1?' item is':' items are')+' still waiting on this '+devWord()+'. They are kept: a reset never removes them, and they send once you’re signed in. Tap “Copy what’s waiting” first if you want a copy.\n\n':'')+'This clears the device’s sign-in, its settings and the saved Dashboard, then reloads. You’ll enter the team passcode again.'))return;
   try{Object.keys(localStorage).filter(k=>/^ow-/.test(k)&&k!=='ow-saves').forEach(k=>localStorage.removeItem(k))}catch(e){}
   try{sessionStorage.clear()}catch(e){}
   owReload();
