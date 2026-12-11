@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"8b4edec8470f",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"06e24c06c6df",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -289,6 +289,18 @@ body.walking .wrap{padding-top:8px}
 .sheet{position:fixed;inset:0;background:rgba(8,18,28,.55);z-index:20;display:flex;align-items:flex-end}
 .sheetin{background:var(--surface);width:100%;max-width:640px;margin:0 auto;border-radius:8px 8px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
 .sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+/* 2.56: renter notes */
+.rnline{display:block;width:100%;text-align:left;background:var(--well);border:1px dashed var(--teal);border-radius:4px;padding:7px 10px;margin-top:8px;color:var(--ink);font:inherit;font-size:14.5px;line-height:1.35;cursor:pointer}
+.rnline.none{border-color:var(--line);color:var(--muted);font-size:13.5px}
+.rnline.chk{border-style:solid;border-color:var(--tag)}
+#rnsheet .sheetin{max-height:88vh;overflow:auto}
+.rnnote{border-top:1px solid var(--line);padding:9px 0;position:relative}.rnnote p{margin:0 0 2px;white-space:pre-wrap}.rnnote small{color:var(--muted)}
+.rnchk{font-size:13.5px;background:var(--well);border-left:3px solid var(--tag);padding:6px 8px;margin-top:6px}
+.rnown{display:flex;gap:14px;margin-top:4px}.rnown button{background:none;border:0;padding:6px 0;color:var(--teal);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline}
+.rnlbl{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:10px 0 4px}
+#rntext{width:100%;min-height:76px}
+.rnacts{display:flex;gap:8px;margin-top:8px}
+#rnstat{min-height:1.3em;font-size:14px;margin:8px 0 0}#rnstat.bad{color:var(--warn);font-weight:600}
 .sheet ol{margin:0;padding-left:24px;line-height:1.9;font-size:16px}
 .sheet li::marker{font-family:"Barlow Condensed",sans-serif;font-weight:700;color:var(--tag)}
 
@@ -1459,7 +1471,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.55',APP_UPDATED='Dec 9, 2026';
+const APP_VERSION='2.56',APP_UPDATED='Dec 11, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1918,6 +1930,7 @@ function navSync(id){
   if(id!=='ck')document.body.classList.remove('ckdeep');
   tabs.hidden=!on||!/^(start|home|mail|hub|ck)$/.test(id);   // not during a stall walk, where the bottom of the screen is Save and next
   document.querySelectorAll('[data-scr]').forEach(b=>b.classList.toggle('cur',b.dataset.scr.split(' ').includes(id)));
+  {const st=id==='team'&&typeof TM!=='undefined'&&TM.mode==='settings',a=$('#appsetbtn');if(a)a.classList.toggle('cur',st);if(st)$('#teambtn').classList.remove('cur')}   // 2.55.4: Settings and Team and admin share one screen, so Settings is lit only while that screen is open in its Settings mode (it used to stay lit after leaving)
 }
 $('#menubtn').addEventListener('click',()=>$('#nav').classList.add('open'));
 $('#nav').addEventListener('click',e=>{if(e.target.id==='nav'||e.target.closest('.navi,#navclose,#signout,#pcmain,#pcgear,#pcout'))$('#nav').classList.remove('open')});
@@ -2601,6 +2614,53 @@ async function adminOpen(mode){
 }
 const H={fwdTo:[],held:{},recent:{},failed:[],pre:{},errs:{},loadAt:{},updOpen:false,lake:'Draper',show:'todo',mail:'all',sort:'oldest',viol:'',lists:{},codes:{},open:null,openId:'',tpl:null,cc:[],after:'waiting',newDl:'',edited:false,overdue:null,timer:null,sending:false,stall:null,loadingThread:false,fix:null,fixr:null,fixAt:0,fixPics:{}};
 const fmtD=iso=>iso?new Date(iso+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):'';
+/* ----- 2.56 (Tyler, Dec 11): renter notes, shared by Replies & Calls, Stall Inventory and the lookup. Notes about a renter that last
+   across months; staff only, never in an email or the City report. One short line ("1 note: OK to look under the cover"); tapping it
+   opens the sheet with all of them, Add a note, and Edit / Remove for the person who wrote one (or a manager). ----- */
+const RN={ctxs:{},ctx:null,edit:''};
+const rnShort=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1).trim()+'…':s};
+/** Registers what a line is about ({lake, keys, renters, email, notes, done(notes), noAdd}) and returns its attribute. */
+function rnCtx(id,o){RN.ctxs[id]=o;return 'data-rn="'+esc(id)+'"'}
+function rnLine(notes,attr){
+  const L=notes||[],sure=L.filter(n=>n.match==='sure'),chk=L.length-sure.length;
+  const t=!L.length?'Renter notes: none':(L.length===1?'1 note: ':L.length+' notes: ')+rnShort((sure[0]||L[0]).text,70)+(chk?(chk===L.length?' · check it’s the same renter':' · '+chk+' to check'):'');
+  return '<button type="button" class="rnline'+(L.length?'':' none')+(chk?' chk':'')+'" '+attr+'>'+esc(t)+'</button>';
+}
+const rnDay=ms=>{const d=new Date(ms),y=d.getFullYear()!==new Date().getFullYear();return d.toLocaleDateString('en-US',Object.assign({month:'short',day:'numeric'},y?{year:'numeric'}:{}))};
+function rnOpen(id,prefill){
+  const c=RN.ctxs[id];if(!c)return;RN.ctx=c;RN.edit='';
+  if(!$('#rnsheet'))document.body.insertAdjacentHTML('beforeend','<div id="rnsheet" class="sheet" hidden><div class="sheetin"><div class="sheethead"><b>Renter notes</b><button class="btn small" type="button" data-rnx="close">Close</button></div><p class="muted" id="rnsub"></p><div id="rnlist"></div><div id="rnadd"><div id="rnwho"></div><label class="rnlbl" for="rntext" id="rnlbl">Add a note</label><textarea class="field" id="rntext" maxlength="300" rows="3" placeholder="Like “OK to look under the cover”"></textarea><div class="rnacts"><button class="btn primary" type="button" data-rnx="save">Save note</button><button class="btn quiet" type="button" data-rnx="cancel" hidden>Cancel</button></div></div><p id="rnstat"></p></div></div>');
+  $('#rntext').value=prefill?rnShort(prefill,300):'';$('#rnstat').textContent='';rnDraw();$('#rnsheet').hidden=false;
+  if(prefill){const x=$('#rntext');x.focus();x.setSelectionRange(0,x.value.length)}
+}
+function rnDraw(){
+  const c=RN.ctx;if(!c)return;const L=c.notes||[],names=[...new Set((c.renters||[]).filter(Boolean))];
+  $('#rnsub').textContent=(names.length?'About '+names.join(' / ')+'. ':'')+'Staff only: never in an email or the City report.';
+  $('#rnlist').innerHTML=L.length?L.map(n=>'<div class="rnnote'+(n.match==='sure'?'':' chk')+'"><p>'+esc(n.text)+'</p><small>'+esc(n.by||'Someone')+' · '+esc(rnDay(n.at))+(n.ed?' · edited'+(n.edBy&&n.edBy!==n.by?' by '+esc(n.edBy):''):'')+'</small>'
+    +(n.match==='sure'?'':'<div class="rnchk">Same name, different email and phone: check it’s the same renter'+(n.forName?' (written about '+esc(n.forName)+')':'')+'. <button class="btn small" type="button" data-rnx="link" data-id="'+esc(n.id)+'" data-key="'+esc(n.key||'')+'">Same renter</button></div>')
+    +(n.can?'<span class="rnown"><button type="button" data-rnx="edit" data-id="'+esc(n.id)+'">Edit</button><button type="button" data-rnx="del" data-id="'+esc(n.id)+'">Remove</button></span>':'')+'</div>').join(''):'<p class="muted">No notes yet.</p>';
+  $('#rnwho').innerHTML=!RN.edit&&names.length>1?'<label class="rnlbl" for="rnwhosel">About</label><select class="field" id="rnwhosel">'+names.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>':'';
+  $('#rnadd').hidden=!!c.noAdd&&!RN.edit;$('#rnlbl').textContent=RN.edit?'Change the note':'Add a note';
+  document.querySelector('[data-rnx="cancel"]').hidden=!RN.edit;
+}
+async function rnDo(k,b){
+  const c=RN.ctx;if(!c)return;const S=(m,bad)=>{const e=$('#rnstat');e.textContent=m;e.className=bad?'bad':''};
+  if(k==='close'){$('#rnsheet').hidden=true;return}
+  if(k==='cancel'){RN.edit='';$('#rntext').value='';rnDraw();return}
+  if(k==='edit'){const n=(c.notes||[]).find(x=>x.id===b.dataset.id);if(!n)return;RN.edit=n.id;$('#rntext').value=n.text;rnDraw();$('#rntext').focus();return}
+  let r=null;b.disabled=true;
+  try{
+    if(k==='save'){const text=$('#rntext').value.trim();if(!text){S('Write the note first.',true);return}S('Saving…');
+      r=await call('appRenterNoteSave',PASS,RN.edit?{id:RN.edit,text,lake:c.lake,keys:c.keys}:{lake:c.lake,keys:c.keys,text,renter:($('#rnwhosel')||{}).value||'',email:c.email||''});
+      $('#rntext').value='';S(RN.edit?'Changed.':'Saved. It shows on '+(c.keys.length>1?'their stalls':'the stall')+' and in their replies from now on.');RN.edit=''}
+    else if(k==='del'){if(!confirm('Remove this note? It goes away for everyone.'))return;S('Removing…');r=await call('appRenterNoteDel',PASS,b.dataset.id,c.lake,c.keys);S('Removed.')}
+    else if(k==='link'){S('Linking…');r=await call('appRenterNoteLink',PASS,b.dataset.id,c.lake,b.dataset.key||c.keys[0]);S('Linked: it’s the same renter.')}
+    if(r){c.notes=r.notes||[];if(c.done)c.done(c.notes);rnDraw()}
+  }catch(e){S((k==='save'?'Didn’t save: ':'Didn’t work: ')+err(e),true)}finally{b.disabled=false}
+}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rn],[data-rnx]');if(!t)return;
+  if(t.dataset.rnx){rnDo(t.dataset.rnx,t);return}e.preventDefault();rnOpen(t.dataset.rn)});
+
 const fmtS=iso=>iso?new Date(iso+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
 const hbAgo=ms=>{const h=(Date.now()-ms)/36e5;return h<1?Math.max(1,Math.round(h*60))+'m':h<24?Math.round(h)+'h':Math.floor(h/24)+'d'};
 /** Anything waiting on us for 24 hours or more gets a red “Over a day” tag. */
