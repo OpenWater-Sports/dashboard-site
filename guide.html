@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<script>
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",guideImgs:true};
+</script>
+<script>
+/* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
+   address (app.openwatersports.org) instead of from Google. tools/build-site.js puts this at the top of the page and
+   fills in window.OW_SITE = {api, build, check}.
+
+   Why: Google's own page breaks in a browser signed into several Google accounts ("Sorry, unable to open the file").
+   Here every call goes straight to the Draper web app as a plain web request that carries no Google sign-in
+   (credentials: 'omit'), so Google never has an account to switch to. The Apps Script side (appApi_ in InventoryApp)
+   runs the same functions google.script.run would, and each one still checks the passcode itself.
+
+   The page itself (Interface.html, Guide.html) doesn't change: it keeps calling google.script.run, and this answers. */
+(function () {
+  'use strict';
+  var S = window.OW_SITE || {};
+
+  /** Network trouble reads like Google's own ("NetworkError: Connection failure..."), so the page's isNetErr() spots it
+   *  and the outbox keeps the item for later instead of showing it as a real error. */
+  function netErr(why) { var e = new Error('NetworkError: Connection failure (' + (why || 'no answer') + ')'); e.owNet = true; return e; }
+  /** 2.19.1: the internet works but Google answered with an error (or not at all). Still reads as "no signal" to the page, and
+   *  owServer lets the outbox count these: after 3 in a row it sets the item aside and sends the rest. */
+  function srvErr(why) { var e = netErr(why); e.owServer = true; return e; }
+  function realErr(msg) { var e = new Error(msg); e.name = 'ScriptError'; return e; }
+
+  // Google stops any call after 6 minutes, so past 7 nothing is still running there. Without this, a request that hangs
+  // (a phone going in and out of signal) would hold up every upload behind it until the app was reopened.
+  var TIMEOUT = 7 * 60000;
+
+  /** Google answered with a web page instead of data: its own error page (busy, too slow, down). */
+  function pageErr(t) {
+    var words = String(t || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+    if (/maximum execution time/i.test(words)) return realErr('Google stopped this because it took too long. Try again.');
+    return srvErr('the server is unavailable right now' + (words ? '; Google said: ' + words : ''));
+  }
+
+  /** Runs one server function. quiet = nobody waits for the answer (like the "I'm leaving" ping on close). */
+  function post(fn, args, quiet) {
+    var body = JSON.stringify({ fn: fn, args: args });
+    var opts = { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', redirect: 'follow' };
+    if (quiet && body.length < 60000) opts.keepalive = true;   // still goes out while the page closes
+    var ac = window.AbortController ? new AbortController() : null, late = false;
+    var timer = ac ? setTimeout(function () { late = true; ac.abort(); }, S.timeout || TIMEOUT) : null;
+    if (ac) opts.signal = ac.signal;
+    return fetch(S.api, opts).then(function (res) {
+      if (!res.ok) throw srvErr('the server answered ' + res.status);
+      return res.text();
+    }).then(function (t) {
+      clearTimeout(timer);
+      var j;
+      try { j = JSON.parse(t); } catch (x) { throw pageErr(t); }
+      if (!j || !j.ok) throw realErr((j && j.error) || 'Something went wrong.');
+      return j.r;
+    }, function (e) {
+      // The request never got there, was cut off partway through the answer, or timed out: all "no signal" to the page.
+      clearTimeout(timer);
+      throw e && e.owNet ? e : late ? srvErr('Google didn’t answer within 7 minutes') : netErr((e && e.message) || String(e));
+    });
+  }
+
+  /** google.script.run: withSuccessHandler / withFailureHandler / withUserObject, then any server function by name. */
+  function runner(ok, no, uo) {
+    return new Proxy({}, {
+      get: function (_, k) {
+        if (k === 'withSuccessHandler') return function (f) { return runner(f, no, uo); };
+        if (k === 'withFailureHandler') return function (f) { return runner(ok, f, uo); };
+        if (k === 'withUserObject') return function (o) { return runner(ok, no, o); };
+        if (typeof k !== 'string' || k === 'then' || k === 'toJSON') return undefined;
+        return function () {
+          var args = Array.prototype.slice.call(arguments);
+          post(k, args, !ok && !no).then(function (r) { if (ok) ok(r, uo); }, function (e) {
+            if (no) no(e, uo); else if (window.console) console.error(k + ': ' + e.message);
+          });
+        };
+      }
+    });
+  }
+
+  /** google.script.history: on Google it changes Google's address bar; here it's this page's own. */
+  function where(params, hash) {
+    var q = params && Object.keys(params).length ? '?' + new URLSearchParams(params).toString() : '';
+    return location.pathname + q + (hash ? '#' + hash : '');
+  }
+  var hist = {
+    replace: function (state, params, hash) { try { history.replaceState(state, '', where(params, hash)); } catch (e) { /* ignore */ } },
+    push: function (state, params, hash) { try { history.pushState(state, '', where(params, hash)); } catch (e) { /* ignore */ } },
+    setChangeHandler: function () { /* not used by the app */ }
+  };
+
+  window.google = window.google || {};
+  window.google.script = { run: runner(null, null, undefined), history: hist };
+
+  /* ---------- a newer version of the page ---------- */
+  // GitHub Pages lets browsers keep a page for up to 10 minutes, and a home-screen app can stay open for days. So when
+  // the app comes back to the screen (and every 10 minutes), it checks version.json; if the site has been updated since
+  // this page loaded, a bar offers to reload. Nothing is lost by reloading: unsent items stay in the phone's outbox.
+  if (!S.check || !S.build) return;
+  var checking = false;
+  function check() {
+    if (checking || document.hidden) return;
+    checking = true;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+      checking = false;
+      if (v && v.build && v.build !== S.build) offer(v.app);
+    }, function () { checking = false; });
+  }
+  function offer(app) {
+    if (document.getElementById('ow-update') || !document.body) return;
+    var d = document.createElement('div');
+    d.id = 'ow-update'; d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:12px;' +
+      'justify-content:space-between;max-width:560px;margin:0 auto;padding:10px 12px 10px 16px;border-radius:8px;background:#173957;color:#F6F8F9;' +
+      'font:15px/1.3 Barlow,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.3)';
+    var t = document.createElement('span');
+    t.textContent = 'A new version of the app is ready' + (app ? ' (' + app + ')' : '') + '.';
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Reload';
+    b.style.cssText = 'flex:none;min-height:40px;padding:6px 16px;border:0;border-radius:6px;background:#E4870E;color:#1C1206;font:600 15px Barlow,system-ui,sans-serif;cursor:pointer';
+    b.onclick = function () { reloadWhenQuiet(b, 0); };
+    d.appendChild(t); d.appendChild(b); document.body.appendChild(d);
+  }
+  /** Waits for an upload that's halfway through (so it isn't sent twice), then reloads. Gives up waiting after a minute. */
+  function reloadWhenQuiet(b, n) {
+    var busyNow = false;
+    try { busyNow = typeof busy !== 'undefined' && !!busy; } catch (e) { busyNow = false; }   // the page's outbox flag
+    if (busyNow && n < 30) { b.textContent = 'Finishing an upload…'; b.disabled = true; setTimeout(function () { reloadWhenQuiet(b, n + 1); }, 2000); return; }
+    location.reload();
+  }
+  document.addEventListener('visibilitychange', check);
+  setInterval(check, 10 * 60000);
+})();
+
+</script>
+
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the app works · OpenWater Sports Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#E6EBEF;--surface:#F6F8F9;--ink:#173957;--teal:#3D7E8F;--muted:#5D6D7D;--line:#C2CCD4;--tag:#E4870E;--ok:#2F7D5B;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#0C1620;--surface:#111E2A;--ink:#E1E8EE;--teal:#5EA6B9;--muted:#8B9BAA;--line:#24364A;--tag:#F09A3E;--ok:#5FBF92;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Barlow",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.45}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:27px;margin:0 0 12px;padding-top:10px;border-top:3px solid var(--teal)}
+.g-kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);font-weight:600}
+.g-lede{color:var(--muted);margin:8px 0 14px}
+.g-toc{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:8px;position:sticky;top:0;background:var(--paper);padding:8px 0;z-index:2;border-bottom:1px solid var(--line)}
+.g-toc::-webkit-scrollbar{display:none}
+.g-toc a{white-space:nowrap;flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+.g-toc a:active,.g-toc a:hover{border-color:var(--teal);color:var(--teal)}
+section{margin-top:30px;scroll-margin-top:60px}
+.g-fig{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:18px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;margin:14px 0}
+.g-fig img{width:100%;height:auto;border-radius:6px;border:1px solid var(--line);display:block;cursor:zoom-in;background:#fff}
+.g-fig ol{margin:0;padding:0;list-style:none;counter-reset:n}
+.g-fig ol>li{counter-increment:n;position:relative;padding-left:36px;margin:0 0 10px}
+.g-fig ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--tag);color:#1C1206;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.g-fig ol ul{padding-left:18px;margin:4px 0 0}
+.g-note{grid-column:1/-1;margin:0;font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.g-tip{background:var(--surface);border-left:4px solid var(--ok);padding:10px 14px;border-radius:4px;margin:14px 0}
+.g-list li{margin-bottom:8px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:6px;margin:8px 0;padding:0 14px}
+summary{cursor:pointer;font-weight:600;padding:12px 0}
+details p{margin:0 0 12px}
+.g-faq{background:var(--surface);border:2px solid var(--tag);border-radius:10px;padding:14px;margin-top:18px}
+.g-faqhead{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.g-faq h2{border:0;padding:0;margin:0}
+.g-search{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);margin:10px 0 4px}
+.g-faq details{background:var(--paper)}
+.g-note2{color:var(--muted);font-size:14px}
+.g-btn{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.g-btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.g-btn.quiet{background:transparent}
+.g-btn:disabled{opacity:.45;cursor:default}
+.g-allrow{display:flex;align-items:center;justify-content:space-between;margin:26px 0 4px}
+.g-allrow span{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:22px}
+details.g-sec{padding:0;margin:10px 0;border-radius:8px;scroll-margin-top:60px}
+details.g-sec>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+details.g-sec>summary::-webkit-details-marker{display:none}
+details.g-sec>summary h2{border:0;padding:0;margin:0;font-size:24px}
+details.g-sec>summary::after{content:"+";font-size:26px;font-weight:600;color:var(--teal);line-height:1}
+details.g-sec[open]>summary::after{content:"−"}
+details.g-sec[open]>summary{border-bottom:1px solid var(--line)}
+.g-secbody{padding:2px 14px 12px}
+.g-ed{border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;background:var(--paper)}
+.g-ed input,.g-ed textarea{width:100%;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);margin:4px 0}
+.g-ed textarea{min-height:80px;resize:vertical}
+.g-edrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.g-msg{color:#CF4F26;font-weight:600;min-height:1.2em}
+.g-foot{text-align:center;color:var(--muted);margin-top:34px}
+.g-zoom{position:fixed;inset:0;background:rgba(5,12,18,.92);display:flex;align-items:center;justify-content:center;padding:14px;z-index:9;cursor:zoom-out}
+.g-zoom img{max-width:100%;max-height:100%;border-radius:6px}
+@media (max-width:620px){.g-fig{grid-template-columns:1fr}.g-fig img{max-width:340px;margin:0 auto}}
+.g-fig img[data-img]:not([src]){min-height:220px;background:#E6EBEF;border-radius:6px}
+</style></head>
+<body><main>
+<header class="g-head">
+  <div class="g-kicker">OpenWater Sports Dashboard</div>
+  <h1>How the app works</h1>
+  <p class="g-lede">Start with the common questions, or open a topic below for a walk-through with pictures. The pictures use made-up names and numbers.</p>
+</header>
+  <nav class="g-toc" aria-label="Topics">
+    <a href="#faq">Questions</a><a href="#start">Getting started</a><a href="#home">The Dashboard and the menu</a><a href="#checklists">Opening &amp; closing</a><a href="#inventory">Stall inventory</a><a href="#notices">Violation notices</a><a href="#replies">Replies &amp; calls</a><a href="#managers">For managers</a>
+  </nav>
+
+<section id="faq" class="g-faq">
+  <div class="g-faqhead"><h2>Common questions</h2><button type="button" class="g-btn quiet" id="faqedit" hidden>Edit questions</button></div>
+  <input class="g-search" id="faqq" type="search" placeholder="Search the questions (like signal, photo, locked)" aria-label="Search the questions">
+  <div id="faqlist"></div>
+  <p class="g-note2" id="faqnone" hidden>No question matches that. Try another word, look through the topics below, or ask a manager.</p>
+  <div id="faqed" hidden></div>
+</section>
+<div class="g-allrow"><span>Topics</span><button type="button" class="g-btn quiet" id="openall">Open all</button></div>
+
+<details class="g-sec" id="start"><summary><h2>Getting started</h2></summary><div class="g-secbody">
+  <p>Everyone signs in as themselves: pick your name, then enter your own PIN.</p>
+  <div class="g-fig"><img data-img="signin" alt="Who's working? with names">
+    <ol>
+      <li><b>Who's working?</b> shows a circle with your initials and your name for each person who signed in on this phone or computer in the last two weeks. Pick yours. A device that only you have signed in on lately opens on <b>Hi</b> and your name (on a computer the PIN pad is ready: just type your PIN); <b>Not you? Pick another name</b> is underneath. A front desk always shows everyone's names and never picks one for you. Everything you do is recorded under your name, and it signs any email you send.</li>
+      <li>Not there? Tap <b>Someone else</b> and start typing your name. After two letters your name shows; tap it.</li>
+      <li>New to the team? Tap <b>Someone else</b>, then <b>I'm new here</b>: type your first and last name, tap Continue, then <b>Ask to be added</b>. The admin gets an email. Until you're added you can use the app as a guest, with the team passcode each time.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="login" alt="Entering your PIN">
+    <ol>
+      <li>Enter your own PIN on the round keys (on a computer you can also type it). The dots fill in as you type. If you mistype, use ⌫.</li>
+      <li>On your own phone the app opens on <b>Hi</b> and your name. <b>Not you? Pick another name</b> goes back to the names.</li>
+    </ol></div>
+  <p class="g-tip"><b>Which device is a front desk?</b> Only one a manager set as one, on that device: tap your name card (or the gear on it) for <b>You and this device</b> → <b>This device is the front desk</b> (Lake Draper or Lake Hefner). Everyone else&rsquo;s phone shows the people who signed in on it lately.</p>
+  <p class="g-tip"><b>Face ID:</b> on your own phone, after you sign in with your PIN, the app may offer <b>Use Face ID next time?</b> (on your own computer it's called <b>Windows Hello</b> or <b>Touch ID</b>). Then <b>Unlock with Face ID</b> opens the app without typing your PIN; <b>Use my PIN instead</b> always works, and if it's cancelled or doesn't work the PIN pad shows on the same screen. It's never offered on a shared phone or a front-desk computer. It stops when your PIN is reset, and you can turn it off in <b>My profile</b>.</p>
+  <p class="g-tip"><b>Staying signed in (Face ID, Windows Hello or Touch ID on, and only you on the device):</b> the app opens straight to the Dashboard for the rest of the day. It asks again after 12 hours without being used (the admin can make that shorter), and always before sending notices or follow-ups and before <b>Team and admin</b>: <b>Confirm it's you</b> starts Face ID, or use your PIN on the same sheet. A device someone else also signs in on, a front desk, or the front-desk phone asks every time. <b>Sign out</b> or <b>Forget me on this device</b> ends it.</p>
+  <p class="g-tip"><b>Someone else's phone?</b> In <b>You and this device</b> (tap your name card), <b>Forget me on this device</b> takes your name off that phone's sign-in screen, turns off Face ID there and signs you out.</p>
+  <p class="g-tip"><b>Your first time:</b> you choose your own PIN and type it twice. It can't be all one digit or a run like 1234. If the app says a manager has to allow it first, ask a manager to open <b>Team and admin</b> in the menu and tap <b>Allow</b> by your name.</p>
+  <p class="g-tip"><b>Forgot your PIN?</b> Nobody can look it up. A manager resets it in <b>Team and admin</b>, and you choose a new one the next time you sign in. After 5 wrong tries your name is paused on that phone for 15 minutes; nobody else is affected.</p>
+  <p class="g-tip"><b>The team passcode</b> is only asked the first time a phone or computer is used (and from guests). It's the same 4 digits as the iPad and phone.</p>
+  <p class="g-tip"><b>Tip:</b> On an iPhone, open the app in Safari, tap the Share button, then <b>Add to Home Screen</b>. It then opens like a regular app.</p>
+</div></details>
+
+<details class="g-sec" id="home"><summary><h2>The Dashboard and the menu</h2></summary><div class="g-secbody">
+  <div class="g-fig"><img data-img="start" alt="The Dashboard">
+    <ol>
+      <li><b>Today at the desk</b>: the Dashboard's header shows the lake, the date, today's hours, sunset and the weather, with a flag like <b>Windy: skip the hammocks</b>. Under it: one box to look up a renter, stall or phone; <b>Report a problem</b>, <b>Phone book</b> and <b>Log a call</b> (any call, with anyone; for a renter, type their name, stall or number and pick them: their card shows this month's violations, and each gets one answer: <b>Fixed</b> (logged as corrected today, per renter), <b>Plan</b> (what they'll do and by when), Isn't a violation (a manager decides), Call back, or Nothing to log; a call about this month's notice counts as reaching them; tick Draft a recap email to write it in their conversation for you to Send); today's opening and closing lists and who has signed in; <b>Waiting at the desk</b> (missed calls, replies and calls to make, oldest first); <b>This month</b> for each lake; and <b>Today so far</b>.</li>
+      <li><b>Heads-up</b> (2.40): <b>On today</b> says who is working from the Square schedule: each lake’s line lists everyone scheduled today with their hours, like “Draper: Jordan 11–1:30 opens · Dom 1–4 · Sam 4–7 closes”. Whoever is on shift now is in bold, finished shifts are dimmed. Someone scheduled who hasn't signed in 15 minutes after their start shows in orange under Today's shift. One heads-up line shows the most important thing first: an urgent problem that isn't fixed, the <b>note for today</b>, then today's events from the calendar; <b>+2 more</b> lists the rest. Tap one to read it all. On a computer these sit in the middle of the header, under <b>Today</b>; on a phone it's one strip at the bottom of the header.</li>
+      <li><b>Weather warnings</b> from the National Weather Service go inside that lake's weather box: a red top edge for a warning, orange for a watch or advisory, with one line like “Wind Advisory · until 9 PM”. Tap it for the full text. Small chips say <b>Windy</b>, <b>Freeze</b> or <b>Burn ban</b>. The weather box's last line is the <b>lake level</b> from the USGS gauge, like “Lake 1,188.9 ft · 2.1 ft below normal”. At Lake Hefner, <b>Camera ›</b> (or the small picture on a computer) opens the latest picture from the USGS lake camera.</li>
+      <li><b>Note for today</b> (managers): <b>Add a note for today</b> under the heads-up writes one line for Lake Draper, Lake Hefner or both, like “Dock 3 is closed: send boats to dock 4”. Everyone sees it until that lake's closing time. Tap it to change or clear it. A manager turns the <b>Burn ban</b> on or off in Settings → Calendar and burn ban; the camping permit form then says “Burn ban: no open fires”.</li>
+      <li><b>Calendar</b> in the menu opens the shared events calendar (closures, tournaments, City events). Today's events are on the Dashboard too.</li>
+      <li><b>The lake switch</b>: Both, Draper or Hefner. Pick your lake and the Dashboard shows only that lake. It only changes this device, and the same switch is at the top of Stall Inventory and in Settings under This device.</li>
+      <li><b>A checklist that's due</b>, at the very top: from opening time until the opening list is finished (orange, “Opening checklist overdue”, an hour after opening), and “Time to start closing” from an hour before closing until the closing list is started (orange at closing time). <b>Go to Checklists</b> opens it. While a list is due, Checklists has an orange dot.</li>
+      <li><b>This month</b>, one card per lake: the steps in order (City report in, Reconcile, Walk, Contact renters, Send the City the no-response list, Turn in), a check on the done ones, the current step with its count (like “Contacted 9 of 14 · contact by Sun Dec 6”) and one button for the next thing to do. While someone is walking it says who and when they last saved. Tap a step to go to it.</li>
+      <li><b>Your to-dos</b>: a list in progress, notes left for you, the inbox (with <b>over a day</b> in red; the orange number is the same as on the Replies tab), calls to make and, for managers, finishing the month. Each has a button and stays until it's done.</li>
+      <li><b>For admins</b> (the admin only): a small list that folds, like a City file to use or a due date to set. A phone whose saves have waited over 10 minutes shows in orange at the top.</li>
+      <li><b>The month's numbers</b>: the full table for both lakes, with the photo folder and the report links. <b>Notes</b> at the bottom fold away: small, with a time and an ×, and gone after a day.</li>
+      <li><b>The tabs</b> along the bottom of a phone: Dashboard, Checklists, Inventory, Notices and Replies. The number on Replies is the inbox total for both lakes.</li>
+      <li><b>Menu</b> (the round button with three lines): everything else (next picture). The header shrinks to a thin line while you scroll down and comes back when you scroll up.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="menu" alt="The menu on a phone">
+    <ol>
+      <li>Your name card: your initials, your name and whether you're staff, a manager or the admin. Tap it, or the gear on it, for <b>You and this device</b> (below). <b>Sign out</b> is on it.</li>
+      <li><b>This month</b>: the month's numbers, and from the 20th <b>Finish</b> the month (its steps, with how many are done).</li>
+      <li>The main section: Dashboard, Stall Inventory, Violation Notices, Replies &amp; Calls, Shift Checklists, and <b>Camping Permits</b> for the people the admin gave Camping (on a phone, the first five are the tabs at the bottom and Camping Permits is at the top of the menu).</li>
+      <li><b>Tools</b>: Report a problem (broken, worn or missing at the lake), Phone book, Calendar (the events calendar, inside the app), City park permits (sign in as OpenWater: see below), Email signature.</li>
+      <li><b>Help and settings</b>: <b>Settings</b> and <b>Team and admin</b> (managers and the admin), and How it works (this guide). At the very bottom, beside the version, <b>App problem?</b> is for telling us something in the app is wrong.</li>
+      <li>× (or tapping the dimmed screen) closes the menu.</li>
+    </ol></div>
+  <p class="g-tip"><b>Report a problem</b> (the menu, or the button on the Dashboard) is for anything broken, worn or missing at the lake: a light that's out, a lock that sticks, a leak. It opens on the form: <b>Take a photo</b>, say what's wrong in one line, tap where it is if you like, and answer <b>Can it wait?</b> (<b>No, it's urgent</b> puts it on the managers' Dashboard). The lake is already picked from the device; one tap changes it. Then <b>Report it</b>. It's kept on your phone until the office has it, like a stall save, so it works with no signal. You see your own reports and when each was fixed. Managers see every report at both lakes under <b>New</b>, <b>In progress</b> and <b>Fixed</b>: they assign it to a person, add notes and mark it <b>Fixed</b> (with a photo if they like). An orange number on Report a problem is the New ones, and an urgent one is also on a manager's Dashboard. On a checklist, a task answered <b>Problem</b> has <b>Add to Needs fixing</b>, which fills in the task, your note and the photo for you to check and send. Nothing is emailed or texted to anyone.</p>
+  <p class="g-tip"><b>Phone book</b> (menu → Tools): numbers the team needs, in five groups: City, Maintenance and vendors, Managers, Other lake, Emergency. Search by a name or by what they're for ("plumber", "gate"). Anyone can <b>Add a number</b> (name, what they're for, number, a note); it shows who added it. You can change the ones you added; managers can change, remove or pin any, and every change is kept in a list managers can open. On the device set as the desk phone (Settings → Calling back from this device) each number is a <b>Call</b> button; everywhere else it shows the number with <b>Copy</b>. Renters' numbers never go in: if you type one that's in this month's reports, the app says so and doesn't save it.</p>
+  <p class="g-tip"><b>App problem?</b> (the bottom of the menu, beside the version) is for trouble with the app itself: a button that does nothing, a wrong number, a screen that won't load. Write what went wrong and add a screenshot if you have one. The app adds the screen you were on, your device, the version and the time by itself. It goes to the admin's list (Team and admin → Health and history → App problems); nothing is emailed. Something broken at the lake goes to Needs fixing instead.</p>
+  <p class="g-tip"><b>On a computer</b> there are no tabs or Menu button: everything is in the menu down the left side, which stays there on every screen. Your name card is at the bottom of the menu: click it for My profile, or the gear for Settings; Sign out is just under it. The Dashboard fits on one screen, without scrolling:</p>
+  <div class="g-fig"><img data-img="dashdesk" alt="The Dashboard on a computer">
+    <ol>
+      <li>A one-line greeting with the date. A checklist that's due and a phone with saves waiting show as one line each under it.</li>
+      <li><b>This month</b>, a row for each lake: done steps are small checks (point at one for its name), the current step shows its count (and who's walking), later steps are numbered dots, then the due date and the step's button. Click the row or a step to open it.</li>
+      <li><b>Replies &amp; Calls</b>: what's waiting, by kind, and the oldest first (as many as fit; <b>See all</b> has the rest).</li>
+      <li><b>Violation Notices</b> and <b>Shift Checklists</b>, each with its next job's button. Click a title to open it.</li>
+      <li><b>For admins</b> and <b>Notes</b> stay folded at the bottom until you open them.</li>
+    </ol>
+    <p class="g-note">The photo folder and the report links are in Stall Inventory.</p></div>
+  <p class="g-tip"><b>Finishing the month</b> (from the 20th, managers): a row on the Dashboard says how many steps are done. <b>Show steps</b> opens the whole checklist, with Log now, Make it and View.</p>
+  <div class="g-fig"><img data-img="pastmonth" alt="A past month, read-only">
+    <p><b>Looking at a past month.</b> The month's name on Stall Inventory, Violation Notices, This month's reports and the Dashboard's This month rows is a button. Tap it and pick a month.</p>
+    <ol>
+      <li>The orange bar says which month you're looking at, and that it's read-only. <b>Back to …</b> returns to this month.</li>
+      <li>The month button, to switch to another month.</li>
+      <li>The same three screens for that month: Stall Inventory (each stall's saved answers and photos), Violation Notices (who was contacted and when, what was corrected) and Reports (the report file, the walk, what was turned in).</li>
+      <li>Tap a section, then a stall.</li>
+    </ol>
+    <p class="g-note">Nothing in a past month can be saved, sent or changed. If a month's report, entries sheet or photo folder isn't in Drive, the screen names what's missing and shows the rest. The first time a month opens it can take a minute; after that it opens right away.</p></div>
+  <p class="g-tip"><b>This month's reports</b> (a section of Team and admin) follows the same steps as This month: Report and reconcile, Walk, Contact renters (days to correct, extensions), The City's lists and Check in person, Turn in (with OpenWater's report for the City as an extra) and Due dates. (The City's report pickup is at the end of this section.) The current step's part is open; tap any other to open it. <b>Turn in to the City</b> (Reports → Turn in, each lake): what's ready, with warnings for anything missing (Yes / No / T, contacts, the Trespassing tab, photos). <b>Make the folder</b> makes the lake's Teams upload folder in Drive: a copy of each violation photo named by stall (DD01; DD43-1, DD43-2 when a stall has more than one; DD118-T for a trespasser in that stall) and the City's Excel file under its own name. The original photos are never touched. The card says how many photos it holds and any violation with no photo. <b>Download</b> saves the folder as one zip on that computer only; unzip it, then in Teams upload the photos first, then the Excel file, and tap <b>Mark turned in</b>. <b>Draft an email to the City</b> makes a Gmail draft only, to the lake’s boat stall office with Bridgette copied. The admin sets the days to correct and each lake's due date there too.</p>
+  <p class="g-tip"><b>Walk pace</b> (Team and admin → This month's reports, the last part; managers and the admin only) shows how fast each person walks stalls, for planning walks and staffing: days walked, stalls, walking time, breaks and stalls per minute, with the violations found and photos beside each person. Dry and wet are separate rows, and so are the two lakes. A stop of more than 10 minutes counts as a break and isn't walking time (the admin can change the 10 in Team and admin → Signing in → <b>A break in a walk</b>). The top of each lake says how many stalls are left and about how long that takes at this month's pace. Tap a column's name to sort (on a phone, <b>Sort by</b>). A * means that walk was timed by when its saves reached the office, which is less exact; walks saved from version 2.33 on are timed by the phone's own clock. Past months have it too, on their Reports screen. It's for planning, not a ranking, and staff don't see it.</p>
+  <p class="g-tip"><b>What changed, for Bridgette</b> (Turn in, each lake): the app keeps an untouched copy of every City file it receives (“… - as received”, in the month folder’s “As received (do not edit)”). <b>Check now</b> compares the City’s file as it arrived with the file now: one line per cell we changed (before, after, why, when, who, and our Follow-up Notes beside it), rows added or removed, and Occupied and the permit date filled from blank as counts. <b>Make the files</b> adds “What changed - Lake Draper Dec 2026.xlsx” and, while the admin’s switch <b>Highlight changes in the City’s file</b> is on, colors each changed cell light yellow with a “Was: …” note in the copy for Teams only (the working file never changes). The Report for the City has a What changed tab after Summary, and the turn-in email draft says how many changes there were.</p>
+  <p class="g-tip"><b>Lists for the City</b> (managers, Team and admin → This month's reports → The City's lists and Check in person): pick the list, the month and the lakes, then <b>Make the list</b>. <b>The turn-in's list</b>: renters who didn't respond by their deadline (a fix report, Fixed, or a Plan with a date counts; a reply with no date doesn't), or whose plan date passed without a fix. <b>Late names</b>: the same for deadlines that fall after the turn-in. <b>Not fixed</b>: stalls checked in person after the City's reminder and still not fixed. Each is one spreadsheet with what we did and our notes, saved in the month&rsquo;s Drive folder (making it again updates the same file). <b>Make email draft</b> puts it in a Gmail draft to the lake’s boat stall office, with Bridgette copied (every City email goes to the office, never to Bridgette alone); nothing is sent until someone taps Send.</p>
+  <p class="g-tip"><b>The City's reminder and Check in person</b> (same section): when the City sends its friendly reminder for a list, anyone enters the date it went out (it shows who and when; only a manager can change it after). <b>10 days later</b>, the stalls on that list that still aren't fixed show on the first screen of Stall Inventory as <b>Check in person</b>: tap <b>Look</b>, then <b>Fixed</b>, or <b>Not fixed</b> after taking a photo. The Not fixed ones make the City's second list.</p>
+  <p class="g-tip"><b>Optional extra: OpenWater's report for the City</b> (managers, Team and admin → This month's reports → Turn in): pick the month and the lakes, check the numbers, then <b>Make the spreadsheet and PDF</b>. You can add <b>notes for the City</b>; they're printed near the top of the Summary and kept for next time. The files go in the month's Drive folder: an Excel file with a Summary, every stall with a violation and the walker's notes, a Registration tab (code 7, and on a stand-in month every boat answered No or Can't see), the notices sent, what's past its deadline, contact details to update (bounced emails, renters with no email, and corrections we made) and any trespassers, plus a one-page PDF of the summary. <b>Make email draft</b> puts an email to the City's boat stall office, Bridgette copied, in the lake's Gmail with both files attached. Nothing is sent until you open the draft and tap Send.</p>
+  <p class="g-tip"><b>For the admin</b>: when the City's report arrives for a lake on a stand-in, the lake’s This month card on the Dashboard moves to Reconcile, and its button opens Reconcile in Team and admin.</p>
+  <p class="g-tip"><b>Sign out</b> at the end of your shift on a shared phone or the front desk computer, so the next person signs in as themselves. <b>Sign out and close</b> (in the menu: beside Sign out under your name card on a computer, under your name card on a phone) does both in one tap: it saves first (or asks if something is still uploading), signs you out, and closes the app’s window where the device allows it, like the iMac’s app or a window opened from the Dock, a home-screen icon or a bookmark. On an iPhone, or after you’ve clicked around inside the City’s permits page or the calendar, the window can’t be closed by the app, so it simply signs you out. A front desk stays a front desk. If nobody uses the app for 30 minutes, it signs out by itself (a bar warns for the last minute; tap anywhere to stay signed in).</p>
+  <p class="g-tip"><b>Your own phone?</b> In <b>You and this device</b>, turn on <b>Stay signed in on this device</b> and the 30-minute sign-out doesn't run there. Only use it on a device nobody else uses, never on a shared phone or the front desk computer. Opening the app again still asks for your PIN, unless Face ID is on (see Staying signed in). If you don't see the setting, the admin has turned it off for everyone.</p>
+  <p class="g-tip"><b>Who else is on?</b> On a computer, the line under your name card (“Also on: Sam, Gavin”) shows who else is using the app right now; point at it to see where.</p>
+<p class="g-tip"><b>You and this device</b> (tap your name card, or the gear on it): <b>You</b> is your name as it is on the team list, your PIN, Face ID and the light or dark look; <b>This device</b> is which lake you're at today, walk order, new stalls start as, the camera, calling back from this device and, for managers, the front desk. Your profile: your name as it is on the team list, and, if you like, the first name the app calls you (“Hi Ty.”), your phone, a personal email and an emergency contact. All of it is optional, and only you, the managers and the admin see it. <b>Change my PIN</b> is there too: your current PIN, then the new one twice (same rules as choosing one). This device stays signed in; your other devices ask for the new PIN. Guests don't have a profile until they're added to the team list.</p>
+</div></details>
+
+<details class="g-sec" id="checklists"><summary><h2>Opening &amp; closing checklists</h2></summary><div class="g-secbody">
+  <p>Do the checklist on your phone while you work through the building, not all at the end. Each tap is saved with your name and the time.</p>
+  <div class="g-fig"><img data-img="ckhome" alt="Shift Checklists home">
+    <ol>
+      <li>A note from the last shift, if they left one. Read it first.</li>
+      <li><b>Start opening</b>. If someone already started, tap it to join them. Up to 4 people can split one checklist.</li>
+      <li><b>Start closing</b>. Same idea at the end of the day.</li>
+      <li><b>Running low on something?</b> Adds supplies to the restock list. More below.</li>
+      <li>Manager tools are for managers. Signed in as a manager you go straight in; otherwise they ask for the manager code. Staff can skip this.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="ckweather" alt="Weather questions">
+    <ol>
+      <li>Opening asks two weather questions first: is it raining (now or about to, or yesterday or earlier today, or no rain), and is it windy or bad weather? Answer honestly: rain or wind hides tasks you shouldn't do today, like watering or setting up hammocks. Opening the app again during a list goes straight back to it.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="ckrun" alt="An opening checklist">
+    <ol>
+      <li>Your progress: tasks done and photos taken. On the right, who's on the shift; tap it to see how others join on their own phone.</li>
+      <li>One tab per area, in walking order (front doors first, locking up last), with how many are done (a green ✓ when it's finished). Tap a tab to switch. The checklist opens on the first area with something left, and shows only that area's tasks.</li>
+      <li>On an opening, last night's close is checked where you are: <b>How was it left?</b> sits right above the matching task (the front doors, the lights, the restrooms…). Look for yourself: some list exactly what to check (like every piece of each game). If it's all right, tap <b>Good</b>; the task counts as done once it's answered and ticked. Two items each morning are picked at random as <b>Spot checks</b> (marked with a camera) and need a photo too.</li>
+      <li>If something was left wrong, tap <b>Problem</b>. Take a photo and say what's wrong. It goes to the person who closed, so they can fix it next time.</li>
+      <li>The bottom bar: <b>Running low?</b> and <b>Next</b>, which moves on to the next section. On the last section it's <b>Finish</b>.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="cktasks" alt="Ticking off tasks">
+    <ol>
+      <li>Tick a task's box when it's done. It turns green and crossed out, with who did it and when. On a task with steps, the box ticks every step at once (<b>Undo</b> shows for a moment); tap the task's name to see its steps, where <b>Check all</b> does the same. Tap a done task to undo it, or to say someone else did it. The printer test opens inside the app.</li>
+      <li>The outline shows the next task in this section.</li>
+      <li>The camera button takes the task's photos straight from the list, in order, and counts them (2/4). When the last one's in, the task is done.</li>
+      <li><b>Next</b> moves on to the next section.</li>
+    </ol>
+    <p class="g-note">A task with steps (like each arcade game) opens its steps as big tick boxes; it's done when they're all ticked. A task with instructions, example photos or proof photos opens its own screen (below). A phone that can buzz gives a short buzz when a task is done or a photo is taken.</p></div>
+  <div class="g-fig"><img data-img="cksteps" alt="A task's steps">
+    <ol>
+      <li>Tap a task's name to see its steps, and tick each one as you do it. The task is done when they're all ticked.</li>
+      <li><b>Check all</b> ticks every step at once.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="ckphoto" alt="A task that needs a photo">
+    <ol>
+      <li>Where you are: the section and the task's number in it. <b>Back to the list</b> goes back.</li>
+      <li>The photos, two to a row, in order. Each says what to take, like "Sink area"; the ones taken show a ✓. Tap an empty one to take it, or a taken one to see or retake it. Instructions, steps and example photos ("What it should look like") are on this screen too.</li>
+      <li><b>Done</b> stays off, saying how many photos are left, until they're all in.</li>
+      <li><b>Can't do it</b> if it really can't be done today (say why). <b>Someone else did it</b> gives them the credit.</li>
+      <li><b>Back one</b> and <b>Up next</b> go through the section's tasks without going back to the list.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="ckcam" alt="The in-app camera">
+    <ol>
+      <li>What to photograph. If there's an example photo, it shows in the corner. Tap it to see what it should look like.</li>
+      <li>Tap the big button to take the photo. Photos come only from this camera, and each is stamped with your name and the time.</li>
+      <li><b>Done</b> closes the camera.</li>
+    </ol>
+    <p class="g-note">Photos go straight to the company's Drive. Nothing is saved to your phone's photos. With no signal, they wait in the app and send when it's back. Keep the app open until they finish.</p></div>
+  <div class="g-fig"><img data-img="ckcant" alt="Can't do it">
+    <ol>
+      <li>Pick a reason and add details. It's saved as done-with-a-reason, and managers see it. That's always better than skipping a task.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="cklow" alt="Running low">
+    <ol>
+      <li>Tap everything that's running low, or type something that isn't listed. It goes on the restock list for whoever orders.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="ckfinish" alt="Finishing">
+    <ol>
+      <li>If anything's left, <b>Finish</b> says what.</li>
+      <li>It opens that section with the first task left outlined. Once everything's done and every photo has uploaded, you can leave a note for the next shift and finish. Finishing a closing signs the phone out.</li>
+    </ol></div>
+</div></details>
+
+<details class="g-sec" id="inventory"><summary><h2>Stall inventory</h2></summary><div class="g-secbody">
+  <p class="g-tip"><b>Add a note</b> (stall screen, under Photos and note; also History’s stall card): a note on a stall without walking it. Nothing about the stall changes, and an unwalked stall stays unwalked. It works without signal. Notes show on the stall on later walks and in History, with who wrote them and when. <b>Show on the City report</b> adds the note to Other Violations &amp; Comments: anyone can turn it on, only a manager can take it off. <b>Mark as not walked</b> (managers, on a saved stall): for a stall saved by mistake. It shows first what it will clear in the City’s file (only cells that still hold exactly what that save wrote; anything changed since is kept, and the permit date is cleared only when the City’s file had it blank, since the walk fills blank permit dates too), asks why, and puts the stall back on the walk. History keeps the save crossed out with the reason; <b>Undo</b> puts it back.</p>
+  <p class="g-tip"><b>Courtesy reminders</b> (stall screen, under Violations, for a boat): <b>Tires low on air</b>, <b>Trailer not lined up in the stall</b>, <b>New sticker not on</b> (from Renewed, old sticker still on) and <b>Other</b> (a short line), with an optional photo. Not a violation: no code, nothing in the City’s file, no deadline or fee. Tires low on air and Flat tires (code 2) are one or the other. Violation Notices has a <b>Courtesy reminders</b> line: a renter whose notice goes out now gets them inside the notice (“Also, a quick heads-up…”); the others get a short email, “Lake Hefner, Dry Stall 264: a quick heads-up”, the City office copied. Those go with the lake’s notice batch (the same second Send), never on their own. It shows in the renter’s conversation in Replies &amp; Calls, and replies come back there.</p>
+  <p class="g-tip"><b>The City's rules (Dec 2026):</b> renters have until <b>the second day</b> after the day we first contact them, at the lake's closing time, to respond: an “I fixed it” report, telling us it's fixed (<b>Fixed</b>, per renter), or a plan with a date (<b>Plan</b>). A reply without a date isn't a response: the <b>Ask for a date</b> saved response asks for one. A plan date past the deadline needs a manager. Nobody walks the stalls again after 2 days: the ones that didn't respond go on the City's no-response list (see Lists for the City), and the City sends them a friendly reminder; <b>Check in person</b> comes 10 days after that. <b>On the walk</b>, a boat stall has three more taps: <b>Kayak</b> (a permit, no registration asked), <b>Not on a trailer</b> (a dry stall; adds code 3 by itself; a trailer tied to the curb eye hooks is fine) and <b>Second trailer in stall</b> (a comment for the City: “Second trailer in stall (illegal storage of a trailer in dry storage, §38-245(f))”; no report code covers it; the admin sets the ordinance under Settings → Notices and replies). A second vessel can be a kayak too. A registration marked (OLD) on file shows struck through and is never matched. <b>On the trespass list</b> has the boats on the City's Trespassing tab: <b>Still there</b> (take a photo), <b>Gone</b> or <b>Has a permit</b>. With violation 7 (registration doesn't match), type the number on the boat: the City needs it. Get the stall number in every violation photo. <b>Every email to a renter copies the lake's City office</b> (boatstall-draper@okc.gov or boatstall-hefner@okc.gov): notices, follow-ups and every reply. The reply box shows it; only a manager can leave it off one email. <b>CC Bridgette</b> under the reply adds her in one tap.</p>
+  <div class="g-fig"><img data-img="invtres" alt="The trespass list">
+    <ol>
+      <li><b>Trespass list</b>, on the first screen of Stall Inventory: the boats on the City's Trespassing tab, with how many are checked.</li>
+      <li>For each boat: <b>Still there</b> (take a photo), <b>Gone</b>, <b>Moved…</b> (type the stall it's in now) or <b>Has a permit</b>.</li>
+      <li>An answered boat folds into <b>Checked this month</b>, below the ones still to check. It shows one current answer with the day and who checked; a newer answer replaces it and the earlier ones show as a short “Earlier:” line. Boats still there are marked for the City. Tap another answer to change it.</li>
+    </ol></div>
+  <p class="g-tip"><b>A boat in a stall that isn’t on the report</b> (a trespasser): add whatever identifies it, the registration, the hull ID (on the transom) or a description (at least one), and at least one photo of the stall and the boat. <b>Lake Draper, Wet 1 and 2</b> show “Nothing may be tied to the north wall (police boat storage).”</p>
+  <p class="g-tip"><b>Your saves are safe on your phone or computer.</b> The bar at the bottom says <b>Saved on this phone, waiting to upload</b> (on a computer, <b>this computer</b>) until they reach the office, then <b>All saved: reached the office</b>. If it turns red, don't clear anything or reinstall the app: tell a manager. <b>Copy what's waiting on this phone</b> (or computer) makes a copy to send.</p>
+  <div class="g-fig"><img data-img="invhome" alt="Picking a section">
+    <ol>
+      <li>The month's reports the app is filling in.</li>
+      <li>Tap a section (like Hefner Dry). It opens at the first stall not done yet this month. <b>Find a stall</b> at the top opens one stall directly: type its number, the renter's name, the registration or their phone number. It opens in <b>Desk</b>: the renter, this month's violations and where they stand, <b>Record…</b> (fixed, a plan and date, excuse, corrected), and <b>Everything with this renter</b> (emails, notices, calls and texts, newest first). <b>Walk</b> at the top shows the walk screen for the same stall, and <b>Desk</b> on the walk screen goes back; an answer you haven’t saved yet waits on the walk side. Walking a section, Check in person and the 2-day check open in Walk. On a phone, Walk photos and Past months fold: tap to open. A number that isn't on the report can be linked to a stall from its missed call or text (<b>Link it to a stall…</b>). The <b>Both · Draper · Hefner</b> switch picks which lake this device shows.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="stall" alt="A stall">
+    <ol>
+      <li>The stall you're at. Check the number on the stall matches.</li>
+      <li>Who rents it, with their registration, the permit on file and last month's result, from the report.</li>
+      <li>What's there: <b>Boat</b>, <b>Trailer</b> or <b>Empty</b> (a wet slip has no Trailer). On a stall not saved yet, <b>Empty</b> and <b>Trailer</b> save right away and move on, with <b>Undo</b> for 5 seconds. Hold <b>Empty</b> for a run of empty stalls: tap the last empty one in the list, then <b>Mark empty</b>. When the boat, its decal and its registration are all as on file and nothing is wrong, <b>All good</b> at the top saves it in one tap.</li>
+      <li>The permit decal. Look at it, then tap <b>Same as on file (03/27)</b> if it matches, <b>Enter date</b> to pick the month and year on the decal, or <b>No decal on boat</b> (code 4 is added for you). <b>Enter date</b> opens on the date on file. Expired permits are flagged for you (code 1 is added, and you can remove it). A boat can't be saved until the decal is answered.</li>
+      <li><b>Covered (tarp)</b> answers Can’t see it for a covered boat (“covered tarp” in the note, a photo, never a code). <b>Renewed, old sticker still on</b> shows when the renter told us they renewed (an “I fixed it” report with a new date, or they told us it’s fixed): the line above the answers says when and the new date. It saves that date for the City with “Renewed per renter Dec 6, new sticker not on yet” in the comments, no code 1, and the courtesy reminder <b>New sticker not on</b>. With no word from them, it appears only if you enter an older, expired date while the report’s date is current.</li>
+      <li><b>Can't see it</b> if you can't see a decal: the camera opens for the photo it needs. It isn't a violation; the renter gets an email asking for a photo of the decal and registration (it goes with the lake’s notice batch, the same second Send; Violation Notices lists them under Decal not checked). That list sits on one line with its counts; tap it to open it. It opens by itself when emails are ready to send or a renter has replied.</li>
+      <li>Violations. Tap <b>Add violation</b> and pick every one that applies from the list; <b>Done</b> opens the camera if the stall has no photo yet. The ones you picked show on the stall, each with an × to remove it.</li>
+      <li><b>Take a photo</b>. A stall with any violation needs at least one photo. The camera button in the bottom bar is always there and shows how many photos the stall has.</li>
+      <li>A note, if something needs explaining.</li>
+      <li><b>Save and next</b> saves the stall and moves on. <b>Back</b> and <b>Next</b> move without saving. When the whole section is done the app says <b>Section done</b> and goes back to the sections after 3 seconds (<b>Stay here</b> stops that). If stalls were skipped it stays and lists them.</li>
+      <li><b>+ Trespasser</b>: a boat or trailer that isn't a renter's, in an unrented stall or in a rented one. If it looks like one already on the list, the app asks <b>Is it one of these?</b> <b>Trespassers</b> beside it opens the lake's known trespassers; search by stall, registration or words like "blue tarp".</li>
+      <li><b>Stalls</b>: the map of every stall in the section. Managers can change the walking order there.</li>
+    </ol></div>
+  <p class="g-tip"><b>Excuse a violation</b> (managers). When a violation shouldn't go to the City (it isn't the renter's boat, the City's report is wrong, it was fixed before the notice), tap <b>Excuse a violation</b> on the stall, on the lookup card or beside Update information in the renter's conversation. Pick the violation and the reason, then <b>Excuse</b>. The code comes off the stall, the City's file says who excused it and why, and the renter gets no more follow-ups or calls for it. It isn't counted as fixed. <b>Undo</b> is on the same sheet. If the boat in a rented stall isn't the renter's at all, <b>This boat isn't the renter's</b> on the stall does it in one step: the renter's row is cleared and the boat becomes a trespasser in that stall, with its photos.</p>
+  <p class="g-tip"><b>Last time.</b> When last month had a violation for the same renter, a line under their name says what it was and what they told us ("Nov: 1 · Nov 20 replied: bought a new permit, waiting on the decal"); tap it for the stall's history. Adding that violation again asks once: <b>Yes, add it</b>, or <b>No, note it instead</b> (the report's comments get "1 pending: what they said (the date)", with no code). A violation excused last month shows and asks the same way. <b>Okay as is</b> (managers): mark one violation as fine for this renter, with why (like "Wood plank stack is secured"); the walk shows it every month, adding that code asks first, and a manager can <b>Clear</b> it.</p>
+  <p class="g-tip"><b>Two boats, or two renters, on one stall.</b> When the City lists two registrations, the app asks which one is on the boat; <b>Both are here</b> opens <b>Another boat in this stall</b> with the second registration filled in, and each boat gets its own decal answer and violations. When the City lists two renters for a stall there is one card for it: pick whose boat is there, and the app fills in each renter's row.</p>
+  <p class="g-tip"><b>Walking on a stand-in report.</b> Some months the walk starts before the City's new report arrives. The app then uses a stand-in: last month's renters with the month's columns empty, and Stall Inventory says so at the top. Two things change on the stall screen. For every boat the app asks <b>Does the registration on the boat match?</b> Tap <b>Yes</b>, <b>No</b> or <b>Can't see</b>; the boat can't be saved without an answer. And a boat in a stall nobody rents shows as a <b>Possible new renter</b>: use <b>+ Trespasser</b> as usual, and record its decal, any violations and photos, so nobody has to walk back when the City's report arrives. While a lake is on a stand-in, its notices, follow-ups and calls are on hold.</p>
+  <div class="g-fig"><img data-img="stallviol" alt="A stall with a violation">
+    <ol>
+      <li>Code 8 (tarp in poor condition) is picked, and the expired permit added code 1 by itself.</li>
+      <li>So <b>Photo</b> is needed.</li>
+      <li>The big button says <b>Add a photo to continue</b> until you take one.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="grid" alt="The stall map">
+    <ol>
+      <li>Type a stall number to jump straight to it.</li>
+      <li>Green is done, orange is done with violations, white still needs checking. Tap any stall to open it.</li>
+    </ol></div>
+  <p class="g-tip"><b>No signal?</b> Keep going. Saved stalls and photos wait safely in the app and send by themselves. The line at the bottom says "All saved" once everything is in. Don't close the app until it does, and don't edit the report by hand while someone is walking.</p>
+  <p class="g-tip"><b>"Waiting for the report"?</b> Each lake needs its own report for the new month. If one lake's report reaches Drive before the other's, the lake without one says <b>Waiting for the December report</b> (with that month's name) and can't be walked yet. It opens by itself once its report is in Drive.</p>
+</div></details>
+
+<details class="g-sec" id="notices"><summary><h2>Violation notices</h2></summary><div class="g-secbody">
+  <p class="g-tip"><b>Two days, and the City's due date:</b> each notice gives the renter 2 days from the day it's sent. Each lake shows its due date for the City's report and the last day to contact renters (like “Due to the City Tue Dec 8, 5 PM · contact by Sun Dec 6”). A notice whose 2 days would end after the due date says so in the review: it still goes, and that stall goes to the City as not corrected.</p>
+  <div class="g-fig"><img data-img="mail" alt="Violation Notices">
+    <ol>
+      <li>The month for each lake: stalls that need a notice (the orange number; tap it to review that lake), emailed with no reply, replied or reached, marked fixed, and need a phone call (tap it for Calls to make).</li>
+      <li>One row per lake. When the walk is done it says how many stalls and emails, with <b>Review and send</b>. Before then it says how many notices are ready and how many stalls are left to walk: <b>Review</b> and Gmail drafts still work, but the Send waits until the walk is done, so each lake’s notices go out together, in one batch. A manager can <b>Send all now…</b> with a reason (it’s kept with the batch).</li>
+      <li><b>More</b>: make Gmail drafts instead (to read and send from Gmail), or log sent emails now.</li>
+    </ol></div>
+  <ul class="g-list">
+    <li><b>The review</b> lists exactly what Send would send, one card per stall: the renter, their email, the violations and the photos. <b>Read the email</b> shows it as the renter will see it (on a computer it shows on the right). A renter’s attachments show under their message, photos and PDFs sent from an iPhone too (signature logos are left out); a message with nothing but an attachment says “(attachment only)”. A renter with two stalls gets one email.</li>
+    <li><b>Switch a stall off</b> to hold its notice this month. Everyone sees it off; switch it on again the same way. A stall with no email is greyed: it goes to Calls to make.</li>
+    <li><b>Replied last month</b> (at the top): renters flagged again for something they replied or were called about last month, with one line of what they said. They're held out of Send until a manager picks one: <b>Send the notice</b>, <b>Short note instead</b> (a short reply in last month's email: "Our December check still shows… If it's already taken care of, just reply and we'll note it.") or <b>Don't send</b> (no email; the report gets a note for the City). The short notes go with the second <b>Send</b>.</li>
+    <li><b>Send</b> shows what's about to go (from, signed, how many renters and stalls, photos, the deadline in them, what's held). The second <b>Send</b> sends them. Nothing is ever sent without someone tapping Send twice. If the list changed since you opened it, nothing is sent and the list is made again.</li>
+    <li><b>The walk is done</b> when every stall on the lake’s report (dry and wet) was saved this month, empty, trailer-only and trespass stalls too. A stall that truly can’t be checked (locked, flooded): a manager taps it in the review’s “stalls left to walk” list and says why (<b>Couldn’t check</b>); it then counts, and <b>undo</b> takes it back.</li>
+    <li><b>One batch, one deadline:</b> everyone in the batch gets the same deadline. If it would end after the lake’s City turn-in, the Send sheet says so in red, with the last day to send that would still be in time.</li>
+    <li><b>After the batch:</b> a notice still to send (a stall walked again, a new violation, or a hold released) is a <b>late notice</b>: only a manager sends it, it gets its own 2 days from the day it’s sent, and “Late notice, sent Dec 9” (or “Held, sent Dec 9”) goes into Other Violations &amp; Comments and on the City’s lists.</li>
+    <li>When a lake's walk is finished, Stall Inventory shows a card with how many stalls need a notice and <b>Review and send</b>.</li>
+    <li>Sent emails log themselves in the report. <b>Follow-ups</b> live in Replies &amp; Calls: see <b>Follow-ups due</b> there.</li>
+  </ul>
+  <p class="g-tip"><b>City park permits: sign in as OpenWater first.</b> OpenWater earns a commission on every park permit, but only when it's written while signed in to our City account. The menu's <b>City park permits</b> (↗) opens the City's sign-in page first: sign in with the <b>openwater</b> account, then it goes on to Parks as usual. <b>Sign in with Copy:</b> the strip at the top of the window says <b>Sign in as OpenWater</b>. Tap <b>Copy</b> next to the username and paste it into the City’s Username box, then tap <b>Copy password</b> and paste it into Password (the password is never shown, and it’s wiped from the clipboard after 60 seconds). Copy password only works on a front-desk device; anywhere else, ask a manager or use a front-desk device. Before every permit, check the City's page says you're signed in (top right). If it says <b>Log in</b>, you're signed out: sign in again before you start the permit. On the desk phones and the front-desk computer it opens inside the app (Close brings you back); on an iPhone the strip shows first, then <b>Open City park permits</b> opens it over the app (Done brings you back).</p>
+  <p class="g-tip"><b>The City permits password (admins):</b> it’s kept on the server only, in Settings → City park permits: paste it into the box and tap Save (it shows “Set Dec 8 by Tyler”, never the password); Replace and Remove are there too. <b>Change the password when someone leaves; paste the new one in App settings.</b> Health and history lists every copy (who, when, which front desk).</p>
+</div></details>
+
+<details class="g-sec" id="replies"><summary><h2>Replies &amp; calls</h2></summary><div class="g-secbody">
+  <div class="g-fig"><img data-img="hub" alt="Replies & Calls">
+    <ol>
+      <li>Switch lakes. The badge is how much is waiting at each.</li>
+      <li>Four tabs. <b>To do</b> opens first and lists everything waiting on us at that lake, under a heading for each kind of work: "I fixed it" reports, Needs reply, Calls and texts (missed calls, texts and calls to make), and Other mail that needs an answer. Its number is how many are waiting.</li>
+      <li>Search by name, stall, email or subject.</li>
+      <li>The other tabs: <b>Calls</b> (Missed calls and Calls to make together), <b>Follow up</b> (Follow-ups due and Past deadline) and <b>All mail</b> (every conversation, with small filters for Waiting, Snoozed, Resolved, Other mail from the City and vendors, and Fix reports).</li><li><b>Follow-ups due</b> (on the Follow up tab): renters who haven't answered 10 days after their notice get one short reminder, as a reply to the notice with the same deadline. Each lake has its own list: tap <b>Preview</b> to see the email, then <b>Send follow-ups</b>, check who gets one, and tap <b>Send</b> again. Tap a name to open their conversation. From the 25th until the next month's reports appear, follow-ups are paused: the next inspection's notice follows up instead. <b>Calls to make</b> pause the same way: the list stops asking for new calls and shows them greyed as <b>Paused</b>. A call stays open only if the stall already has a note from that month that says more than "no answer". If a paused renter calls you, you can still open their card and log it.</li><li>Anything waiting on us for a day or more gets a red <b>Over a day</b> tag, and its line on the Dashboard says how many in red.</li><li>When a new month&#8217;s report appears, last month&#8217;s past-deadline stalls stay on <b>Past deadline</b> under their own heading, marked <b>no follow-up needed</b>: the new walk rechecks them, and the new notice follows up any still wrong (it says when we emailed last month).</li>
+      <li>Tap a conversation to open it. The orange stall tags show which stalls it's about.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="thread" alt="Answering a renter">
+    <ol>
+      <li>Pick a ready-made response. The one tagged <b>Suggested</b> is the app's best guess. You can edit the text before sending, or write your own. Under it, <b>After sending, mark as</b> is where you choose Waiting, Resolved or Still needs reply.</li>
+      <li><b>What about the stall?</b> shows with any reply to a renter: <b>Fixed</b> logs the corrected date with “per renter” in the City's comments, <b>Plan</b> asks what they'll do and by when (both are needed; the date becomes their new deadline, and past the deadline it needs a manager), or <b>Nothing to log</b> (the default). A reply with no date isn't a response: <b>Ask for a date</b> (a saved response) asks for one, with their deadline written out. It says which report it writes to. For last month's notice only Nothing to log is offered: this month's walk covers it.</li>
+      <li>Other actions (none of them sends anything):
+        <ul>
+          <li><b>Close without replying</b>: No reply needed, or Resolved.</li>
+          <li><b>Snooze</b> it until a date.</li>
+          <li><b>Forward</b> it to Bridgette, Mike, Owen, Keaton or the City office. The renter isn't included.</li>
+          <li><b>More time granted</b> asks <b>When will they have it done?</b>: This weekend (the coming Sunday), End of next week (next Friday) or Pick a date. Nothing is picked for you; if their reply names a time (“this weekend”, “Friday”, “by the 20th”) that choice is marked Suggested with their words beside it, and you still tap it. The date goes into the email (“We’ve noted that you’ll have this fixed by Sun, Dec 13”) and becomes the stall’s deadline and their plan. The City office is copied.</li>
+      <li><b>Update information</b> fixes an email, permit date, registration or phone number in the report. If their reply has photos, the photo stays open with the form (beside it on a computer, pinned at the top on a phone): scroll or pinch to zoom, drag to move, ↻ to turn it, ‹ › for the next photo, Hide photo to fold it away.</li>
+        </ul></li>
+    </ol>
+    <p class="g-note">Above the reply, <b>Stall and records</b> has <b>Open</b> (jumps to that stall's inventory page; <b>Back to the reply</b> brings you back with your reply as you left it), <b>the lake's report</b>, and <b>Update information</b>. After you tap Send, you have 8 seconds to <b>Undo</b>. Team notes on a conversation are only for staff and are never emailed.</p><p class="g-note"><b>Renter notes</b> (the dashed line in the renter info at the top) are about the renter, not one conversation: they show on every reply from them, on each of their stalls in Stall Inventory and in Renter history, month after month. Tap the line to read them all or <b>Add a note</b>, or tap <b>Save as renter note</b> under something the renter wrote to keep their words (shorten them first). Only whoever wrote a note, or a manager, can change or remove it. A note marked <b>check it’s the same renter</b> matched by name only: tap <b>Same renter</b> if it is. Staff only, never emailed or sent to the City.</p></div>
+  <div class="g-fig"><img data-img="fix" alt='An "I fixed it" report'>
+    <ol>
+      <li>The green banner means a renter sent this from the link in their email. Check their photos and any new permit date or registration.</li>
+      <li><b>Date it was fixed</b> is the date they gave (or the day they sent the report). Tap <b>Change date</b> only if it’s wrong. A new permit date shows as the City writes it (11/2027).</li>
+      <li><b>Confirm fixed</b> logs the fix in the report (“corrected Dec 8 per renter” in the comments), and can email them "Thanks, we've updated our records".</li>
+      <li><b>Needs another look</b> if the photos don't show it fixed. Say what’s still wrong in the note: it marks the report and opens <b>Email them</b> below with that note in the message.</li>
+      <li><b>Email them</b>: Needs another look, Ask for a date or Write your own (Fixed, records updated once it’s confirmed). It goes in their notice conversation, or as a new email to the address on file (wrong address? fix it with Update information). The City office is copied, and you can add Bridgette. Nothing goes out until the second Send; then the card says Emailed.</li>
+    </ol></div>
+  <p class="g-tip"><b>Open in Gmail ↗</b> (on every conversation, the “I fixed it” card, Calls to make’s notices and History’s emails) opens the same conversation in the lake’s Gmail in a new tab, if anything in the app’s view looks wrong. It changes nothing in the app. If you reach a lake’s inbox through delegation (from your own account), paste its address once under You and this device → Your Lake Draper / Hefner inbox; the City drafts’ “Open the draft” uses it too. <b>Calls to make</b> (on the Calls tab) lists renters with no email or whose email bounced, and (from 2.53) renters we emailed who didn’t respond by their deadline (<b>No response</b>), until the lake’s turn-in. The report’s contact column says how we reached them: “Dec 6, email”, then “Dec 6, email; Dec 8, phone, Y” once a call reached them (Y means they answered or we reached them). Call from the front-desk phone, for both lakes (only a phone set as the front-desk phone in Settings gets a Call button). Ask for a current email address and add it under Update information, then tap whether you reached them, and add a note.</p>
+  <div class="g-fig"><img data-img="missed" alt="A missed call">
+    <ol>
+      <li>After calling back from the front-desk phone, tap how it went: <b>Reached them</b>, <b>Left voicemail</b>, <b>No answer, couldn’t leave voicemail</b> (that closes it too) or <b>No answer</b> (it stays on the list for another try; after the number of tries the admin set, 2 unless changed, the last one closes it and its notes say “Closed after 2 tries”). Add a note first if there's something to say.</li>
+      <li><b>No call back needed</b>, beside Wrong number and Spam, closes just this call. Later calls from that number still show.</li>
+      <li>It asks why (optional): a quick pick fills the note, then <b>Close: no call back needed</b>. Your name and the time are saved with it.</li>
+    </ol></div>
+  <p class="g-tip"><b>Missed calls</b> (also on the Calls tab) lists calls to the front desk that nobody picked up. The front-desk phone reports them by itself, and a renter's name shows when the number is in a report. Each lake's front-desk phone reports its own (Lake Draper (405) 430-3443, Lake Hefner (405) 430-1712). Call back from that lake's front-desk phone, so the caller sees the lake's number (the dial button shows only on that lake's front-desk phone, set in Settings; anywhere else the number shows large with which phone to use), then tap how it went: Reached them, Left voicemail, No answer (it stays on the list for another try), Wrong number, Spam, or <b>No call back needed</b> (pick why: they called back and were helped, came in person, handled by email, too old to return; that number's later calls still show).</p>
+  <p class="g-tip"><b>Texts</b> (Calls tab, under Missed calls) lists texts to each lake's front-desk phone, by themselves; several texts from one number are one card, in order, with the renter's name when the number is in a report. <b>Reply</b> (only on that lake's front-desk phone) opens its Messages app with the number filled in; nothing is sent until you tap Send there, and the app never sends a text. Then tap how it went: <b>Replied</b>, <b>No reply needed</b> (a quick pick for why), <b>Wrong number</b> or <b>Spam</b> (spam also closes that number's later texts and calls). A renter's text has the same <b>What about the stall?</b> choices as an email. Bank and sign-in codes never show. Photos (picture messages) don't come through: check the phone itself for those.</p>
+  <div class="g-fig"><img data-img="lookup" alt="A renter's history">
+    <p><b>Look up a renter or stall.</b> For a question about an earlier month: <b>Look up a renter or stall</b> on the Dashboard, <b>Renter history</b> at the top of Replies &amp; Calls, or <b>History</b> on a renter's conversation or a missed call from a renter's number.</p>
+    <ol>
+      <li>Search by name, stall (DD239 or just 239), phone or registration.</li>
+      <li>Who rents the stall now, with the contact details from this month's report. A renter with two stalls gets both.</li>
+      <li>One line that sums it up.</li>
+      <li>One part per month, newest first: what was there, the permit, violation codes and the walker's note, photos, the notice and follow-up, replies and calls, the deadline and any extension, the date corrected, and whether it went to the City as not corrected.</li>
+      <li><b>Open the email</b> shows the actual email. To answer it, use Replies &amp; Calls.</li>
+    </ol>
+    <p class="g-note">It's read-only, and it reaches back as far as the months' reports are in Drive (the last 12 months first; <b>Look further back</b> for more). A month that hasn't been opened before is read the first time, which can take a minute.</p></div>
+  <p class="g-tip"><b>Vendor and marketing mail</b> (managers): on one of their emails, <b>Don't show mail from this sender</b> keeps that sender out of To do from then on. Their mail stays in Gmail and under All mail, tagged Muted. Undo it in Settings → Notices and replies, under <b>Muted senders</b>. A renter or the City can't be muted.</p>
+  <p class="g-tip"><b>A manager's own email.</b> When the lake address is only copied on an email a manager wrote (or was sent), it's that manager's conversation: staff don't see it, other managers can read it (tagged, for example, “Tyler's conversation”), and the manager answers it from their own email with <b>Open in Gmail</b>. The admin keeps the list of work addresses in Team and admin → People → Work emails.</p>
+  <p class="g-tip"><b>Needs a manager.</b> Anything that shouldn't be handled at the desk (a damage or money claim, a complaint about staff, a legal threat, a dispute with the City's rules): tap <b>Needs a manager</b> at the top of it, pick what it's about and say why in a few words. It leaves the desk's lists, and only managers and the admin see why. Staff see <b>With a manager</b> on it. When a manager sends it back, their note for the desk shows at the top. Managers: the <b>For a manager</b> tab has each one, with <b>Open the email</b>, <b>Assign</b> or <b>Take it</b>, notes, <b>Back to the desk</b> (with a note) and <b>Close</b>. Nothing is sent by any of it.</p>
+</div></details>
+
+<details class="g-sec" id="camping" hidden><summary><h2>Camping permits</h2></summary><div class="g-secbody">
+  <p class="g-tip"><b>Camping Permits</b> (in the menu, after Shift Checklists) is where camping permits at Lake Draper are written and looked up. It replaces typing into the spreadsheet: the app keeps the record, checks it as you go, and remembers every camper. You only see Camping when the admin has turned it on for you. Nothing here sends an email or a text to anyone, and saving needs signal (if it doesn't go through, what you typed stays on the screen).</p>
+  <p class="g-tip"><b>Tonight</b> is what opens first: who is on which site, who is <b>leaving today</b>, who is <b>arriving today</b>, and anyone <b>past their leave date</b> who hasn't checked out. <b>Check out</b> when a camper leaves. <b>Extend</b> opens a new permit for the same camper and site starting the day the old one ends: it needs a new paper permit number, and the old permit is checked out for you. A reservation that didn't arrive shows under <b>Didn't arrive?</b>; a manager voids it with a reason.</p>
+  <p class="g-tip"><b>New permit.</b> Type the <b>permit number</b> from the pre-printed paper permit. Pick the dates (the nights are worked out) and tap the <b>site</b>; sites already taken for those dates are crossed out, and you can tap two for a permit that covers two sites. Start typing the <b>camper's name</b>: past campers show underneath, and picking one fills in their phone, address and vehicle for you to check. Then the unit (Tent, RV or Trailer), how many people, any discount, how they paid and the amount. The app shows the <b>expected amount</b>; if you charged something different it asks for a short note and still saves.</p>
+  <p class="g-tip"><b>What the app won't let through.</b> A permit number that's already used, and a site that's already taken (unless you tick <b>Shared site</b> and say why). Two rules need a manager or the admin to allow them, with a reason: a camper must be away <b>30 days</b> after a visit ends before camping again (left Jun 10: back Jul 10 or later), and one visit can't be longer than <b>14 nights</b>, counting extensions. The app tells you the date they can come back. If a name only looks like a past camper's, it asks <b>Same person</b> or <b>Not the same person</b>: ask the camper, then answer.</p>
+  <p class="g-tip"><b>Reservations.</b> <b>Add a reservation</b> takes a name, phone, site, dates and a note; it has no permit number yet. On the day, <b>Check in</b> opens New permit already filled in, and you add the paper permit number.</p>
+  <p class="g-tip"><b>Records.</b> Search by name, phone, email, vehicle tag, address, permit number or site. Names don't have to be spelled exactly. A camper's page shows when they can camp again, every stay (newest first) with its notes, and flags such as a no-charge stay or coming back too soon. <b>Managers</b> can add a note to a camper (it shows on the New permit form when that camper is picked), settle <b>Possibly the same person</b>, see the season's numbers, and <b>Void</b> a permit by its number with a reason (also for a paper permit that was ruined or skipped). Nothing is ever deleted: a voided permit stays on record, marked Void.</p>
+</div></details>
+
+<details class="g-sec" id="managers"><summary><h2>For managers</h2></summary><div class="g-secbody">
+  <p>These are for managers. If you're signed in as a manager, they just open. Otherwise they need the manager code, asked once per sign-in and never saved on the phone.</p>
+  <div class="g-fig"><img data-img="team" alt="Team and admin on a computer, open at People">
+    <p>Team and admin on a computer, as the admin sees it.</p>
+    <ol>
+      <li><b>Find a setting</b>: type a few letters and pick the setting; the page jumps to it.</li>
+      <li>The six sections. An orange number is something waiting for you there.</li>
+      <li>People's tabs: Everyone, Waiting for approval, and (the admin) Work emails.</li>
+      <li><b>Open</b> shows one person: PIN status, Reset PIN, role and contact.</li>
+      <li><b>Add a person</b> (the admin).</li>
+    </ol></div>
+  <p class="g-tip"><b>Team and admin</b> (in the menu under Help and settings, managers and the admin) has <b>People</b>, <b>This month's reports</b> (with the City's report pickup), <b>Checklists</b>, <b>Signing in</b> (the admin: PINs, staying signed in, the team passcode) and <b>Health and history</b>. <b>Settings</b>, just above it, holds the app-wide settings: <b>Lakes and hours</b> (opening hours, each lake's normal elevation), <b>Notices and replies</b> (days renters have to correct, set by the City; summary emails; muted senders; the front-desk phone), <b>The Dashboard's weather</b> (the Windy, Wet and It rained cutoffs), <b>Calendar and burn ban</b>, <b>Square</b>, <b>Camping permits</b>. Each one is changed by the same people as before; <b>Find a setting</b> searches both screens.</p>
+  <p class="g-tip"><b>People</b>: one row per person, showing who has set a PIN. Tap a row (or <b>Open</b>) for that person's screen. <b>Waiting for approval</b> lists new names that asked to be added. On a person's screen, <b>Allow</b> lets someone choose their first PIN, <b>Reset PIN</b> makes them choose a new one, and <b>Clear pause</b> lets someone back in after too many wrong tries in a day. Nobody can see a PIN. The admin also adds and removes people, sets roles, approves new names, and changes the PIN length (in Signing in). On each person's screen, <b>Contact</b> shows what they put in My profile: tap the phone to call or the email to write. Only the admin can change it there, and sees who changed it last.</p>
+  <p class="g-tip"><b>Stand-in reports</b> (Team and admin → This month's reports → Report and reconcile, the admin only): shows each lake's newest City report. <b>Make stand-in</b> copies it into a working file for the new month so the walk can start before the City's report arrives. The City's own file is never changed. Open the stand-in and check it before anyone walks; it can be removed until the first stall is saved. When the City's report reaches Drive, the Dashboard’s This month card and this screen say so, and the app keeps using the stand-in until it's reconciled.</p>
+  <p class="g-tip"><b>Early notices and reconcile (2.12, 2.13).</b> On a stand-in's card, <b>Early notices</b> starts on Held. Allowed lets that lake’s notices go out from Violation Notices (the review, then Send), when someone taps them, but only for boats whose registration was confirmed on the walk; the rest stay held. <b>Stalls the City says changed</b> takes stall codes from a list the City sends early; those are held too. When the City's report is in Drive, tap <b>Reconcile</b>: you see a summary first (how many stalls carry over, which need a look) and nothing is written until you tap <b>Confirm</b>. The City&rsquo;s newest report is the source of truth for renters, registrations, emails and permits, so a stall only needs a look when this month&rsquo;s walk or this month&rsquo;s notice could now be wrong; every other change just takes over, listed in one line (&ldquo;The City updated 3 renters&rsquo; details&rdquo;). Afterwards the app uses the City&rsquo;s file, and each stall that needs a look waits here: <b>Keep what the walk found</b> or <b>Walk it again</b> (just <b>OK</b> when there&rsquo;s nothing to decide). A stall whose registration changed after the walk said it matched is put back on the walk list by itself. When the City lists two registrations for a stall, the walk asks which one is on the boat; one marked (OLD) doesn&rsquo;t count as a match. If the City later sends a newer file for the same month, the same Reconcile button carries the month over to it.</p>
+  <div class="g-fig"><img data-img="square" alt="The Square card">
+    <p>The admin only, in Settings → Square: the app's read-only link to Square (locations, team members and scheduled shifts).</p>
+    <ol>
+      <li><b>Connect Square</b> (or <b>Reconnect Square</b>) opens Square's own page and makes an approval link.</li>
+      <li>The approval link, good for a day: copy it and send it to Mike, the account owner. He signs in on Square's page and approves. The app never sees his password.</li>
+      <li><b>Test connection</b> shows each location and how many published shifts it has in the next 7 days.</li>
+      <li><b>Disconnect</b> stops the app reading Square and tells Square to cancel the access.</li>
+    </ol>
+    <p class="g-note">If Square stops renewing the connection, the card says <b>Reconnect needed</b>.</p></div>
+  <p class="g-tip"><b>Work email addresses</b> (the admin, Team and admin → People → Work emails): when the lake address is only copied on an email and someone's work address on this list wrote it or is in To, it's that person's own conversation in Replies &amp; Calls: staff don't see it, other managers can read it, and its owner answers it from Gmail.</p>
+  <div class="g-fig"><img data-img="ckmgr" alt="Manager code">
+    <ol><li>Review shifts and Edit checklists open for a signed-in manager; anyone else enters the manager code.</li></ol></div>
+  <div class="g-fig"><img data-img="ckreview" alt="Reviewing shifts">
+    <ol>
+      <li><b>Shifts</b>, <b>Notes</b> (problems and comments, with replies) and <b>Restock</b> (mark items Ordered or Done).</li>
+      <li>Each shift, with who, when and how long it took. Tags flag problems, can't-dos and clean shifts. The newest version shows shifts on a <b>calendar</b>: green ✓ is a clean shift, orange ! had problems or a can't-do, teal … is in progress, and a dashed – means no shift was recorded. Each day has a <b>D</b> row (Lake Draper) and an <b>H</b> row (Lake Hefner), each with its Open and Close, so a missing Hefner closing shows as its own dashed Close; on a phone they’re small dots (an opening, then a closing), and tapping a day lists both lakes’ shifts. <b>Both lakes / Draper / Hefner</b> filters the calendar and the lists (a front desk starts on its lake), and every line names its lake. Filter by in progress, problems, flagged by the opener, opening or closing, or by person, and switch to <b>List</b> to sort (newest, oldest, most problems, longest, by name). Tap any shift to open it.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="ckshift" alt="One shift">
+    <ol><li>The summary: start and finish times, tasks, photos, and the handoff note.</li></ol></div>
+  <p class="g-tip"><b>Opening hours</b> (Edit checklists, under the settings): both lakes use the same hours. <b>Switch by the dates</b> uses winter hours until <b>Regular hours start</b> (April 1) and winter hours again from <b>Winter hours start</b>; Winter hours now and Regular hours now override the dates. Each day&rsquo;s times are under Winter hours and Regular hours. A week before a switch, managers get a note on the Dashboard; from October 15 they&rsquo;re asked when winter starts. An opening list still not finished an hour before closing shows under <b>Openings not finished by the closing hour</b> in Review shifts.</p>
+  <div class="g-fig"><img data-img="ckshift2" alt="Photos and comments">
+    <ol>
+      <li>Every proof photo, stamped with who took it and when. Tap one to see it full size.</li>
+      <li><b>Comment</b> on a task. It goes to everyone on that shift, and they can reply.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="ckedit" alt="Editing checklists">
+    <ol>
+      <li>Pick the location.</li>
+      <li>Pick opening or closing.</li>
+      <li>Sections: rename them, move them with the arrows, or delete them. Tap a task to edit it.</li>
+      <li><b>+ Add a task</b>. Changes apply to shifts started after you save.</li>
+    </ol></div>
+  <div class="g-fig"><img data-img="cketask" alt="Editing a task">
+    <ol>
+      <li>How many proof photos, and what each one shows. ↑ moves a photo up, so they're in the order staff take them (the camera asks for them in this order).</li>
+      <li>Example photos: what it should look like, or where something is. Staff see them next to the camera.</li>
+      <li>Which days it's on the list, weather skips, and off for the season.</li>
+      <li>Steps inside the task.</li>
+      <li><b>Save</b>. The last 15 versions are kept in Drive in case an edit needs undoing.</li>
+    </ol></div>
+  <p class="g-tip"><b>Maps:</b> <b>Map</b> on the Shift Checklists screen shows a blueprint of the building, with pins for where things are (supplies, doors, power, cleaning). Type in the search box (like "pump" or "soap") and tap a result to see it on the map. Pinch or use + and − to zoom, and drag to move around. <b>Fit</b> shows the building; <b>All</b> shows everything, including spots outside. Managers add rooms and pins with <b>Edit maps</b>: upload a photo, use <b>Align photo</b> to move, turn and size it until the walls line up with the grid (drag, two fingers, or the fine − and + buttons), draw each room (drag a box, or tap the corners), then tap <b>Add pins</b> and tap where each thing is (tap <b>Done</b> when you've added them all; holding on empty map space also drops a pin). A tap only selects a room or pin; to move the selected one, drag it (on a phone, hold it a moment first), or drag a room's <b>Move</b> handle or its corners. <b>Lock rooms</b> (on once a map has rooms) keeps walls from being grabbed while you place pins. <b>Undo</b> and <b>Redo</b> take back any change (Ctrl+Z on a computer; arrow keys nudge, Delete removes, Escape deselects). The details of what's selected open below the map on a phone (drag the sheet up or down) and beside it on a computer, with <b>Duplicate</b> for things like TVs and <b>Everything on this map</b> to find any room or pin. Unsaved changes stay on the device and are offered back if the editor is closed before <b>Save maps</b>. Link a pin or a whole area to checklist tasks (tick them in the pin's list in Edit maps, several at once, or link from the task in Edit checklists), and those tasks get a map-pin button at the right end of the task. Tapping it opens the map over the checklist with every linked room and pin lit up; tap a name under the map to zoom to it, and ✕ to go straight back to where you were.</p>
+  <p class="g-tip"><b>Practice run:</b> in Shift Checklists, under Managers, <b>Practice run</b> lets you go through an opening or closing exactly as staff see it, camera and all, without it counting. It isn't on the Dashboard or in Review shifts, problems aren't sent to anyone, and its photos are deleted the next day. Good for testing list changes or training someone.</p>
+</div></details>
+<p class="g-foot">Still stuck? Ask a manager, or use App problem? at the bottom of the menu.</p>
+
+</main>
+<script>
+// The pictures, kept here so this page is one file. Each "/" is split off so the page loads safely in Apps Script.
+// 2.36: the Camping page shows only when the guide was opened for someone the Camping switch allows. From the app the server
+// unhides it (doGet); on the website's copy the address says so.
+if(/[?&]camp=1/.test(location.search)){var gCamp=document.getElementById('camping');if(gCamp)gCamp.hidden=false}
+const IMG={};   // 2.23: the pictures arrive after the guide opens (tools/pack-guide.js, appGuideImg)
+// 2.23: the pictures come in packs after the guide opens (GuideImg1, GuideImg2, ...; made by tools/pack-guide.js), so the
+// text, chapters and search are there at once. A picture on its way shows a light box; one that never arrives is left out.
+const GUIDE_PACKS=9;
+function gImgShow(){document.querySelectorAll('img[data-img]').forEach(function(im){var s=IMG[im.dataset.img];if(s&&im.getAttribute('src')!==s)im.src=s})}
+function gImgPack(t){var m=String(t||'').match(/<div id="gimgpack"[^>]*>([\s\S]*?)<\/div>/);if(!m)return;
+  m[1].split(/\r?\n/).forEach(function(l){var i=l.indexOf(':');if(i>0)IMG[l.slice(0,i).trim()]='data:image/webp;base64,'+l.slice(i+1).trim().replace(/-/g,'+').replace(/_/g,'\/')});gImgShow()}
+function gImgLoad(n,tries){
+  tries=tries||0;
+  if(n>GUIDE_PACKS){document.querySelectorAll('img[data-img]').forEach(function(im){if(!IMG[im.dataset.img])im.remove()});return}
+  var next=function(){gImgLoad(n+1,0)},again=function(){if(tries<2)setTimeout(function(){gImgLoad(n,tries+1)},1500*(tries+1));else next()};
+  var fromServer=function(){if(GS)google.script.run.withSuccessHandler(function(t){gImgPack(t);next()}).withFailureHandler(again).appGuideImg(n);else next()};
+  if(window.OW_SITE&&window.OW_SITE.guideImgs){fetch('guide-img-'+n+'.txt').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(t){gImgPack(t);next()}).catch(fromServer);return}
+  fromServer();
+}
+gImgShow();
+// Tap a picture to see it bigger; tap again to close.
+document.addEventListener('click',function(e){
+  var z=document.querySelector('.g-zoom');if(z){z.remove();return}
+  var im=e.target.closest('.g-fig img');if(!im)return;
+  var d=document.createElement('div');d.className='g-zoom';var b=document.createElement('img');b.src=im.src;b.alt=im.alt;d.appendChild(b);document.body.appendChild(d);
+});
+// ----- Common questions: managers can change them (saved as Guide questions.json in Drive); these are the starting set -----
+var FAQ_DEFAULT=[{"q": "The app says it's locked: too many wrong tries.", "a": "Wait 15 minutes, then try again. If it's your own PIN you've forgotten, ask a manager to reset it in **Team and admin**. If it keeps happening, tell Tyler."}, {"q": "I have no signal out at the stalls. Will I lose my work?", "a": "No. Saved stalls, checklist taps and photos wait in the app and send by themselves when the signal comes back. Keep the app open until the bottom says \"All saved\"."}, {"q": "I took a photo of the wrong thing.", "a": "In a checklist, tap the photo and choose to retake it. The new one replaces it. In inventory, open the photo and tap **Delete photo**, then take a new one."}, {"q": "I can't finish a checklist task (we're out of soap, something's broken).", "a": "Tap the task, then **Can't do it**, and pick a reason. Use **Running low?** for supplies. Never just skip it."}, {"q": "Someone helped me but isn't on the app.", "a": "Open the task and tap **Someone else did this**, then pick or type their name. It's recorded as theirs, logged by you."}, {"q": "Two of us are opening together.", "a": "The first person taps **Start opening**. The second opens Shift Checklists on their own phone and taps the same button to join. Each task records who did it."}, {"q": "How do I print a test page for the opening?", "a": "Open the **Test the printer** task and tap **Print a test page**. It opens a test sheet and your phone's or computer's print window. On an iPhone, if the window doesn't open, tap Share, then Print."}, {"q": "The opener flagged a problem with my closing.", "a": "It shows at the top of Shift Checklists with their photo. Tap **Got it**, and add a reply if there's more to the story."}, {"q": "A renter says they already fixed it.", "a": "If they used the \"I fixed it\" link, it's in Replies & Calls under \"I fixed it\". If they replied by email, open the conversation and pick **Fixed, records updated**."}, {"q": "A renter's email or permit date is wrong in the report.", "a": "Open their conversation (or their card in Calls to make) and tap **Update information**. It changes the report and keeps the old value in the notes."}, {"q": "The numbers on the Dashboard look off.", "a": "Tap the line to see the details. Numbers only count stalls that have reached the report, which can take a few minutes after saving. If something still looks wrong, use **Report a problem** in the menu."}, {"q": "Something's broken or confusing.", "a": "Tap **Report a problem** in the menu. It goes straight to Tyler."}];
+var FAQ=FAQ_DEFAULT.slice(),FAQ_VER=0,FAQ_CODE='';
+var GS=(typeof google!=='undefined'&&google.script&&google.script.run)?google.script.run:null;
+gImgLoad(1);   // 2.23: the pictures
+function gEsc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function gFmt(t){return gEsc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
+function faqRender(){
+  var q=document.getElementById('faqq').value.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean),n=0,html='';
+  FAQ.forEach(function(f){var t=(f.q+' '+f.a).toLowerCase();if(words.length&&!words.every(function(w){return t.indexOf(w)>=0}))return;n++;
+    html+='<details'+(words.length?' open':'')+'><summary>'+gEsc(f.q)+'</summary><p>'+gFmt(f.a)+'</p></details>'});
+  document.getElementById('faqlist').innerHTML=html;document.getElementById('faqnone').hidden=n>0;
+}
+document.getElementById('faqq').addEventListener('input',faqRender);
+faqRender();
+if(GS){
+  GS.withSuccessHandler(function(r){if(r&&r.list&&r.list.length){FAQ=r.list;FAQ_VER=r.ver||0;faqRender()}else if(r)FAQ_VER=r.ver||0;document.getElementById('faqedit').hidden=false})
+    .withFailureHandler(function(){document.getElementById('faqedit').hidden=false}).appGuideFaq();
+}
+// Editing the questions (manager code)
+var ED=null;
+function faqEdRender(msg){
+  var box=document.getElementById('faqed');
+  if(!FAQ_CODE){box.innerHTML='<div class="g-ed"><b>Manager code</b><input id="faqcode" type="password" inputmode="numeric" autocomplete="off" placeholder="Manager code"><p class="g-msg" id="faqmsg">'+gEsc(msg||'')+'</p><div class="g-edrow"><button type="button" class="g-btn primary" data-fe="code">Continue</button><button type="button" class="g-btn" data-fe="close">Cancel</button></div></div>';
+    setTimeout(function(){var i=document.getElementById('faqcode');if(i)i.focus()},50);return}
+  var h='<p class="g-note2">Change, add, reorder or delete questions. Put <b>**double stars**</b> around words to make them bold. Everyone sees the changes the next time they open the guide.</p>';
+  h+='<div class="g-edrow"><button type="button" class="g-btn" data-fe="add">+ Add a question</button></div>';
+  ED.forEach(function(f,i){h+='<div class="g-ed" data-i="'+i+'"><input data-k="q" maxlength="200" placeholder="The question, the way staff would ask it" value="'+gEsc(f.q)+'"><textarea data-k="a" maxlength="1500" placeholder="The answer">'+gEsc(f.a)+'</textarea>'+
+    '<div class="g-edrow"><button type="button" class="g-btn" data-fe="up" '+(i?'':'disabled')+' aria-label="Move up">↑</button><button type="button" class="g-btn" data-fe="down" '+(i<ED.length-1?'':'disabled')+' aria-label="Move down">↓</button><button type="button" class="g-btn quiet" data-fe="del">Delete</button></div></div>'});
+  h+='<p class="g-msg" id="faqmsg">'+gEsc(msg||'')+'</p><div class="g-edrow"><button type="button" class="g-btn primary" data-fe="save">Save questions</button><button type="button" class="g-btn" data-fe="close">Cancel</button></div>';
+  box.innerHTML=h;
+}
+document.getElementById('faqedit').addEventListener('click',function(){
+  ED=FAQ.map(function(f){return {q:f.q,a:f.a}});
+  ['faqlist','faqq','faqnone'].forEach(function(id){document.getElementById(id).hidden=true});
+  document.getElementById('faqed').hidden=false;this.hidden=true;faqEdRender('');
+});
+function faqEdClose(){var b=document.getElementById('faqed');b.hidden=true;b.innerHTML='';document.getElementById('faqlist').hidden=false;document.getElementById('faqq').hidden=false;document.getElementById('faqedit').hidden=false;ED=null;faqRender()}
+document.getElementById('faqed').addEventListener('input',function(e){var b=e.target.closest('[data-i]');if(b&&e.target.dataset.k)ED[+b.dataset.i][e.target.dataset.k]=e.target.value});
+document.getElementById('faqed').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='faqcode'){var b=document.querySelector('[data-fe="code"]');if(b)b.click()}});
+document.getElementById('faqed').addEventListener('click',function(e){
+  var b=e.target.closest('[data-fe]');if(!b)return;var a=b.dataset.fe,box=b.closest('[data-i]'),i=box?+box.dataset.i:-1,t;
+  if(a==='close'){if(ED&&FAQ_CODE&&JSON.stringify(ED)!==JSON.stringify(FAQ.map(function(f){return {q:f.q,a:f.a}}))&&!confirm('Throw away your changes to the questions?'))return;return faqEdClose()}
+  if(a==='code'){var c=document.getElementById('faqcode').value.trim();if(!c)return;b.disabled=true;
+    GS.withSuccessHandler(function(){FAQ_CODE=c;faqEdRender('')}).withFailureHandler(function(x){var m=String(x&&x.message||x);faqEdRender(/MGRCODE/.test(m)?'That’s not the manager code.':m)}).appGuideMgr(c);return}
+  if(a==='add'){ED.unshift({q:'',a:''});faqEdRender('');var f=document.querySelector('#faqed [data-i="0"] input');if(f)f.focus();return}
+  if(a==='del'){if((ED[i].q||ED[i].a)&&!confirm('Delete this question?'))return;ED.splice(i,1);return faqEdRender('')}
+  if(a==='up'&&i>0){t=ED[i-1];ED[i-1]=ED[i];ED[i]=t;return faqEdRender('')}
+  if(a==='down'&&i<ED.length-1){t=ED[i+1];ED[i+1]=ED[i];ED[i]=t;return faqEdRender('')}
+  if(a==='save'){
+    var list=ED.map(function(f){return {q:f.q.trim(),a:f.a.trim()}}).filter(function(f){return f.q||f.a});
+    if(list.some(function(f){return !f.q||!f.a})){document.getElementById('faqmsg').textContent='Each question needs both the question and an answer.';return}
+    b.disabled=true;b.textContent='Saving…';
+    GS.withSuccessHandler(function(r){FAQ=r.list;FAQ_VER=r.ver;faqEdClose()})
+      .withFailureHandler(function(x){b.disabled=false;b.textContent='Save questions';var m=String(x&&x.message||x);if(/MGRCODE/.test(m)){FAQ_CODE='';return faqEdRender('That code didn’t work. Enter the manager code again.')}document.getElementById('faqmsg').textContent=m})
+      .appGuideFaqSave(FAQ_CODE,list,FAQ_VER);
+  }
+});
+// Topics open when you jump to them; "Open all" opens or closes every topic.
+function gOpen(t){if(t&&t.tagName==='DETAILS')t.open=true}
+document.getElementById('openall').addEventListener('click',function(){var all=document.querySelectorAll('details.g-sec'),open=[].some.call(all,function(d){return !d.open});[].forEach.call(all,function(d){d.open=open});this.textContent=open?'Close all':'Open all'});
+// Contents links open the topic and scroll to it (works inside the app's window too).
+document.querySelectorAll('.g-toc a').forEach(function(a){a.addEventListener('click',function(e){var t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();gOpen(t);t.scrollIntoView({behavior:'smooth'})}})});
+</script>
+</body></html>
