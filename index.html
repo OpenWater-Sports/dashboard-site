@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"542f99359b37",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"d8b8cf3f6a46",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -950,6 +950,7 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
       <button class="navi" id="finishbtn" type="button" hidden><span data-ico="finish"></span><span class="nt" id="finisht"></span><span class="nc" id="finishn"></span></button>
     </div>
     <div class="navgrp"><div class="navlbl">Tools</div>
+      <button class="navi" id="updbtn" data-scr="upd" type="button"><span data-ico="edit"></span><span class="nt">Update information</span></button>
       <button class="navi" id="needsbtn" data-scr="needs" type="button"><span data-ico="wrench"></span><span class="nt">Report a problem</span><span class="hb-badge" id="needsbadge" hidden></span></button>
       <button class="navi" id="phonesbtn" data-scr="phones" type="button"><span data-ico="phone"></span><span class="nt">Phone book</span></button>
       <button class="navi" id="calbtn" type="button" hidden><span data-ico="calendar"></span><span class="nt">Calendar</span></button>
@@ -1052,6 +1053,7 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
   <div id="phones" hidden></div>
   <div id="camp" hidden></div>
   <div id="mem" hidden></div>
+  <div id="upd" hidden></div>
 
   <!-- email signature -->
   <div id="sig" hidden>
@@ -1407,7 +1409,7 @@ function err(e){return nice((e&&e.message)||String(e))}
    AREA_STUBS lists the functions the rest of the page calls in each area. Until the area is in, each of those names is a
    stand-in that loads the area and then calls the real one; the area's own function then replaces the stand-in.
    tools/check-basics.js checks every name here exists in its area. A new area: see "Where new features go" in docs/HANDOFF.md. */
-const AREA_NAMES={Dashboard:'the Dashboard',Inventory:'Stall Inventory',Replies:'Replies & Calls',Me:'Settings',History:'Past months',Tools:'Report a problem and the phone book',Camping:'Camping',Members:'Memberships'};
+const AREA_NAMES={Dashboard:'the Dashboard',Inventory:'Stall Inventory',Replies:'Replies & Calls',Me:'Settings',History:'Past months',Tools:'Report a problem and the phone book',Camping:'Camping',Members:'Memberships',Update:'Update information'};
 const AREA_STUBS={
   Dashboard:["ckHomeNow","renderMods","tdCk","tdDesk","tdInboxRows","tdInv","tdOldest","tdOpenItem","tdTeam"],
   Inventory:["closeCam","excuseOpen","leaveStall","loadHome","ntWalkCards","openSection","openStallKey","renderHome","renderStall","renderStrip"],
@@ -1416,7 +1418,8 @@ const AREA_STUBS={
   History:["histOpen","histSearch","pastOpen","pastPick"],
   Tools:["appProbOpen","needsFromCk","needsOpen","phonesOpen","toolsJobDone"],
   Camping:["campCamperOpen","campOpen"],
-  Members:["memOpen"]
+  Members:["memOpen"],
+  Update:["updOpen"]
 };
 /* 2.30: the month button on Stall Inventory, Violation Notices, Reports and the Dashboard's tracker (tab: inv, mail or rep),
    and the lookup buttons (data-hist: 'search', or a lake and stall key). Their screens are in the History area. */
@@ -1477,7 +1480,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.62',APP_UPDATED='Dec 12, 2026';
+const APP_VERSION='2.64',APP_UPDATED='Dec 12, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1583,12 +1586,12 @@ let form={}, formStart='';   // current stall's entries, and how they looked whe
 let MAILLAKE='all';
 
 /* ---------- screens ---------- */
-function show(id){if(typeof SPD!=='undefined'&&SPD.scr!==id){SPD.scr=id;spdWatch('screen:'+id,$('#'+id),id)}['start','who','signin','login','home','mail','walk','hub','sig','ck','team','past','lookup','needs','phones','camp','mem'].forEach(s=>{const el=$('#'+s);if(el)el.hidden=s!==id});   // a missing screen (like the checklists, if their file isn't there) never stops the rest
+function show(id){if(typeof SPD!=='undefined'&&SPD.scr!==id){SPD.scr=id;spdWatch('screen:'+id,$('#'+id),id)}['start','who','signin','login','home','mail','walk','hub','sig','ck','team','past','lookup','needs','phones','camp','mem','upd'].forEach(s=>{const el=$('#'+s);if(el)el.hidden=s!==id});   // a missing screen (like the checklists, if their file isn't there) never stops the rest
   document.body.classList.toggle('sigwide',id==='sig');document.body.classList.toggle('teamwide',id==='team');$('#footer').hidden=id!=='walk';
   document.body.classList.toggle('walking',id==='walk');document.body.classList.toggle('invhome',id==='home');{const lb=$('#loadbar');if(lb)lb.classList.toggle('on',id==='start'&&LOADN>0)}document.body.classList.toggle('onstart',id==='start');document.body.classList.toggle('onlogin',id==='login');navSync(id);document.body.classList.toggle('hubwide',id==='hub');
   if(id!=='walk'&&id!=='hub'&&typeof HB_RET!=='undefined'&&HB_RET){HB_RET=null;const wr=$('#walkret');if(wr)wr.hidden=true}
   if(id!=='hub'&&typeof H!=='undefined'){clearTimeout(H.timer);H.openId='';H.open=null;H.stall=null;H.call=null;H.fixr=null;H.mc=null;H.tx=null}
-  $('#backstart').hidden=!(id==='home'||id==='mail'||id==='hub'||id==='sig'||id==='ck'||id==='team'||id==='past'||id==='lookup'||id==='needs'||id==='phones'||id==='camp'||id==='mem');document.body.classList.toggle('pastwide',id==='past'||id==='lookup');document.body.classList.toggle('toolwide',id==='needs'||id==='phones'||id==='camp'||id==='mem');$('#apptitle').textContent=id==='mem'?'Memberships':id==='camp'?'Camping':id==='needs'?'Report a problem':id==='phones'?'Phone book':id==='past'?'Past month':id==='lookup'?'Renter history':id==='team'?'Team and admin':id==='ck'?'Shift Checklists':id==='sig'?'Email Signature':id==='mail'?'Violation Notices':id==='hub'?'Replies & Calls':id==='home'||id==='walk'?'Stall Inventory':id==='start'?hiText():'Dashboard';window.scrollTo(0,0);setTimeout(()=>ping(true),50)}
+  $('#backstart').hidden=!(id==='home'||id==='mail'||id==='hub'||id==='sig'||id==='ck'||id==='team'||id==='past'||id==='lookup'||id==='needs'||id==='phones'||id==='camp'||id==='mem'||id==='upd');document.body.classList.toggle('pastwide',id==='past'||id==='lookup');document.body.classList.toggle('toolwide',id==='needs'||id==='phones'||id==='camp'||id==='mem'||id==='upd');$('#apptitle').textContent=id==='upd'?'Update information':id==='mem'?'Memberships':id==='camp'?'Camping':id==='needs'?'Report a problem':id==='phones'?'Phone book':id==='past'?'Past month':id==='lookup'?'Renter history':id==='team'?'Team and admin':id==='ck'?'Shift Checklists':id==='sig'?'Email Signature':id==='mail'?'Violation Notices':id==='hub'?'Replies & Calls':id==='home'||id==='walk'?'Stall Inventory':id==='start'?hiText():'Dashboard';window.scrollTo(0,0);setTimeout(()=>ping(true),50)}
 /** The lakes on a stand-in report right now ({Draper: {month, from, arrived, ...}}), from getHome. */
 const sinAny=l=>(HOME&&HOME.standin&&HOME.standin[l])||null;
 const sinOf=l=>{const s=sinAny(l);return s&&s.kind!=='city'?s:null};
@@ -1869,7 +1872,8 @@ const ICON={home:'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z
   pen:'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
   team:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6',
   finish:'M4 6.5h9M4 12h9M4 17.5h6M14.5 17l2.3 2.3 4.2-4.6',
-  card:'M3 6.5h18v11H3zM3 10h18M6.5 14.5h4'};
+  card:'M3 6.5h18v11H3zM3 10h18M6.5 14.5h4',
+  edit:'M3 5.5h12M3 10h8M3 14.5h5M13 20l.8-3.2 6.4-6.4a1.7 1.7 0 0 1 2.4 2.4l-6.4 6.4z'};
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICON[n]||'')+'"/></svg>'}
 document.querySelectorAll('[data-ico]').forEach(e=>{e.innerHTML=ico(e.dataset.ico)});
 /*
@@ -1999,7 +2003,7 @@ $('#backstart').addEventListener('click',()=>startScreen());
 // "How it works" opens the picture guide full screen (Guide.html, served at ?guide=1). Without the web address, the short list is shown instead.
 $('#helpbtn').addEventListener('click',()=>{
   if(!BOOT.url){$('#help').hidden=false;return}
-  const u=BOOT.url+'?guide=1'+(HOME&&HOME.camping?'&camp=1':'');let o=$('#guideov');   // 2.36: camp=1 asks for the guide's Camping page (shown only while the switch allows this person)
+  const u=BOOT.url+'?guide=1'+(HOME&&HOME.camping?'&camp=1':'')+(window.GUIDE_NEW?'&new=1':'');window.GUIDE_NEW=false;let o=$('#guideov');   // 2.64: new=1 opens What's new (See all on the Dashboard's card)   // 2.36: camp=1 asks for the guide's Camping page (shown only while the switch allows this person)
   if(o&&o.dataset.u!==u){o.remove();o=null}
   if(!o){o=document.createElement('div');o.id='guideov';o.className='guideov';
     o.innerHTML='<div class="guidebar"><b>How it works</b><a class="btn small quiet" target="_blank" rel="noopener">Open in new tab</a><button class="btn small" type="button">Close</button></div><iframe title="How the app works"></iframe>';
@@ -2008,6 +2012,7 @@ $('#helpbtn').addEventListener('click',()=>{
 /* ---------- 2.35: Needs fixing, the phone book and App problem? Their screens are in the Tools area (source/Tools.src.html).
    App problem? took the place of Report a problem: it goes to the admin's list in the app, nothing is emailed. ---------- */
 $('#needsbtn').addEventListener('click',()=>needsOpen());
+$('#updbtn').addEventListener('click',()=>updOpen({from:'menu'}));
 $('#phonesbtn').addEventListener('click',()=>phonesOpen());
 $('#approbbtn').addEventListener('click',()=>appProbOpen());
 /* 2.36: Camping (its screens are the Camping area). The menu button shows only when the admin's switch allows this person (getHome's camping);

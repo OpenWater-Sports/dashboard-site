@@ -187,6 +187,7 @@ details.g-sec>summary::after{content:"+";font-size:26px;font-weight:600;color:va
 details.g-sec[open]>summary::after{content:"−"}
 details.g-sec[open]>summary{border-bottom:1px solid var(--line)}
 .g-secbody{padding:2px 14px 12px}
+.g-new{border-top:1px solid var(--line,#C2CCD4);padding:8px 0}.g-new h3{margin:4px 0}.g-new h3 small{font-weight:500;color:var(--muted)}.g-new ul{margin:4px 0;padding-left:20px}.g-new .g-mgr{color:var(--muted)}
 .g-ed{border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;background:var(--paper)}
 .g-ed input,.g-ed textarea{width:100%;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);margin:4px 0}
 .g-ed textarea{min-height:80px;resize:vertical}
@@ -205,7 +206,7 @@ details.g-sec[open]>summary{border-bottom:1px solid var(--line)}
   <p class="g-lede">Start with the common questions, or open a topic below for a walk-through with pictures. The pictures use made-up names and numbers.</p>
 </header>
   <nav class="g-toc" aria-label="Topics">
-    <a href="#faq">Questions</a><a href="#start">Getting started</a><a href="#home">The Dashboard and the menu</a><a href="#checklists">Opening &amp; closing</a><a href="#inventory">Stall inventory</a><a href="#notices">Violation notices</a><a href="#replies">Replies &amp; calls</a><a href="#managers">For managers</a>
+    <a href="#faq">Questions</a><a href="#start">Getting started</a><a href="#home">The Dashboard and the menu</a><a href="#checklists">Opening &amp; closing</a><a href="#inventory">Stall inventory</a><a href="#notices">Violation notices</a><a href="#replies">Replies &amp; calls</a><a href="#managers">For managers</a><a href="#whatsnew">What’s new</a>
   </nav>
 
 <section id="faq" class="g-faq">
@@ -298,8 +299,9 @@ details.g-sec[open]>summary{border-bottom:1px solid var(--line)}
   <p class="g-tip"><b>For the admin</b>: when the City's report arrives for a lake on a stand-in, the lake’s This month card on the Dashboard moves to Reconcile, and its button opens Reconcile in Team and admin.</p>
   <p class="g-tip"><b>Sign out</b> at the end of your shift on a shared phone or the front desk computer, so the next person signs in as themselves. <b>Sign out and close</b> (in the menu: beside Sign out under your name card on a computer, under your name card on a phone) does both in one tap: it saves first (or asks if something is still uploading), signs you out, and closes the app’s window where the device allows it, like the iMac’s app or a window opened from the Dock, a home-screen icon or a bookmark. On an iPhone, or after you’ve clicked around inside the City’s permits page or the calendar, the window can’t be closed by the app, so it simply signs you out. A front desk stays a front desk. If nobody uses the app for 30 minutes, it signs out by itself (a bar warns for the last minute; tap anywhere to stay signed in).</p>
   <p class="g-tip"><b>Your own phone?</b> In <b>You and this device</b>, turn on <b>Stay signed in on this device</b> and the 30-minute sign-out doesn't run there. Only use it on a device nobody else uses, never on a shared phone or the front desk computer. Opening the app again still asks for your PIN, unless Face ID is on (see Staying signed in). If you don't see the setting, the admin has turned it off for everyone.</p>
-  <p class="g-tip"><b>Who else is on?</b> On a computer, the line under your name card (“Also on: Sam, Gavin”) shows who else is using the app right now; point at it to see where.</p>
+  <p class="g-tip"><b>Who else is on?</b> On a computer, the line under your name card (“Also on: Sam, Riley”) shows who else is using the app right now; point at it to see where.</p>
 <p class="g-tip"><b>You and this device</b> (tap your name card, or the gear on it): <b>You</b> is your name as it is on the team list, your PIN, Face ID and the light or dark look; <b>This device</b> is which lake you're at today, walk order, new stalls start as, the camera, calling back from this device and, for managers, the front desk. Your profile: your name as it is on the team list, and, if you like, the first name the app calls you (“Hi Ty.”), your phone, a personal email and an emergency contact. All of it is optional, and only you, the managers and the admin see it. <b>Change my PIN</b> is there too: your current PIN, then the new one twice (same rules as choosing one). This device stays signed in; your other devices ask for the new PIN. Guests don't have a profile until they're added to the team list.</p>
+  <p class="g-tip"><b>What’s new</b> (2.64): after an update, a card at the top of the Dashboard lists what changed (managers also see the lines for managers), once. <b>Got it</b> puts it away on every device you sign in on; <b>See all</b> opens <a href="#whatsnew">What’s new</a> at the end of this guide.</p>
 </div></details>
 
 <details class="g-sec" id="checklists"><summary><h2>Opening &amp; closing checklists</h2></summary><div class="g-secbody">
@@ -459,9 +461,9 @@ details.g-sec[open]>summary{border-bottom:1px solid var(--line)}
         <ul>
           <li><b>Close without replying</b>: No reply needed, or Resolved.</li>
           <li><b>Snooze</b> it until a date.</li>
-          <li><b>Forward</b> it to Bridgette, Mike, Owen, Keaton or the City office. The renter isn't included.</li>
+          <li><b>Forward</b> it to someone who should see it (for example Dana at the City, Pat, Riley or the City office). The renter isn't included.</li>
           <li><b>More time granted</b> asks <b>When will they have it done?</b>: This weekend (the coming Sunday), End of next week (next Friday) or Pick a date. Nothing is picked for you; if their reply names a time (“this weekend”, “Friday”, “by the 20th”) that choice is marked Suggested with their words beside it, and you still tap it. The date goes into the email (“We’ve noted that you’ll have this fixed by Sun, Dec 13”) and becomes the stall’s deadline and their plan. The City office is copied.</li>
-      <li><b>Update information</b> fixes an email, permit date, registration or phone number in the report. If their reply has photos, the photo stays open with the form (beside it on a computer, pinned at the top on a phone): scroll or pinch to zoom, drag to move, ↻ to turn it, ‹ › for the next photo, Hide photo to fold it away.</li>
+      <li><b>Update information</b> (2.63) opens its own screen on that renter, with their message and photo beside it (on a phone the photo is pinned at the top: scroll or pinch to zoom, drag to move, ↻ to turn it, ‹ › for the next photo, Hide photo to fold it away). It’s also on the Dashboard’s quick buttons, under Tools in the menu, on the stall screen, Desk, History and the “I fixed it” card. Change any line (each shows what’s on file now): each stall’s permit and registration, then phone, email and the secondary contact (managers and the admin can also fix the name). Tap where it came from (Renter email, Renter call, City / Bridgette, Receipt or photo, Seen at the stall, Other). If the change takes care of codes 1, 4 or 7, pick <b>Log corrected</b> (the date they gave), <b>Note it instead</b> (a fix still on its way; the code stays) or <b>Leave it</b>. <b>Check the changes</b> shows exactly what goes in before <b>Save to the report</b>. A stall with two renters asks which one first. Every change is listed on the card and in History: old and new, where it came from, who and when.</li>
         </ul></li>
     </ol>
     <p class="g-note">Above the reply, <b>Stall and records</b> has <b>Open</b> (jumps to that stall's inventory page; <b>Back to the reply</b> brings you back with your reply as you left it), <b>the lake's report</b>, and <b>Update information</b>. After you tap Send, you have 8 seconds to <b>Undo</b>. Team notes on a conversation are only for staff and are never emailed.</p><p class="g-note"><b>Renter notes</b> (the dashed line in the renter info at the top) are about the renter, not one conversation: they show on every reply from them, on each of their stalls in Stall Inventory and in Renter history, month after month. Tap the line to read them all or <b>Add a note</b>, or tap <b>Save as renter note</b> under something the renter wrote to keep their words (shorten them first). Only whoever wrote a note, or a manager, can change or remove it. A note marked <b>check it’s the same renter</b> matched by name only: tap <b>Same renter</b> if it is. Staff only, never emailed or sent to the City.</p></div>
@@ -571,6 +573,35 @@ details.g-sec[open]>summary{border-bottom:1px solid var(--line)}
   <p class="g-tip"><b>Maps:</b> <b>Map</b> on the Shift Checklists screen shows a blueprint of the building, with pins for where things are (supplies, doors, power, cleaning). Type in the search box (like "pump" or "soap") and tap a result to see it on the map. Pinch or use + and − to zoom, and drag to move around. <b>Fit</b> shows the building; <b>All</b> shows everything, including spots outside. Managers add rooms and pins with <b>Edit maps</b>: upload a photo, use <b>Align photo</b> to move, turn and size it until the walls line up with the grid (drag, two fingers, or the fine − and + buttons), draw each room (drag a box, or tap the corners), then tap <b>Add pins</b> and tap where each thing is (tap <b>Done</b> when you've added them all; holding on empty map space also drops a pin). A tap only selects a room or pin; to move the selected one, drag it (on a phone, hold it a moment first), or drag a room's <b>Move</b> handle or its corners. <b>Lock rooms</b> (on once a map has rooms) keeps walls from being grabbed while you place pins. <b>Undo</b> and <b>Redo</b> take back any change (Ctrl+Z on a computer; arrow keys nudge, Delete removes, Escape deselects). The details of what's selected open below the map on a phone (drag the sheet up or down) and beside it on a computer, with <b>Duplicate</b> for things like TVs and <b>Everything on this map</b> to find any room or pin. Unsaved changes stay on the device and are offered back if the editor is closed before <b>Save maps</b>. Link a pin or a whole area to checklist tasks (tick them in the pin's list in Edit maps, several at once, or link from the task in Edit checklists), and those tasks get a map-pin button at the right end of the task. Tapping it opens the map over the checklist with every linked room and pin lit up; tap a name under the map to zoom to it, and ✕ to go straight back to where you were.</p>
   <p class="g-tip"><b>Practice run:</b> in Shift Checklists, under Managers, <b>Practice run</b> lets you go through an opening or closing exactly as staff see it, camera and all, without it counting. It isn't on the Dashboard or in Review shifts, problems aren't sent to anyone, and its photos are deleted the next day. Good for testing list changes or training someone.</p>
 </div></details>
+<details class="g-sec" id="whatsnew"><summary><h2>What’s new</h2></summary><div class="g-secbody">
+  <p>Each update’s changes, newest first. The Dashboard shows the newest once, after you sign in.</p>
+  <div id="g-newlist"></div>
+</div></details>
+<!-- 2.64: the What's new list. ONE place for it: the guide draws it, and the app's card reads it from here (WhatsNew.js). Newest first; up to 3 lines in "all", manager lines in "mgr". -->
+<script type="application/json" id="g-whatsnew">
+[
+ {
+  "v": "2.64",
+  "date": "Dec 12, 2026",
+  "all": [
+   "This card shows what changed after each update. Got it hides it; See all lists past updates in How it works."
+  ],
+  "mgr": []
+ },
+ {
+  "v": "2.63",
+  "date": "Dec 12, 2026",
+  "all": [
+   "Update information has its own screen: on the Dashboard, in the menu under Tools, and on replies, calls, stalls and History.",
+   "Pick where the change came from, check it, then save. Each change shows on the renter’s card and in History.",
+   "When a new permit or registration fixes code 1, 4 or 7, it can log it corrected, or note that the fix is on its way."
+  ],
+  "mgr": [
+   "Managers: you can also fix a renter’s name."
+  ]
+ }
+]
+</script>
 <p class="g-foot">Still stuck? Ask a manager, or use App problem? at the bottom of the menu.</p>
 
 </main>
@@ -659,6 +690,13 @@ document.getElementById('faqed').addEventListener('click',function(e){
       .appGuideFaqSave(FAQ_CODE,list,FAQ_VER);
   }
 });
+// 2.64: What's new, drawn from the list above. The app's See all opens the guide with new=1, which opens it.
+(function(){var el=document.getElementById('g-newlist'),L=[];try{L=JSON.parse(document.getElementById('g-whatsnew').textContent)}catch(e){L=[]}
+  el.innerHTML=L.map(function(x){return '<div class="g-new"><h3>'+gEsc(x.v)+' <small>'+gEsc(x.date||'')+'</small></h3><ul>'+(x.all||[]).map(function(t){return '<li>'+gEsc(t)+'</li>'}).join('')+(x.mgr||[]).map(function(t){return '<li class="g-mgr">'+gEsc(t)+'</li>'}).join('')+'</ul></div>'}).join('')||'<p class="g-note2">Nothing yet.</p>';
+  var go=function(){var t=document.getElementById('whatsnew');t.open=true;setTimeout(function(){t.scrollIntoView()},50)};
+  if(typeof google!=='undefined'&&google.script&&google.script.url)google.script.url.getLocation(function(l){if(l&&l.parameter&&l.parameter['new'])go()});
+  else if(/[?&]new=1/.test(location.search))go();
+})();
 // Topics open when you jump to them; "Open all" opens or closes every topic.
 function gOpen(t){if(t&&t.tagName==='DETAILS')t.open=true}
 document.getElementById('openall').addEventListener('click',function(){var all=document.querySelectorAll('details.g-sec'),open=[].some.call(all,function(d){return !d.open});[].forEach.call(all,function(d){d.open=open});this.textContent=open?'Close all':'Open all'});
