@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0C1620" media="(prefers-color-scheme: dark)">
 <title>OpenWater Sports Dashboard</title>
 <script>
-window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"675b889897ca",check:true,areas:true};
+window.OW_SITE={api:"https://script.google.com/macros/s/AKfycbyjobbp1hn5cOiDEakVDhEEupZ2gx5qaE4v7T7_pLO4CTiz3C59roFuftNsSeIDVFBSkQ/exec",build:"297f71fff533",check:true,areas:true};
 </script>
 <script>
 /* OpenWater Sports Dashboard: stands in for Google's google.script.run when the page opens from the company's own
@@ -822,7 +822,7 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
   .navfoot{order:10;margin-top:0;padding:0 6px 0}
   #mepanel{align-items:stretch;justify-content:flex-end}
   #mepanel .sheetin{width:440px;max-width:440px;height:100%;max-height:none;border-radius:0;margin:0}
-  /* 2.48.4 (Tyler, Dec 8: "I don't want this left menu to scroll"): one Sign out and close (beside Sign out, under the name card), permits on one line, tighter;
+  /* 2.48.4 (Dec 8: "I don't want this left menu to scroll"): one Sign out and close (beside Sign out, under the name card), permits on one line, tighter;
      on a short window the logo and the name card stay put and only the middle list scrolls, its scrollbar shown only on hover */
   .navin{overflow:hidden;padding-top:8px;padding-bottom:8px}
   .navbrand{padding:10px 12px 8px;margin:-8px -10px 4px}.nbmark .logo-mark{width:50px}.nbmark img[data-brand]{width:104px}
@@ -889,7 +889,7 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
 #who .wver{margin:8px 0 0;font-size:12.5px;color:#4E5E6E;text-align:center}#who .wcard .wlogo img{height:56px}#who .wcard .wver{text-align:left;margin-top:14px}
 @media (max-width:999px){#who .wcard{display:block;margin:0;border-radius:0}}
 @media (max-width:999px){#who{overflow-x:hidden}#who .wtop{flex:none;position:relative;z-index:1;padding:calc(18px + env(safe-area-inset-top)) 26px 0}#who .wtop>.wlogo{margin:0 0 16px}#who .wtop>.wlogo img{height:34px}#who .wsky:not(.desk){--sand:max(70px,34%);position:relative;z-index:0;flex:1 0 auto;min-height:124px;margin:10px 0 -28px}#who .wsky:not(.desk)::before{content:"";position:absolute;left:0;right:0;top:-150px;height:calc(150px + (100% - var(--sand) + 14px)*.14);background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.5));z-index:-2}#who .wsand{bottom:0;height:var(--sand)}#who .wsea{top:0;height:calc(100% - var(--sand) + 14px)}#who .wsky:not(.desk) .wsun{right:max(9%,50px);top:calc((100% - var(--sand) + 14px)*.139 - 32px);width:68px;height:68px}#who .wsheet{flex:none;margin-top:0;z-index:1;padding:20px 24px calc(10px + env(safe-area-inset-bottom))}#who .wsheet .wmsg:empty{display:none}#who .wsheet .wfoot{margin-top:0;padding-top:6px;align-self:stretch}#who .wsheet .wver{margin:2px 0 0}#who.wfin .wsheet{animation:wfade .35s ease both}#who .wsheet .wpeople{gap:10px 8px}#who .wsheet .wpp{width:72px}#who .wsheet .wpp.wother{width:auto;min-width:72px}#who .wsheet .wline{margin:12px 0 10px}#who .wpad{--k:clamp(48px,calc((100vh - 430px)/4.4),70px);grid-template-columns:repeat(3,var(--k));row-gap:clamp(6px,calc(var(--k)/7),10px);max-width:calc(var(--k)*3 + 80px)}#who .wpad .wkey{width:var(--k);height:var(--k)}#who .wsheet.wboth .wpad{--k:clamp(46px,calc((100vh - 545px)/4.4),70px)}#who .wloadc{position:absolute;left:0;right:0;top:0;height:50%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5vh;box-sizing:border-box}#who.wload .wsky:not(.desk){position:absolute;left:0;right:0;top:50%;bottom:0;margin:0;min-height:0}}@supports (height:100dvh){@media (max-width:999px){#who .wpad{--k:clamp(48px,calc((100dvh - 430px)/4.4),70px)}#who .wsheet.wboth .wpad{--k:clamp(46px,calc((100dvh - 545px)/4.4),70px)}}}@media (max-width:999px) and (max-height:700px){#who.wtight .wsky:not(.desk){min-height:104px}#who.wtight .wtop>.wlogo{margin-bottom:10px}}@media (max-width:999px) and (max-height:620px){#who .wtop{padding-top:calc(10px + env(safe-area-inset-top))}#who .wtop>.wlogo{margin-bottom:8px}#who .wtop>.wlogo img{height:26px}#who .wsky:not(.desk){min-height:86px;margin-top:4px}#who h1{font-size:32px}#who .wsheet{padding-top:14px}#who .wdots{margin:8px 0 10px}}
-/* 2.42.2 (Tyler, Dec 7): themed scrollbars, CSS only, computers and laptops (a fine pointer). Chrome, Edge and Safari draw the
+/* 2.42.2 (Dec 7): themed scrollbars, CSS only, computers and laptops (a fine pointer). Chrome, Edge and Safari draw the
    ::-webkit-scrollbar ones: a slim rounded navy thumb at 35% (full navy while hovered or dragged), a clear track, no arrows.
    scrollbar-color is set only where ::-webkit-scrollbar isn't supported (Firefox): in Chrome 121 and later it would replace
    the rounded thumb with a square one. Phones and tablets keep their own overlay scrollbars; Windows high contrast (forced colors) and older browsers keep the system ones. */
@@ -922,7 +922,7 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
 <div class="idlewarn" id="idlewarn" role="alert" hidden></div>
 <!-- If the app ever fails to start, this shows the reason on screen (phones have no console to look at). -->
 <div id="booterr" hidden style="margin:12px;padding:12px 14px;border:2px solid #CF4F26;border-radius:4px;background:#fff;color:#1F2A33;font:15px/1.4 system-ui,sans-serif;position:relative;z-index:60"></div>
-<script>window.addEventListener('error',function(e){var b=document.getElementById('booterr');if(!b)return;if(e&&!e.error&&/^Script error\.?$/.test(e.message||''))return;if(e&&/^ResizeObserver loop (completed with undelivered notifications|limit exceeded)/.test(e.message||''))return;/* 2.42.1: the browser's harmless ResizeObserver notice (Tyler's iPhone, Dec 7), not a problem */ /* a script the browser or another site put in the page (Brave, in-app browsers): not the app's own, which always says what went wrong */if(e&&/\b(ethereum|solana|web3|__firefox__|__gCrWeb|webkit\.messageHandlers)\b/.test(e.message||''))return;/* the browser's own add-ons: Brave's wallet, Chrome and Firefox on iPhone */if(window.OW_SITE&&e&&e.filename){try{if(new URL(e.filename).origin!==location.origin)return}catch(x){}}/* on the app's own website all of the app's code is in the page itself, so a script from another address isn't the app's */b.hidden=false;b.textContent='The app hit a problem while opening: '+(e&&e.message||e)+'. Take a screenshot of this message and send it to Tyler.';});</script>
+<script>window.addEventListener('error',function(e){var b=document.getElementById('booterr');if(!b)return;if(e&&!e.error&&/^Script error\.?$/.test(e.message||''))return;if(e&&/^ResizeObserver loop (completed with undelivered notifications|limit exceeded)/.test(e.message||''))return;/* 2.42.1: the browser's harmless ResizeObserver notice (an iPhone, Dec 7), not a problem */ /* a script the browser or another site put in the page (Brave, in-app browsers): not the app's own, which always says what went wrong */if(e&&/\b(ethereum|solana|web3|__firefox__|__gCrWeb|webkit\.messageHandlers)\b/.test(e.message||''))return;/* the browser's own add-ons: Brave's wallet, Chrome and Firefox on iPhone */if(window.OW_SITE&&e&&e.filename){try{if(new URL(e.filename).origin!==location.origin)return}catch(x){}}/* on the app's own website all of the app's code is in the page itself, so a script from another address isn't the app's */b.hidden=false;b.textContent='The app hit a problem while opening: '+(e&&e.message||e)+'. Take a screenshot of this message and send it to the admin.';});</script>
 <!-- The menu: down the left side on a computer; on a phone it slides over from the Menu button (the five main screens are the bottom tabs there). -->
 <nav class="nav" id="nav" aria-label="Menu" hidden>
   <div class="navin">
@@ -1059,7 +1059,7 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
   <div id="sig" hidden>
     <div class="sg-grid">
       <form class="card sg-form" id="sgform" autocomplete="off">
-        <p style="margin-top:0" class="muted">Make your email signature in the company style (the same one Mike uses and the app’s emails use). It’s saved on this device for next time.</p>
+        <p style="margin-top:0" class="muted">Make your email signature in the company style (the same one the office uses and the app’s emails use). It’s saved on this device for next time.</p>
         <label class="sg-lbl" for="sg-name">Name</label><input class="field" id="sg-name">
         <label class="sg-lbl" for="sg-title">Title</label><input class="field" id="sg-title" placeholder="Like Utilities Manager">
         <label class="sg-lbl" for="sg-phone">Phone</label><input class="field" id="sg-phone" inputmode="tel" placeholder="(405) 555-0123">
@@ -1106,7 +1106,7 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
     </div>
   </div>
 
-  <!-- 2.35: App problem? (drawn by the Tools area). It took the place of Report a problem, which emailed Tyler. -->
+  <!-- 2.35: App problem? (drawn by the Tools area). It took the place of Report a problem, which emailed the admin. -->
   <div id="approb" class="sheet" hidden></div>
 
   <div id="help" class="sheet" hidden><div class="sheetin">
@@ -1312,7 +1312,7 @@ body.hubwide .wrap{max-width:1180px}@media (min-width:1500px){body.hubwide .wrap
 <div id="splash" aria-hidden="true" hidden></div>
 <div class="sheet" id="owcopy" hidden><div class="sheetin">
   <div class="sheethead"><b>What’s waiting on this <span class="devw">phone</span></b><button class="btn small" id="owclose" type="button">Close</button></div>
-  <p class="muted" style="margin:0 0 8px;font-size:14px">Send this to Tyler as a backup. Nothing is removed from the phone, and it all keeps trying to send.</p>
+  <p class="muted" style="margin:0 0 8px;font-size:14px">Send this to the admin as a backup. Nothing is removed from the phone, and it all keeps trying to send.</p>
   <textarea class="field" id="owtext" readonly rows="10" style="width:100%;box-sizing:border-box;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace"></textarea>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" id="owshare" type="button">Share…</button><button class="btn" id="owcopybtn" type="button">Copy</button></div>
   <p class="msg" id="owmsg"></p>
@@ -1356,17 +1356,17 @@ const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov',
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function call0(fn,...args){const t0=performance.now(),scr=SPD.scr;return new Promise((res,rej)=>google.script.run.withSuccessHandler(v=>{spdCall(fn,t0,v,true,scr);res(v)}).withFailureHandler(e=>{spdCall(fn,t0,null,false,scr);rej(e)})[fn](...args))}
 /*
- * Speed, step 1 (Tyler, Dec 7): measuring only. Every server call's round trip and answer size, and each screen from the
+ * Speed, step 1 (Dec 7): measuring only. Every server call's round trip and answer size, and each screen from the
  * tap to its content settling, go to the server in batches (appCallTimes, zzTiming.js) with the kind of device and
  * connection. Labels are function, screen and button code names only (never text on the screen, so never a renter's name).
  * Nothing waits for it and nothing changes if it fails.
  */
 var SPD={q:[],scr:'',n:0,off:false};   /* var, so show() can check it at any time */
 const spdPhone=()=>/iPhone|iPad|Android/.test(navigator.userAgent||'');
-/** Tyler, Dec 9: what to call this device in the outbox lines: "phone" on a phone, "computer" on a computer, "device" on a tablet. */
+/** Dec 9: what to call this device in the outbox lines: "phone" on a phone, "computer" on a computer, "device" on a tablet. */
 const devWord=()=>{const u=navigator.userAgent||'';return /iPhone|iPod|Android.*Mobile/i.test(u)?'phone':/iPad|Android/i.test(u)||(/Macintosh/i.test(u)&&navigator.maxTouchPoints>1)?'device':'computer'};
 const devwSet=()=>document.querySelectorAll('.devw').forEach(e=>{e.textContent=devWord()});devwSet();document.addEventListener('DOMContentLoaded',devwSet);
-/* 2.54 (Tyler, Dec 9): Open in Gmail. A lake's mail opens in that lake's inbox: the address this person pasted once under You and this device
+/* 2.54 (Dec 9): Open in Gmail. A lake's mail opens in that lake's inbox: the address this person pasted once under You and this device
    (someone who reaches it through delegation; Gmail shows it at an address the app can't work out), otherwise the lake account picked by its
    address. Only a link: it reads and changes nothing in the app. */
 const GM_ACCT={Draper:'lakedraper@openwatersports.org',Hefner:'lakehefner@openwatersports.org'};
@@ -1480,7 +1480,7 @@ async function openSettings(){if(!(await areaLoad('Me')))return;renderSettings()
  * 1.x was the Apps Script editor era (to Nov 30, 2026); 2.x is the GitHub + deploy.ps1 era. A new feature bumps the
  * middle number (2.1 to 2.2), a small fix or tweak the last one (2.1 to 2.1.1). Release history: the handoff's change log.
  */
-const APP_VERSION='2.64.2',APP_UPDATED='Dec 22, 2026';
+const APP_VERSION='2.65',APP_UPDATED='Dec 22, 2026';
 document.querySelectorAll('.appver').forEach(el=>{el.textContent='Version '+APP_VERSION+' · '+APP_UPDATED});
 let PASS='';try{localStorage.removeItem('ow-pass')}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1767,7 +1767,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('.owwait')){owCopyOpen();return}
   if(e.target.id==='owclose'||e.target.id==='owcopy'){$('#owcopy').hidden=true;return}
   if(e.target.id==='owshare'){navigator.share({title:'OpenWater outbox backup',text:$('#owtext').value}).then(()=>{$('#owmsg').textContent='Shared.'}).catch(x=>{if(!x||x.name!=='AbortError')$('#owmsg').textContent='Couldn’t share: tap Copy instead.'});return}
-  if(e.target.id==='owcopybtn'){const ta=$('#owtext'),done=()=>{$('#owmsg').textContent='Copied. Paste it into a text or email to Tyler.'};
+  if(e.target.id==='owcopybtn'){const ta=$('#owtext'),done=()=>{$('#owmsg').textContent='Copied. Paste it into a text or email to the admin.'};
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(ta.value):Promise.reject()).then(done).catch(()=>{ta.focus();ta.select();try{document.execCommand('copy');done()}catch(x){$('#owmsg').textContent='Select the text above and copy it.'}})}
 });
 /**
@@ -2021,7 +2021,7 @@ $('#campbtn').addEventListener('click',()=>campOpen());
 /* 2.62: Memberships (the Members area), shown only when the admin's switch allows this person (getHome's members). */
 $('#membtn').addEventListener('click',()=>memOpen('in'));$('#membtn2').addEventListener('click',()=>memOpen('in'));
 /**
- * 2.44 (Tyler, Dec 7): City park permits, signed in as OpenWater (OpenWater earns the commission only on permits written
+ * 2.44 (Dec 7): City park permits, signed in as OpenWater (OpenWater earns the commission only on permits written
  * while signed in to its Accela account, "openwater"; the password is never in the app). The link goes through Accela's
  * sign-in first (Login.aspx with a return address to the Parks permit page). Checked Dec 7: the City's pages allow being
  * shown inside another page (no X-Frame-Options, no frame-ancestors), but only Chrome keeps a sign-in inside one (iPhones,
@@ -2031,7 +2031,7 @@ $('#membtn').addEventListener('click',()=>memOpen('in'));$('#membtn2').addEventL
  */
 const permitFrameOk=()=>{const u=navigator.userAgent||'';return !/iPhone|iPad|iPod/.test(u)&&u.indexOf('Chrome/')>=0&&u.indexOf('Firefox')<0};
 const appInstalled=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-/* Dec 8 (Tyler): "Sign in as OpenWater" at hand. The username with Copy; Copy password only on a front-desk device (the server
+/* Dec 8: "Sign in as OpenWater" at hand. The username with Copy; Copy password only on a front-desk device (the server
    checks the device and hands the password over for that tap only; it is never kept in the page). The clipboard is cleared
    after 60 seconds where the browser allows. */
 let PS_T=0;
@@ -2075,7 +2075,7 @@ async function loadMe(){if(!ROLE||ROLE==='guest'){ME=null;return}try{const r=awa
 $('#pcmain').addEventListener('click',()=>openSettings());   // 2.40.4: You and this device (My profile is part of it)
 $('#pcgear').addEventListener('click',()=>openSettings());
 $('#pcout').addEventListener('click',()=>$('#signout').click());
-/* Sign out and close (Tyler, Dec 8): a stall with changed answers gets the usual “Save it now?”; saves still on the way get a
+/* Sign out and close (Dec 8): a stall with changed answers gets the usual “Save it now?”; saves still on the way get a
    moment, then a question; then the person is signed out (a front desk stays a front desk) and the window is closed. Browsers
    let a page close a window opened straight from the Dock, a home-screen icon or a bookmark while its history has only that one
    page, so the app never adds history entries (it only ever replaces). Where closing is refused (iPhone, a window with history),
@@ -2274,7 +2274,7 @@ async function guestIn(name){
     startScreen();hbToast(r.sent?'Your request was sent. You’re using the app as a guest for now.':'You’re using the app as a guest until the admin adds you.')}
   catch(e){const m=err(e);if(/PASSCODE/.test(m)){TEAMPIN='';pinStart('team','',null,name);return}$('#signinmsg').textContent=m}
 }
-/* 2.43.2 (Tyler, Dec 7): each sign-in's timing (last digit or Face ID → the server's answer → the Dashboard's data), sent once to the admin's log. */
+/* 2.43.2 (Dec 7): each sign-in's timing (last digit or Face ID → the server's answer → the Dashboard's data), sent once to the admin's log. */
 let SIGT=null;
 const sigUA=()=>{const u=navigator.userAgent||'',dev=/iPhone|iPad/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Macintosh/.test(u)?'Mac':'other',br=u.indexOf('Edg/')>=0?'Edge':(u.indexOf('CriOS')>=0||u.indexOf('Chrome/')>=0)?'Chrome':/Firefox|FxiOS/.test(u)?'Firefox':/Safari/.test(u)?'Safari':'browser';return dev+' '+br+(matchMedia('(display-mode: standalone)').matches?' (installed app)':'')+(window.OW_SITE?'':' (Google address)')};
 function sigSend(){const S=SIGT;if(!S||!S.t1||S.sent)return;S.sent=true;const t3=Date.now();call('appSignInTime',PASS,{mode:S.mode,fd:S.fd,ua:sigUA(),bio:S.bio==null?null:S.bio,wait:S.t1-S.t0,srv:S.srv,dash:t3-S.t1,total:t3-S.t0}).catch(()=>{})}
@@ -2283,7 +2283,7 @@ function signedIn(r){if(SIGT&&!SIGT.t1){SIGT.t1=Date.now();SIGT.srv=r&&r.ms!=nul
   splash(startScreen());loadMe()}
 
 
-/* ---------- 2.27: sign-in (Tyler's approved design, T1 to T4) ----------
+/* ---------- 2.27: sign-in (the approved design, T1 to T4) ----------
    Each device shows only the people who signed in on it lately (the admin's setting, 14 days to start), as faces.
    "Someone else" types a name: one match at a time after two letters, never the whole list. "I'm new here" is the guest
    flow. One person on a phone: "Hi <name>" with Face ID (when it's on) or the PIN. Face ID only unlocks a sign-in this
@@ -2595,7 +2595,7 @@ async function checkPin(){
     else signedIn(await call('appProfSetPin',signPass(),k.name,typed,k.proof||{},setInfo()));
   }catch(e){
     const m=err(e);
-    if(k.mode==='team'){pinShake(/LOCKED_DAY/.test(m)?'Too many wrong tries today from devices that haven’t used the app before. Sign in on one that has, or ask Tyler to unlock it.':/LOCKED/.test(m)?'Too many wrong tries. Wait 15 minutes, then try again.':/PASSCODE/.test(m)?'Wrong passcode. Try again.':'Couldn’t check the passcode. Check your signal and try again.');return}
+    if(k.mode==='team'){pinShake(/LOCKED_DAY/.test(m)?'Too many wrong tries today from devices that haven’t used the app before. Sign in on one that has, or ask the admin to unlock it.':/LOCKED/.test(m)?'Too many wrong tries. Wait 15 minutes, then try again.':/PASSCODE/.test(m)?'Wrong passcode. Try again.':'Couldn’t check the passcode. Check your signal and try again.');return}
     if(/PASSCODE/.test(m)){TEAMPIN='';signNote='This device needs the team passcode again.';DEVPASS='';store.set('ow-devpass','');pinStart('team');whoRender(signNote);signNote='';return}
     if(/NOPIN|ALLOW|MGRCODE/.test(m)){signNote=/NOPIN/.test(m)?'':PIN_SAYS(m);signInStartList();return}   // the list changed under us (a reset, or not allowed yet): show it fresh
     if(k.mode==='new'){KP.first='';pinFace(PIN_SAYS(m));const dots=$('#pindots');dots.classList.remove('shake');void dots.offsetWidth;dots.classList.add('shake');return}
@@ -2628,7 +2628,7 @@ async function adminOpen(mode){
 }
 const H={fwdTo:[],held:{},recent:{},failed:[],pre:{},errs:{},loadAt:{},updOpen:false,lake:'Draper',show:'todo',mail:'all',sort:'oldest',viol:'',lists:{},codes:{},open:null,openId:'',tpl:null,cc:[],after:'waiting',newDl:'',edited:false,overdue:null,timer:null,sending:false,stall:null,loadingThread:false,fix:null,fixr:null,fixAt:0,fixPics:{}};
 const fmtD=iso=>iso?new Date(iso+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):'';
-/* ----- 2.56 (Tyler, Dec 11): renter notes, shared by Replies & Calls, Stall Inventory and the lookup. Notes about a renter that last
+/* ----- 2.56 (Dec 11): renter notes, shared by Replies & Calls, Stall Inventory and the lookup. Notes about a renter that last
    across months; staff only, never in an email or the City report. One short line ("1 note: OK to look under the cover"); tapping it
    opens the sheet with all of them, Add a note, and Edit / Remove for the person who wrote one (or a manager). ----- */
 const RN={ctxs:{},ctx:null,edit:''};
@@ -2692,7 +2692,7 @@ const hbTest=t=>!!(t&&t.info&&t.info.length&&t.info.every(i=>i.test));
 const hbNeeds=l=>((H.lists[l]||{}).threads||[]).filter(t=>t.status==='needs'&&isRenter(t)&&t.kind!=='b'&&!hbTest(t)).length;
 /** Other mail waiting on a reply (City, vendors, people), not counting ads. */
 const hbOtherNeeds=l=>((H.lists[l]||{}).threads||[]).filter(t=>t.status==='needs'&&!isRenter(t)&&t.kind!=='b'&&!hbIsAd(t)).length;
-/** Other mail from the City (okc.gov: Bridgette, the boat stall offices), and everything else that isn't an ad. */
+/** Other mail from the City (okc.gov: the City contact, the boat stall offices), and everything else that isn't an ad. */
 const hbCity=t=>/@okc\.gov$/i.test(t.email||'');
 const hbCityNeeds=l=>((H.lists[l]||{}).threads||[]).filter(t=>t.status==='needs'&&!isRenter(t)&&t.kind!=='b'&&!hbIsAd(t)&&hbCity(t)).length;
 const hbMiscNeeds=l=>hbOtherNeeds(l)-hbCityNeeds(l);
@@ -2703,7 +2703,7 @@ const hbAction=l=>hbNeeds(l)+hbOtherNeeds(l)+hbFixNew(l)+hbCallsN(l)+hbMissedN(l
     reports, open missed calls and texts (calls to make aren't in it; they show with the notices). Every badge uses it. */
 const hbTotal=l=>hbNeeds(l)+hbOtherNeeds(l)+hbFixNew(l)+hbMissedN(l)+hbTextN(l);
 /**
- * 2.44.5 (Tyler, Dec 7): one count. The side menu's and the phone tab's Replies & Calls badges show hbTotal summed over
+ * 2.44.5 (Dec 7): one count. The side menu's and the phone tab's Replies & Calls badges show hbTotal summed over
  * both lakes (the same number as the lake buttons and the Dashboard), recounted from the app's own lists the moment they
  * change: after every reply, outcome, snooze, Undo, failed save (the item goes back, and so does the count) and every
  * refresh, so another device's work shows at the next refresh. It waits until both lakes' lists are in, so it never
@@ -2721,12 +2721,12 @@ const hbMissedN=l=>hbMissedAll(l).filter(m=>m.status==='Open').length;
 const hbMcWho=m=>(m.who||[]).filter((w,i,a)=>a.findIndex(x=>x.name===w.name)===i).map(w=>w.name).filter(Boolean).join(' or ');
 /* ----- 2.42: texts to the desk phones (Texts.js). One card per number while it's open, its texts in order; handled
    ones are one card per number and handling. Counted wherever missed calls are. The app never sends a text. ----- */
-/** "What about the stall?": the one set of choices for an email reply, a text and a renter call. Release 2 (Bridgette, Dec 7):
+/** "What about the stall?": the one set of choices for an email reply, a text and a renter call. Release 2 (the City contact, Dec 7):
     fixed = corrected on the date the renter told us (hubRecord_ corrected, "per renter" in column N); plan = what and by
     when ("plan: … by …" in column N; its date is the new deadline); none. The in-person 2-day check is gone. */
 const HB_SQ={fixed:'Fixed',plan:'Plan',none:'Nothing to log'};
 const hbTextAll=l=>((H.texts||{}).items||[]).filter(m=>m.lake===l);
-/** 2.41.1 (Tyler, Dec 7): call back by lake. A missed call, call to make or text shows its Call or Reply only on a device with
+/** 2.41.1 (Dec 7): call back by lake. A missed call, call to make or text shows its Call or Reply only on a device with
     "Calling back from this device" On whose front-desk lake is the item's lake; a device with no front-desk lake set works as before. */
 const hbDials=lake=>SET.desk==='yes'&&(!(SET.fd==='Draper'||SET.fd==='Hefner')||SET.fd===lake);
 function hbTextCards(l){const C=new Map();
@@ -2782,7 +2782,7 @@ function loadCkApp(n){
     ckSwap();
     if(!$('#start').hidden&&typeof ckCardRefresh==='function')ckCardRefresh();
   }).withFailureHandler(e=>{if((n||0)<3){setTimeout(()=>loadCkApp((n||0)+1),1500*((n||0)+1));return}
-    const b=$('#booterr');if(b){b.hidden=false;b.textContent='Shift Checklists didn’t load: '+((e&&e.message)||e)+' Take a screenshot of this and send it to Tyler.'}}).appCkUi();
+    const b=$('#booterr');if(b){b.hidden=false;b.textContent='Shift Checklists didn’t load: '+((e&&e.message)||e)+' Take a screenshot of this and send it to the admin.'}}).appCkUi();
 }
 loadCkApp();
 areaLoad('Dashboard',true);   /* 2.23: the Dashboard's code, right away (the other areas load after sign-in) */
